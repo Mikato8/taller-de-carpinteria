@@ -33,7 +33,10 @@
                 </div>
                 <div class="campo">
                     <label for="password">Contraseña</label>
-                    <input id="password" name="password" type="password" required autocomplete="current-password">
+                    <div class="campo-password">
+                        <input id="password" name="password" type="password" required autocomplete="current-password" autocapitalize="off" spellcheck="false">
+                        <button type="button" class="ver-password" data-ver-password aria-controls="password" aria-pressed="false" aria-label="Mostrar contraseña" title="Mostrar contraseña" hidden>Ver</button>
+                    </div>
                 </div>
                 <button type="submit" class="boton ancho">Entrar</button>
             </form>
@@ -44,5 +47,6 @@
             </p>
         </div>
     </main>
+    <script src="/assets/cuenta.js?v=<?= e((string) config('version')) ?>"></script>
 </body>
 </html>

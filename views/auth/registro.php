@@ -37,7 +37,10 @@
                 </div>
                 <div class="campo">
                     <label for="password">Contraseña</label>
-                    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+                    <div class="campo-password">
+                        <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+                        <button type="button" class="ver-password" data-ver-password aria-controls="password" aria-pressed="false" aria-label="Mostrar contraseña" title="Mostrar contraseña" hidden>Ver</button>
+                    </div>
                     <small class="pista">Mínimo 8 caracteres.</small>
                 </div>
                 <button type="submit" class="boton ancho">Crear cuenta</button>
@@ -49,5 +52,6 @@
             </p>
         </div>
     </main>
+    <script src="/assets/cuenta.js?v=<?= e((string) config('version')) ?>"></script>
 </body>
 </html>
