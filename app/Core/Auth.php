@@ -26,7 +26,7 @@ final class Auth
         }
 
         $st = Database::pdo()->prepare(
-            'SELECT id, nombre, correo, rol FROM usuarios WHERE id = ? AND estado = "activo" LIMIT 1'
+            "SELECT id, nombre, correo, rol FROM usuarios WHERE id = ? AND estado = 'activo' LIMIT 1"
         );
         $st->execute([$id]);
         $fila = $st->fetch();
@@ -51,7 +51,7 @@ final class Auth
     public static function intentar(string $correo, string $password): bool
     {
         $st = Database::pdo()->prepare(
-            'SELECT id, password_hash FROM usuarios WHERE correo = ? AND estado = "activo" LIMIT 1'
+            "SELECT id, password_hash FROM usuarios WHERE correo = ? AND estado = 'activo' LIMIT 1"
         );
         $st->execute([mb_strtolower(trim($correo))]);
         $fila = $st->fetch();
@@ -67,7 +67,7 @@ final class Auth
         self::$cache = null;
 
         Database::pdo()
-            ->prepare('UPDATE usuarios SET ultimo_acceso = NOW(3) WHERE id = ?')
+            ->prepare('UPDATE usuarios SET ultimo_acceso = CURRENT_TIMESTAMP(3) WHERE id = ?')
             ->execute([(int) $fila['id']]);
 
         return true;
@@ -91,17 +91,17 @@ final class Auth
 
         try {
             $st = Database::pdo()->prepare(
-                'INSERT INTO usuarios (nombre, correo, password_hash, rol, estado) VALUES (?, ?, ?, "usuario", "activo")'
+                "INSERT INTO usuarios (nombre, correo, password_hash, rol, estado) VALUES (?, ?, ?, 'usuario', 'activo')"
             );
             $st->execute([$nombre, $correo, password_hash($password, PASSWORD_DEFAULT)]);
         } catch (PDOException $e) {
-            if (str_contains($e->getMessage(), 'Duplicate') || str_contains($e->getMessage(), '1062')) {
+            if ($e->getCode() === '23505' || str_contains($e->getMessage(), 'Duplicate') || str_contains($e->getMessage(), '1062')) {
                 throw new RuntimeException('Ese correo ya tiene una cuenta.');
             }
             throw $e;
         }
 
-        $id = (int) Database::pdo()->lastInsertId();
+        $id = Database::ultimoId(Database::pdo());
         Session::iniciar();
         session_regenerate_id(true);
         Session::set('usuario_id', $id);

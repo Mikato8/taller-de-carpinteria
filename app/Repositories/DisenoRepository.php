@@ -44,18 +44,18 @@ final class DisenoRepository
                 $version = (int) $fila['version_actual'] + 1;
 
                 $pdo->prepare(
-                    'UPDATE disenos
+                    "UPDATE disenos
                      SET nombre = ?, spec_json = ?, version_actual = ?, hash_actual = ?,
-                         estado = "calculado", ultima_generacion = NOW(3)
-                     WHERE id = ? AND usuario_id = ?'
+                         estado = 'calculado', ultima_generacion = CURRENT_TIMESTAMP(3), actualizado_en = CURRENT_TIMESTAMP(3)
+                     WHERE id = ? AND usuario_id = ?"
                 )->execute([$nombre, $json($spec), $version, $hash, $disenoId, $usuarioId]);
             } else {
                 $version = 1;
                 $pdo->prepare(
-                    'INSERT INTO disenos
+                    "INSERT INTO disenos
                         (proyecto_id, usuario_id, nombre, tipo_mueble, plantilla_clave, spec_json,
                          kernel_version, estado, version_actual, hash_actual, ultima_generacion)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, "calculado", ?, ?, NOW(3))'
+                     VALUES (?, ?, ?, ?, ?, ?, ?, 'calculado', ?, ?, CURRENT_TIMESTAMP(3))"
                 )->execute([
                     $proyectoId,
                     $usuarioId,
@@ -67,14 +67,14 @@ final class DisenoRepository
                     1,
                     $hash,
                 ]);
-                $disenoId = (int) $pdo->lastInsertId();
+                $disenoId = Database::ultimoId($pdo);
             }
 
             $pdo->prepare(
-                'INSERT INTO diseno_versiones
+                "INSERT INTO diseno_versiones
                     (diseno_id, version, etiqueta, spec_json, paneles_json, plan_corte_json,
                      costos_json, ensamble_json, metricas_json, kernel_version, hash, motivo, creado_por)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "manual", ?)'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'manual', ?)"
             )->execute([
                 $disenoId,
                 $version,
@@ -104,11 +104,11 @@ final class DisenoRepository
     public static function listar(int $usuarioId): array
     {
         $st = Database::pdo()->prepare(
-            'SELECT d.id, d.nombre, d.tipo_mueble, d.version_actual, d.actualizado_en, d.estado
+            "SELECT d.id, d.nombre, d.tipo_mueble, d.version_actual, d.actualizado_en, d.estado
              FROM disenos d
-             WHERE d.usuario_id = ? AND d.estado <> "archivado"
+             WHERE d.usuario_id = ? AND d.estado <> 'archivado'
              ORDER BY d.actualizado_en DESC
-             LIMIT 100'
+             LIMIT 100"
         );
         $st->execute([$usuarioId]);
         return $st->fetchAll();
@@ -138,7 +138,7 @@ final class DisenoRepository
     {
         $pdo = Database::pdo();
         $st = $pdo->prepare(
-            'SELECT id FROM proyectos WHERE usuario_id = ? AND estado = "activo" ORDER BY id LIMIT 1'
+            "SELECT id FROM proyectos WHERE usuario_id = ? AND estado = 'activo' ORDER BY id LIMIT 1"
         );
         $st->execute([$usuarioId]);
         $id = $st->fetchColumn();
@@ -156,6 +156,6 @@ final class DisenoRepository
             json_encode($spec['espacio'] ?? [], JSON_UNESCAPED_UNICODE),
         ]);
 
-        return (int) $pdo->lastInsertId();
+        return Database::ultimoId($pdo);
     }
 }

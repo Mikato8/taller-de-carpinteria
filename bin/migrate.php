@@ -1,68 +1,35 @@
 <?php
-/**
- * Aplica database/schema.sql contra la base configurada.
- * Uso local:  php bin/migrate.php
- * Uso remoto: cd ~/domains/<sitio>/public_html && php bin/migrate.php
- *
- * No necesita Composer ni el bootstrap de la app: lee .env y usa PDO.
- * Es idempotente: CREATE TABLE IF NOT EXISTS + INSERT ... WHERE NOT EXISTS.
- */
 
 declare(strict_types=1);
 
-$raiz = dirname(__DIR__);
+/**
+ * Aplica el esquema según el motor configurado:
+ *   - DATABASE_URL postgres://…  → database/schema.pgsql.sql
+ *   - DB_* MariaDB               → database/schema.sql
+ *
+ * Uso: php bin/migrate.php [--dry-run]
+ */
 
-function cargarEnv(string $ruta): void
-{
-    if (!is_file($ruta)) {
-        return;
-    }
-    foreach (file($ruta, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $linea) {
-        $linea = trim($linea);
-        if ($linea === '' || str_starts_with($linea, '#') || !str_contains($linea, '=')) {
-            continue;
-        }
-        [$clave, $valor] = explode('=', $linea, 2);
-        $clave = trim($clave);
-        $valor = trim($valor, " \t\n\r\0\x0B\"'");
-        if (getenv($clave) === false) {
-            putenv("$clave=$valor");
-        }
-    }
-}
+require dirname(__DIR__) . '/app/bootstrap.php';
 
-cargarEnv($raiz . '/.env');
-cargarEnv(dirname($raiz) . '/.env');
-
-$host = getenv('DB_HOST') ?: 'localhost';
-$nombre = getenv('DB_NAME') ?: '';
-$usuario = getenv('DB_USER') ?: '';
-$clave = getenv('DB_PASS') ?: '';
-
-if ($nombre === '' || $usuario === '') {
-    fwrite(STDERR, "Faltan DB_NAME o DB_USER en .env\n");
-    exit(1);
-}
+use App\Core\Database;
 
 try {
-    $pdo = new PDO(
-        "mysql:host={$host};dbname={$nombre};charset=utf8mb4",
-        $usuario,
-        $clave,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]
-    );
+    $pdo = Database::pdo();
 } catch (Throwable $e) {
-    fwrite(STDERR, "No se pudo conectar: {$e->getMessage()}\n");
+    fwrite(STDERR, 'No se pudo conectar: ' . $e->getMessage() . PHP_EOL);
     exit(1);
 }
 
-// MariaDB por defecto no es estricta: activarlo evita truncamientos silenciosos.
-$pdo->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION'");
+$driver = Database::driverName();
+$archivo = BASE_PATH . ($driver === 'pgsql' ? '/database/schema.pgsql.sql' : '/database/schema.sql');
 
-$sql = (string) file_get_contents($raiz . '/database/schema.sql');
+if (!is_file($archivo)) {
+    fwrite(STDERR, "Falta el esquema: {$archivo}" . PHP_EOL);
+    exit(1);
+}
+
+$sql = (string) file_get_contents($archivo);
 $sentencias = [];
 $buffer = '';
 foreach (explode("\n", $sql) as $linea) {
@@ -77,27 +44,30 @@ foreach (explode("\n", $sql) as $linea) {
     }
 }
 
-$aplicadas = 0;
 $dryRun = in_array('--dry-run', $argv ?? [], true);
+$ok = 0;
 foreach ($sentencias as $sentencia) {
     if ($dryRun) {
-        $aplicadas++;
+        $ok++;
         continue;
     }
     try {
         $pdo->exec($sentencia);
-        $aplicadas++;
+        $ok++;
     } catch (Throwable $e) {
-        fwrite(STDERR, "Fallo al aplicar:\n" . substr($sentencia, 0, 120) . "…\n" . $e->getMessage() . "\n");
+        fwrite(STDERR, 'Fallo al aplicar:' . PHP_EOL . substr($sentencia, 0, 140) . '…' . PHP_EOL . $e->getMessage() . PHP_EOL);
         exit(1);
     }
 }
 
 if ($dryRun) {
-    echo "Dry run: {$aplicadas} sentencias listas (no se ejecutó nada).\n";
+    echo "Dry run ({$driver}): {$ok} sentencias listas (no se ejecutó nada)." . PHP_EOL;
     exit(0);
 }
 
-$tablas = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
-echo "Esquema aplicado: {$aplicadas} sentencias, " . count($tablas) . " tablas.\n";
-echo 'Motor: ' . $pdo->query('SELECT VERSION()')->fetchColumn() . "\n";
+$tablas = $driver === 'pgsql'
+    ? (int) $pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public'")->fetchColumn()
+    : (int) $pdo->query('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()')->fetchColumn();
+
+echo "Esquema aplicado ({$driver}): {$ok} sentencias, {$tablas} tablas." . PHP_EOL;
+echo 'Motor: ' . $pdo->query('SELECT version()')->fetchColumn() . PHP_EOL;

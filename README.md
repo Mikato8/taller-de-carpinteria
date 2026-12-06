@@ -2,7 +2,7 @@
 
 Software web para diseñar muebles de madera, calcular su costo y aprender a fabricarlos, pensado para el mercado mexicano (milímetros, MXN, NOM/NMX).
 
-> **Estado:** Fase 2 en curso. Cálculo, cuentas, diseños versionados, visor 3D, orden de corte con guía, sobrantes, CSV, ajuste al hueco, **PDF de 11 páginas**, y tres tipos: **clóset, librero y escritorio**. Faltan panel de precios, cocina/vanitorio y etiquetas.
+> **Estado:** Fase 2 en curso. Cálculo, cuentas, diseños versionados, visor 3D, orden de corte con guía, sobrantes, CSV, ajuste al hueco, **PDF de 11 páginas**, tres tipos (**clóset, librero y escritorio**) y **Postgres en Neon** como base productiva. Faltan panel de precios, cocina/vanitorio, etiquetas y los demás servicios de Neon (Auth/Functions/Realtime/AI Gateway).
 
 - Sitio: <https://ample-lightsalmon-jay-80.hostingersite.com>
 - Diseñador: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
@@ -25,10 +25,21 @@ Software web para diseñar muebles de madera, calcular su costo y aprender a fab
 | Capa | Tecnología |
 |---|---|
 | Backend | PHP 8.3 sin framework (núcleo propio, PSR-4, PDO) |
-| Base de datos | MariaDB 11.8 en Hostinger (`u771496034_carpinteria`) |
+| Base de datos | **Postgres 18 en Neon (`DATABASE_URL`)**; MariaDB 11.8 queda como respaldo |
 | Frontend público | PHP + HTML + CSS, sin build |
 | Editor | React 19 + Vite + TypeScript + three.js (build local) |
 | IA | Reglas deterministas + BM25 + Transformers.js en el navegador; Ollama opcional en VPS |
+
+## Neon Postgres
+
+La base productiva es Lakebase/Neon. El `DATABASE_URL` vive en `.env` (nunca en git):
+
+```bash
+DATABASE_URL='postgresql://…' php bin/migrate.php   # database/schema.pgsql.sql
+DATABASE_URL='postgresql://…' php bin/seed.php
+```
+
+`Database` detecta `postgresql://`, usa `pdo_pgsql` y reintenta con `options=endpoint=…` cuando la libpq del hosting no soporta SNI. El esquema MariaDB sigue en `database/schema.sql` como respaldo.
 
 ## Lo que ya funciona
 

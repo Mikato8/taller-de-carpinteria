@@ -1,6 +1,6 @@
 # TallerAbierto — Arquitectura y plan de implementación
 
-> Documento de arquitectura · v1.5 (Fases 1 y 2 parcial) · 6 de diciembre de 2026
+> Documento de arquitectura · v1.6 (Fases 1 y 2 parcial, Postgres Neon) · 6 de diciembre de 2026
 > Autor: arquitectura de software (revisión para el taller y el hosting reales)
 > Alcance: diseño técnico completo, plan por fases, modelo de datos, normativa mexicana, estrategia de IA y esqueleto para empezar a codificar.
 
@@ -99,11 +99,11 @@ Cada decisión está en formato breve: contexto → decisión → consecuencia.
 - **Consecuencia:** arranque en milisegundos, despliegue por `rsync`, cero `composer install` en producción para el núcleo. Se pierde el ecosistema (migrations, queues, ORM) y hay que escribir esas piezas a mano; a cambio se gana control total y un hosting que no se rompe.
 - **Alternativa descartada:** Laravel 11. Requiere `composer install`, `.env` con más piezas, `storage` escribible y ~40 MB de `vendor`; funciona, pero duplica la infraestructura para un producto que aún no factura.
 
-### ADR-02 — MariaDB local en el hosting, no PostgreSQL en Neon
+### ADR-02 — Postgres en Neon como base primaria (revisado en Fase 2)
 
 - **Contexto:** el hosting ofrece MariaDB 11.8 local y también `pdo_pgsql`; Neon está disponible como servicio externo.
-- **Decisión:** MariaDB local como base primaria. Neon queda como opción para analítica o respaldo, no como dependencia.
-- **Consecuencia:** latencia de milisegundos, respaldo con `mysqldump`, sin costo extra ni punto de falla externo. Se renuncia a `JSONB`, `pgvector` y a los índices GIN; se compensa con `JSON` validado, tablas de apoyo y BM25 en PHP/JS.
+- **Decisión (v1.6):** `DATABASE_URL` de Neon Postgres es la base primaria. MariaDB queda como respaldo/legado en `database/schema.sql`.
+- **Consecuencia:** esquema dual (`schema.sql` MariaDB y `schema.pgsql.sql` Postgres); PDO con reintento de `options=endpoint` para libpq vieja; los datos de producción viven en Neon. La app ya no depende de la base local, pero Auth/Realtime de Neon no se migran.
 - **Matiz:** el código de acceso a datos se escribe con PDO y SQL estándar para que un cambio a PostgreSQL sea un cambio de DSN, no una reescritura.
 
 ### ADR-03 — El motor paramétrico vive en PHP (servidor), no en el navegador
@@ -1388,6 +1388,7 @@ gantt
 | Secuencia de ensamble | ✅ | 9 pasos, 153 min, herramienta, fijación y seguridad |
 | Visor 3D | ✅ | three.js local (MIT), armado, explosionado y vista frontal; sin build |
 | Orden de corte y sobrantes | ✅ | 34 cortes con guía de tope y 6.295 m² de sobrantes reutilizables; export CSV |
+| Neon Postgres | ✅ | 25 tablas, auth/guardado/PDF probados en producción; driver `pgsql` |
 | Ajuste al hueco (magicResizer) | ✅ | ancho/alto/módulos/puertas; 1600×2100 → 1596 mm y 3 módulos |
 | PDF descargable | ✅ | 11 páginas: portada, alzado, despiece, ensamble, costos y mapas de corte (dompdf) |
 | Librero y escritorio | ✅ | motores propios, UI por tipo y 24 pruebas |

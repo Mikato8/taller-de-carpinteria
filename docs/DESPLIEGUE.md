@@ -73,6 +73,19 @@ ssh -p 65002 -i ../data-agro/.ssh/hostinger_ed25519 u771496034@45.93.101.150 \
 
 5. **Verificar el diseñador**: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
 
+## Neon Postgres (base productiva)
+
+El `.env` de producción lleva `DATABASE_URL` de Neon. `Database` lo detecta y usa `pdo_pgsql`; el resto de `DB_*` queda como respaldo.
+
+```bash
+DATABASE_URL='postgresql://…' php bin/migrate.php  # aplica database/schema.pgsql.sql
+DATABASE_URL='postgresql://…' php bin/seed.php
+```
+
+- La libpq de Hostinger no soporta SNI: `Database` reintenta con `options=endpoint=<id>` solo cuando Neon lo pide. En local (libpq moderna) no se agrega.
+- Para volver a MariaDB, quita `DATABASE_URL` del `.env` y corre `php bin/migrate.php`.
+- Neon Auth, Functions, Realtime y AI Gateway **no** están cableados: requieren `neon login` y, en su mayoría, una capa JS/TS.
+
 ## Caché de estáticos (importante)
 
 Hostinger sirve JS y CSS con `max-age` de 7 días. Cada deploy que cambie un asset debe subir la versión en `config/app.php` (`0.4.3-fase2`, etc.): las URLs llevan `?v=` y el CDN entrega el archivo nuevo. Nos pasó con `visor3d.js`: el servidor tenía el cambio, pero el CDN servía la versión anterior hasta agregar la versión al import.
