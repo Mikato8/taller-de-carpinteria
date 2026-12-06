@@ -1,0 +1,18 @@
+# Raíz de public_html: manda todo a public/ y bloquea el código.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Nada de app/, config/, database/, views/, storage/, bin/, tests/, docs/
+    RewriteRule ^(app|config|database|views|storage|bin|tests|docs)(/|$) - [F,L]
+
+    # Si ya apunta a public/, no reescribir
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Bloquea archivos sensibles sueltos
+<FilesMatch "(^\.env|\.sql$|\.log$|composer\.(json|lock)$)">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes

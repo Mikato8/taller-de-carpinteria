@@ -1,0 +1,20 @@
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Dependencias y build del diseñador
+disenador/node_modules/
+disenador/dist/
+
+# Artefactos generados
+public/uploads/*
+!public/uploads/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
+
+# Sistema
+.DS_Store
+*.log
+*.sql.gz
+respaldo-*.sql
