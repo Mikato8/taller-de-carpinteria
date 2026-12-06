@@ -3,7 +3,9 @@
 .env.*
 !.env.example
 
-# Dependencias y build del diseñador
+# Dependencias PHP (Composer) y build del diseñador
+vendor/
+composer.phar
 disenador/node_modules/
 disenador/dist/
 

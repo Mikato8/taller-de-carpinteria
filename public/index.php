@@ -7,6 +7,7 @@ use App\Controllers\Api\DisenoApiController;
 use App\Controllers\AuthController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
+use App\Support\Pdf;
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
@@ -93,6 +94,42 @@ try {
 
     if ($ruta === '/api/v1/catalogo') {
         responder(['ok' => true, 'datos' => CalculoController::catalogo()]);
+    }
+
+    if ($ruta === '/api/v1/pdf') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para generar el PDF.', 405);
+        }
+        $cuerpo = (string) file_get_contents('php://input');
+        if (strlen($cuerpo) > 65536) {
+            errorApi('GRANDE', 'La especificación es demasiado grande.', 413);
+        }
+        try {
+            $entrada = json_decode($cuerpo, true, 32, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            errorApi('JSON', 'El cuerpo no es JSON válido.', 400);
+        }
+        if (!is_array($entrada) || !is_array($entrada['spec'] ?? null)) {
+            errorApi('VALIDACION', 'Falta la especificación del diseño.', 422);
+        }
+
+        $nombre = trim((string) ($entrada['nombre'] ?? 'Mueble')) ?: 'Mueble';
+        $datos = CalculoController::calcular($entrada['spec']);
+
+        try {
+            $pdf = Pdf::generar($datos, $nombre);
+        } catch (RuntimeException $e) {
+            errorApi('PDF', $e->getMessage(), 503);
+        }
+
+        $slug = preg_replace('/[^a-z0-9]+/', '-', strtolower($nombre)) ?: 'mueble';
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="tallerabierto-' . $slug . '.pdf"');
+        header('Content-Length: ' . strlen($pdf));
+        header('Cache-Control: no-store');
+        echo $pdf;
+        exit;
     }
 
     if ($ruta === '/api/v1/disenos') {

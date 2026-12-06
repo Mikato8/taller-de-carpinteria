@@ -11,6 +11,7 @@ use App\Domain\Costos\Calculadora;
 use App\Domain\Ensamble\Generador as Ensamble;
 use App\Domain\Exportacion\Svg;
 use App\Domain\Kernel\Closet;
+use App\Domain\Kernel\Mueble;
 use App\Domain\Metricas;
 use App\Domain\Reglas\Evaluador;
 use App\Domain\Spec;
@@ -245,6 +246,45 @@ prueba('Cajones agregan piezas y herrajes', function () use ($base, $materiales)
     $c = Calculadora::calcular($spec, $paneles, $plan);
     $skus = array_column($c['detalle_herrajes'], 'sku');
     afirmar(in_array('corredera-450', $skus, true), 'falta corredera');
+});
+
+prueba('Librero: defaults, despiece sin puertas y plano', function () use ($materiales) {
+    $spec = Spec::normalizar(['tipo' => 'librero']);
+    afirmar($spec['espacio']['ancho_mm'] === 900, 'ancho de librero');
+    afirmar($spec['espacio']['alto_mm'] === 2000, 'alto de librero');
+    afirmar($spec['espacio']['fondo_mm'] === 300, 'fondo de librero');
+    afirmar($spec['parametros']['puertas'] === 0, 'librero con puertas por defecto');
+    $paneles = Mueble::generar($spec, $materiales);
+    $roles = array_column($paneles, 'rol');
+    afirmar(!in_array('puerta', $roles, true), 'el librero no debe tener puertas');
+    $plan = Guillotina::optimizar($paneles, $materiales);
+    afirmar($plan['resumen']['tableros'] > 0, 'librero sin tableros');
+    afirmar(str_contains(Svg::alzado($spec, $paneles), 'SIN PUERTAS'), 'alzado de librero');
+});
+
+prueba('Escritorio: tapa, costados, cajón y plano', function () use ($materiales) {
+    $spec = Spec::normalizar(['tipo' => 'escritorio']);
+    afirmar($spec['espacio']['alto_mm'] === 750, 'alto de escritorio');
+    afirmar($spec['parametros']['cajones'] === 1, 'cajón por defecto');
+    $paneles = Mueble::generar($spec, $materiales);
+    $etiquetas = array_column($paneles, 'etiqueta');
+    foreach (['tablero', 'costados', 'travesaño_trasero', 'cajon_frente'] as $clave) {
+        afirmar(in_array($clave, $etiquetas, true), 'falta ' . $clave);
+    }
+    $plan = Guillotina::optimizar($paneles, $materiales);
+    afirmar($plan['resumen']['tableros'] > 0, 'escritorio sin tableros');
+    afirmar(str_contains(Svg::alzado($spec, $paneles), 'ESCRITORIO'), 'alzado de escritorio');
+    $ensamble = Ensamble::generar($spec, $paneles);
+    afirmar(count($ensamble['pasos']) >= 4, 'ensamble de escritorio incompleto');
+});
+
+prueba('Ajustador de escritorio conserva el alto', function () use ($materiales) {
+    $spec = Spec::normalizar(['tipo' => 'escritorio']);
+    $r = Ajustador::alHueco($spec, 1600, 2200);
+    afirmar($r['spec']['espacio']['ancho_mm'] === 1596, 'ancho de escritorio');
+    afirmar($r['spec']['espacio']['alto_mm'] === 750, 'el alto de escritorio no debe cambiar');
+    afirmar($r['spec']['parametros']['puertas'] === 0, 'escritorio sin puertas');
+    afirmar($r['spec']['parametros']['entrepanos'] === 0, 'escritorio sin entrepaños');
 });
 
 prueba('Ajustador lleva el mueble al hueco y recalcula módulos', function () use ($spec) {

@@ -17,6 +17,10 @@ final class Generador
      */
     public static function generar(array $spec, array $paneles): array
     {
+        if (($spec['tipo'] ?? 'closet') === 'escritorio') {
+            return self::escritorio($spec, $paneles);
+        }
+
         $par = $spec['parametros'];
         $puertas = (int) $par['puertas'];
         $cajones = (int) $par['cajones'];
@@ -154,6 +158,92 @@ final class Generador
             20,
             ['Todas'],
             ['Respirador y guantes', 'Ventilación', 'Sin flama cerca']
+        );
+
+        $minutos = 0;
+        foreach ($pasos as $paso) {
+            $minutos += (int) $paso['minutos'];
+        }
+
+        return ['pasos' => $pasos, 'minutos' => $minutos];
+    }
+
+    /**
+     * @param array<string,mixed> $spec
+     * @param list<array<string,mixed>> $paneles
+     * @return array{pasos:list<array<string,mixed>>,minutos:int}
+     */
+    private static function escritorio(array $spec, array $paneles): array
+    {
+        $cajones = (int) $spec['parametros']['cajones'];
+        $pasos = [];
+        $sumar = static function (
+            string $titulo,
+            string $descripcion,
+            string $herramienta,
+            string $fijacion,
+            int $minutos,
+            array $piezas,
+            array $seguridad
+        ) use (&$pasos): void {
+            $pasos[] = [
+                'orden' => count($pasos) + 1,
+                'titulo' => $titulo,
+                'descripcion' => $descripcion,
+                'herramienta' => $herramienta,
+                'fijacion' => $fijacion,
+                'minutos' => $minutos,
+                'piezas' => $piezas,
+                'seguridad' => $seguridad,
+            ];
+        };
+
+        $sumar(
+            'Preparar piezas y revisar el despiece',
+            'Verifica la tapa, los dos costados y el travesaño. Marca los barrenos antes de armar.',
+            'Banco, escuadra, lápiz',
+            '—',
+            10,
+            ['tablero', 'costados', 'travesaño_trasero'],
+            ['Lentes', 'Extractor de polvo']
+        );
+        $sumar(
+            'Unir costados a la tapa',
+            'Fija cada costado por debajo de la tapa, a escuadra. Refuerza con tornillos desde dentro.',
+            'Taladro, broca 4 mm, desarmador',
+            'Tornillos 4×50 + tarugos',
+            20,
+            ['tablero', 'costados'],
+            ['Sujeta con prensa', 'No atornilles sobre el canto sin pretaladro']
+        );
+        $sumar(
+            'Fijar travesaño trasero',
+            'Coloca el travesaño entre costados, pegado al fondo. Es lo que evita que el escritorio se cuadre.',
+            'Taladro, desarmador',
+            'Tornillos 4×50',
+            10,
+            ['travesaño_trasero'],
+            ['Verifica escuadra antes de apretar']
+        );
+        if ($cajones > 0) {
+            $sumar(
+                'Armar cajón e instalar correderas',
+                'Arma la caja, fija el fondo y monta la corredera a la misma altura en ambos lados. Prueba antes de cerrar.',
+                'Taladro, desarmador, escuadra',
+                'Tornillos + correderas',
+                25 * $cajones,
+                ['cajon_frente', 'cajon_laterales', 'cajon_fondo'],
+                ['Guantes', 'Comprueba que no roce']
+            );
+        }
+        $sumar(
+            'Acabado y limpieza',
+            'Lija cantos vistos, retira polvo y aplica el acabado en área ventilada.',
+            'Lija 220, paño, brocha',
+            'Barniz o laca',
+            20,
+            ['Todas'],
+            ['Respirador y guantes', 'Ventilación']
         );
 
         $minutos = 0;

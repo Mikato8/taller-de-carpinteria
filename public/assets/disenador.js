@@ -37,7 +37,7 @@ const visor = crearVisor(qs('visor3d'));
 
 function especificacion() {
     return {
-        tipo: 'closet',
+        tipo: qs('tipo').value,
         espacio: {
             ancho_mm: num('ancho'),
             alto_mm: num('alto'),
@@ -371,6 +371,7 @@ function aplicarSpec(spec) {
     if (!spec) {
         return;
     }
+    qs('tipo').value = spec.tipo || 'closet';
     qs('ancho').value = spec.espacio.ancho_mm;
     qs('alto').value = spec.espacio.alto_mm;
     qs('fondo').value = spec.espacio.fondo_mm;
@@ -388,7 +389,43 @@ function aplicarSpec(spec) {
     qs('instalacion').value = spec.costos.instalacion_mxn;
     qs('presupuesto').value = spec.costos.presupuesto_mxn;
     actualizarPistas();
+    actualizarNotaTipo();
 }
+
+const DEFAULTS = {
+    closet: { ancho: 1800, alto: 2200, fondo: 600, zocalo: 100, modulos: 3, puertas: 3, entrepanos: 2, cajones: 0, nota: 'Clóset: módulos, puertas, entrepaños y cajones.' },
+    librero: { ancho: 900, alto: 2000, fondo: 300, zocalo: 0, modulos: 2, puertas: 0, entrepanos: 4, cajones: 0, nota: 'Librero: entrepaños abiertos; puedes agregar puertas.' },
+    escritorio: { ancho: 1200, alto: 750, fondo: 600, zocalo: 0, modulos: 1, puertas: 0, entrepanos: 0, cajones: 1, nota: 'Escritorio: solo se usan ancho, alto, fondo y cajones.' },
+};
+
+function actualizarNotaTipo() {
+    const tipo = qs('tipo').value;
+    const datos = DEFAULTS[tipo];
+    qs('nota-tipo').textContent = datos ? datos.nota : '';
+    ['modulos', 'puertas', 'entrepanos', 'zocalo'].forEach((id) => {
+        const campo = qs(id);
+        if (campo) {
+            campo.disabled = tipo === 'escritorio';
+        }
+    });
+}
+
+function aplicarTipo() {
+    const tipo = qs('tipo').value;
+    const datos = DEFAULTS[tipo];
+    if (!datos) {
+        return;
+    }
+    ['ancho', 'alto', 'fondo', 'zocalo', 'modulos', 'puertas', 'entrepanos', 'cajones'].forEach((id) => {
+        qs(id).value = datos[id];
+    });
+    qs('hueco_ancho').value = datos.ancho;
+    qs('hueco_alto').value = datos.alto;
+    actualizarNotaTipo();
+    calcular();
+}
+
+qs('tipo').addEventListener('change', aplicarTipo);
 
 function poblar(datos) {
     qs('nombre_diseno').value = datos.nombre || '';
@@ -519,6 +556,34 @@ qs('ajustar').addEventListener('click', ajustarAlHueco);
 qs('imprimir').addEventListener('click', () => window.print());
 qs('guardar').addEventListener('click', guardar);
 qs('csv').addEventListener('click', descargarCsv);
+
+async function descargarPdf() {
+    const nombre = qs('nombre_diseno').value.trim() || 'Mueble TallerAbierto';
+    estado('Generando PDF…');
+    try {
+        const respuesta = await fetch('/api/v1/pdf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ spec: especificacion(), nombre }),
+        });
+        if (!respuesta.ok) {
+            const datos = await respuesta.json().catch(() => ({}));
+            throw new Error(datos?.error?.mensaje || 'No se pudo generar el PDF.');
+        }
+        const blob = await respuesta.blob();
+        const enlace = document.createElement('a');
+        const slug = nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mueble';
+        enlace.href = URL.createObjectURL(blob);
+        enlace.download = `tallerabierto-${slug}.pdf`;
+        enlace.click();
+        URL.revokeObjectURL(enlace.href);
+        estado('PDF descargado.');
+    } catch (error) {
+        estado(error.message, true);
+    }
+}
+
+qs('pdf').addEventListener('click', descargarPdf);
 
 function marcarVista(id) {
     ['v3d-armado', 'v3d-explotado', 'v3d-frente'].forEach((boton) => {

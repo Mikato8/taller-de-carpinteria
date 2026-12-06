@@ -1,6 +1,6 @@
 # TallerAbierto — Arquitectura y plan de implementación
 
-> Documento de arquitectura · v1.4 (Fases 1 y 2 parcial) · 6 de diciembre de 2026
+> Documento de arquitectura · v1.5 (Fases 1 y 2 parcial) · 6 de diciembre de 2026
 > Autor: arquitectura de software (revisión para el taller y el hosting reales)
 > Alcance: diseño técnico completo, plan por fases, modelo de datos, normativa mexicana, estrategia de IA y esqueleto para empezar a codificar.
 
@@ -1389,7 +1389,8 @@ gantt
 | Visor 3D | ✅ | three.js local (MIT), armado, explosionado y vista frontal; sin build |
 | Orden de corte y sobrantes | ✅ | 34 cortes con guía de tope y 6.295 m² de sobrantes reutilizables; export CSV |
 | Ajuste al hueco (magicResizer) | ✅ | ancho/alto/módulos/puertas; 1600×2100 → 1596 mm y 3 módulos |
-| PDF A4 | ⏳ | siguiente corte: dompdf |
+| PDF descargable | ✅ | 11 páginas: portada, alzado, despiece, ensamble, costos y mapas de corte (dompdf) |
+| Librero y escritorio | ✅ | motores propios, UI por tipo y 24 pruebas |
 | React SPA | ⏸ | pospuesto por ADR-11 |
 | Plantillas librero/escritorio | ⏸ | Fase 2 |
 
@@ -1476,12 +1477,12 @@ Se revisaron las fichas públicas de Fabivo, PolyBoard/OptiCut, CutYield, CutOpt
 
 | Referencia | Qué aporta al mercado | Qué se integró | Qué queda pendiente |
 |---|---|---|---|
-| **Fabivo** | Boceto → modelo 2D/3D, guillotina con kerf/veta/orilla, orden de corte numerado, sobrantes, CSV/SVG/PDF/DXF/GLB, ensamble, offline, IA opcional | Visor 3D, orden de corte con guía, sobrantes, CSV, ensamble derivado del modelo | Boceto a mano, PDF/DXF/GLB, offline/PWA, IA |
+| **Fabivo** | Boceto → modelo 2D/3D, guillotina con kerf/veta/orilla, orden de corte numerado, sobrantes, CSV/SVG/PDF/DXF/GLB, ensamble, offline, IA opcional | Visor 3D, orden de corte con guía, sobrantes, CSV, PDF, ensamble derivado del modelo | Boceto a mano, DXF/GLB, offline/PWA, IA |
 | **PolyBoard / OptiCut** | Paramétrico de gabinetes, librerías de herrajes Blum/Hettich, planos por pieza, etiquetas con código, presupuesto, CNC | Paramétrico de clóset, catálogo de herrajes, despiece y costos | Librerías de herrajes, etiquetas/códigos, CNC |
 | **CutYield** | Layouts por tablero, cortes numerados con tope, sobrantes, DXF, veta, pulgadas | Orden con guía, sobrantes, veta, kerf | DXF, pulgadas/fracciones, nesting de curvas |
 | **CutOptim** | Calculadora de lista de corte y comparación de escenarios | Cálculo de lista y costo por tablero | Importar CSV y comparar dos planes lado a lado |
 | **woodwright** | CAD semántico, uniones (espiga, cola de milano), planos por pieza, STEP/STL/PDF | Despiece, ensamble, planos SVG, filosofía de uniones | Uniones finas, STEP/STL y planos por pieza |
-| **furniture-designer-mcp** | 6 tipos de mueble, 10 reglas estructurales, BOM, optimizador, ensamble, reporte 3D, secciones, zócalo marco | Clóset paramétrico, reglas, BOM/costos, ensamble, 3D | Librero/escritorio/cocina/vanitorio, secciones, zócalo marco |
+| **furniture-designer-mcp** | 6 tipos de mueble, 10 reglas estructurales, BOM, optimizador, ensamble, reporte 3D, secciones, zócalo marco | Clóset, librero y escritorio; reglas, BOM/costos, ensamble, 3D | Cocina/vanitorio, secciones, zócalo marco |
 | **[Woodworking / magicResizer](https://github.com/dprojects/Woodworking)** | Redimensiona un panel hacia una cara, arista o vértice, con paso igual al espesor y opción "resize to nearest" (MIT) | "Ajustar al hueco" como destino y botones ±18 mm como paso de espesor | Editar un panel suelto: en el modelo paramétrico los paneles se derivan, no se editan de a uno |
 | **MuebleMío / Raspili** | UX móvil de diseño y optimización de corte | Referencia de flujo móvil y lista de corte | — |
 | **GitHub `woodworking`** | Ecosistema open source y licencias | three.js (MIT) vendorizado | Evaluar librerías de nesting/uniones con licencia compatible |
@@ -1536,17 +1537,18 @@ tallerabierto/
 │   │   ├── DisenadorController.php   # sirve el SPA
 │   │   └── PaginasController.php     # portada, guías, catálogo público
 │   ├── Domain/
-│   │   ├── Kernel/              # Closet.php
+│   │   ├── Kernel/              # Closet.php, Escritorio.php, Mueble.php
 │   │   ├── Corte/               # Guillotina.php
 │   │   ├── Costos/              # Calculadora.php
 │   │   ├── Reglas/              # Evaluador.php
 │   │   ├── Exportacion/         # Svg.php
+│   │   ├── Ajustador.php        # ajuste al hueco (magicResizer)
 │   │   ├── Ensamble/            # Generador.php
 │   │   ├── Normas/              # (siguiente) Norma.php, Vigencia.php
 │   │   └── Ia/                  # (Fase 3) Corpus.php, Bm25.php, Prompt.php
 │   ├── Repositories/            # DisenoRepository, UsuarioRepository, MaterialRepository,
 │   │                            #   NormaRepository, ReglaRepository, EventoIaRepository
-│   └── Support/                 # Validacion.php, Imagen.php, Slug.php, Hash.php, Pdf.php, Svg.php
+│   └── Support/                 # Pdf.php, Validacion.php, Imagen.php, Slug.php, Hash.php
 ├── bin/
 │   ├── deploy.sh                # rsync + .env + migrate + salud
 │   ├── migrate.php              # aplica database/schema.sql (idempotente)
@@ -1644,6 +1646,8 @@ tallerabierto/
 | GET | `/api/salud` | Estado del sistema | — | versión, BD, hora |
 | GET | `/api/v1/catalogo` | Materiales y herrajes activos | — | listas con precio y emisión |
 | POST | `/api/v1/calcular` | Cálculo completo sin estado | `DesignSpec` | paneles, corte, costos, ensamble, avisos y SVG |
+| POST | `/api/v1/ajustar` | Ajusta al hueco y recalcula | `{spec,hueco}` | spec ajustado + paquete |
+| POST | `/api/v1/pdf` | PDF del paquete completo | `{spec,nombre}` | `application/pdf` |
 | GET | `/api/v1/disenos` | Lista los diseños del usuario | — | `[{id,nombre,version_actual}]` |
 | POST | `/api/v1/disenos` | Guarda o versiona un diseño | `{id?,nombre,spec}` | `{id,version}` |
 | GET | `/api/v1/disenos/{id}` | Abre un diseño guardado | — | diseño + `spec` |

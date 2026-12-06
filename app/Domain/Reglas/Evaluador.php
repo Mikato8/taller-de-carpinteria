@@ -110,7 +110,7 @@ final class Evaluador
             ];
         }
 
-        if ($fondo < 550) {
+        if (($spec['tipo'] ?? 'closet') === 'closet' && $fondo < 550) {
             $avisos[] = [
                 'clave' => 'ergonomia_fondo_closet',
                 'severidad' => 'info',

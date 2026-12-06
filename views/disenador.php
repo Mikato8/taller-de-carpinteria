@@ -22,7 +22,7 @@ $csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
             TallerAbierto
         </a>
         <div class="cabecera-acciones">
-            <span class="chip">Fase 2 · clóset</span>
+            <span class="chip">Fase 2 · muebles</span>
             <?php if ($usuario !== null): ?>
                 <span class="usuario"><?= e($usuario['nombre']) ?></span>
                 <a class="boton secundario pequeno" href="/mis-disenos">Mis diseños</a>
@@ -37,6 +37,18 @@ $csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
     <main class="app">
         <aside class="panel-form">
             <form id="formulario" novalidate>
+                <div class="grupo">
+                    <h2>Tipo de mueble</h2>
+                    <div class="campo">
+                        <select id="tipo" name="tipo">
+                            <option value="closet">Clóset</option>
+                            <option value="librero">Librero</option>
+                            <option value="escritorio">Escritorio</option>
+                        </select>
+                    </div>
+                    <p class="pista" id="nota-tipo">Clóset: módulos, puertas, entrepaños y cajones.</p>
+                </div>
+
                 <div class="grupo">
                     <h2>1 · El espacio</h2>
                     <p class="ayuda">Mide el hueco donde va el mueble, no el mueble.</p>
@@ -229,6 +241,7 @@ $csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
                     <div class="seccion-acciones">
                         <span class="seccion-nota" id="corte-nota"></span>
                         <button type="button" class="chip-boton" id="csv">CSV</button>
+                        <button type="button" class="chip-boton" id="pdf">PDF</button>
                     </div>
                 </div>
                 <div id="tableros"></div>

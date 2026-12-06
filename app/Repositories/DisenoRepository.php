@@ -61,7 +61,7 @@ final class DisenoRepository
                     $usuarioId,
                     $nombre,
                     (string) $spec['tipo'],
-                    'closet',
+                    (string) $spec['tipo'],
                     $json($spec),
                     (string) config('kernel'),
                     1,

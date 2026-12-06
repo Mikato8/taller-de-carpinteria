@@ -53,7 +53,7 @@ final class Calculadora
         $conteo['jalador-128'] = $puertas + $cajones;
         $conteo['soporte-entrepano'] = $modulos * $entrepanos * 4;
         $conteo['anclaje-muro'] = $alto > 1200 ? 2 : 0;
-        $conteo['barra-colgar'] = 1;
+        $conteo['barra-colgar'] = ($spec['tipo'] ?? 'closet') === 'closet' ? 1 : 0;
         $conteo['tornillo-4x50'] = 24;
 
         $herrajesMxn = 0.0;

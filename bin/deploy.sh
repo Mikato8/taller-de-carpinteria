@@ -13,6 +13,7 @@ ENV_FILE="${ENV_FILE:-$ROOT/.env.produccion}"
 REMOTE_ROOT="${REMOTE_ROOT:-/home/$REMOTE_USER/domains/$SITE}"
 
 [[ -f "$ENV_FILE" ]] || { echo "Falta $ENV_FILE"; exit 1; }
+[[ -d "$ROOT/vendor" ]] || { echo "Falta vendor/; corre: composer install"; exit 1; }
 
 SSH_OPTS=(-p "$REMOTE_PORT" -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new)
 

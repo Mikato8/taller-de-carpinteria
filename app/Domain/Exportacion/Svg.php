@@ -16,6 +16,10 @@ final class Svg
      */
     public static function alzado(array $spec, array $paneles): string
     {
+        if (($spec['tipo'] ?? 'closet') === 'escritorio') {
+            return self::alzadoEscritorio($spec, $paneles);
+        }
+
         $ancho = (int) $spec['espacio']['ancho_mm'];
         $alto = (int) $spec['espacio']['alto_mm'];
         $zocalo = (int) $spec['parametros']['zocalo_mm'];
@@ -79,8 +83,9 @@ final class Svg
             for ($i = 1; $i < $divisiones; $i++) {
                 $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x + $i * $w / $divisiones, $y, $x + $i * $w / $divisiones, $y + $hPuertas);
             }
-            for ($j = 1; $j <= 2; $j++) {
-                $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x, $y + $j * $hPuertas / 3, $x + $w, $y + $j * $hPuertas / 3);
+            $filas = max(1, (int) $spec['parametros']['entrepanos']);
+            for ($j = 1; $j <= $filas; $j++) {
+                $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x, $y + $j * $hPuertas / ($filas + 1), $x + $w, $y + $j * $hPuertas / ($filas + 1));
             }
             $svg[] = '</g>';
         }
@@ -111,6 +116,72 @@ final class Svg
         $svg[] = '</g>';
 
         $svg[] = '<text x="90" y="632" font-family="ui-monospace, monospace" font-size="10" fill="#6f5b4a" letter-spacing="1">ALZADO · ' . self::esc((string) ($spec['materiales']['cuerpo'] ?? '')) . ' · ' . ($puertas !== null ? (int) $puertas['cantidad'] . ' PUERTAS' : 'SIN PUERTAS') . ' · HUECO ' . $ancho . '</text>';
+        $svg[] = '</svg>';
+
+        return implode("\n", $svg);
+    }
+
+    /**
+     * Alzado simple de escritorio: tapa, costados y cajón.
+     * @param array<string,mixed> $spec
+     * @param list<array<string,mixed>> $paneles
+     */
+    private static function alzadoEscritorio(array $spec, array $paneles): string
+    {
+        $ancho = (int) $spec['espacio']['ancho_mm'];
+        $alto = (int) $spec['espacio']['alto_mm'];
+        $cajones = (int) $spec['parametros']['cajones'];
+        $e = 18;
+        foreach ($paneles as $p) {
+            if ($p['etiqueta'] === 'tablero') {
+                $e = (int) $p['espesor_mm'];
+                break;
+            }
+        }
+
+        $anchoUtil = 720;
+        $altoUtil = 500;
+        $escala = min($anchoUtil / max(1, $ancho), $altoUtil / max(1, $alto));
+        $w = $ancho * $escala;
+        $h = $alto * $escala;
+        $x = 90 + ($anchoUtil - $w) / 2;
+        $y = 60 + ($altoUtil - $h) / 2;
+        $espesor = max(3.0, $e * $escala);
+
+        $svg = [];
+        $svg[] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" role="img" aria-label="Alzado del escritorio">';
+        $svg[] = '<rect width="900" height="640" fill="#fffaf2"/>';
+        $svg[] = '<g fill="#f4e7d6" stroke="#241a12" stroke-width="2">';
+        $svg[] = sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', $x, $y, $w, $espesor);
+        $svg[] = sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', $x, $y, $espesor, $h);
+        $svg[] = sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', $x + $w - $espesor, $y, $espesor, $h);
+        $svg[] = '</g>';
+
+        if ($cajones > 0) {
+            $anchoCajon = min(400, max(250, intdiv($ancho, 2) - $e));
+            $cw = $anchoCajon * $escala;
+            $ch = 160 * $escala;
+            $cx = $x + $w - $cw - $espesor;
+            $cy = $y + ($alto - $e - 170) * $escala;
+            $svg[] = sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#efd8c0" stroke="#241a12" stroke-width="1.6"/>', $cx, $cy, $cw, $ch);
+            $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#241a12" stroke-width="1.2"/>', $cx + $cw / 2, $cy + 10, $cx + $cw / 2, $cy + $ch - 10);
+        }
+
+        $svg[] = '<g stroke="#b45309" stroke-width="1" fill="#b45309" font-family="ui-monospace, monospace" font-size="13">';
+        $yb = $y + $h + 34;
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x, $yb, $x + $w, $yb);
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x, $yb - 6, $x, $yb + 6);
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x + $w, $yb - 6, $x + $w, $yb + 6);
+        $svg[] = sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" stroke="none">%d mm</text>', $x + $w / 2, $yb + 20, $ancho);
+
+        $xl = $x - 36;
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $xl, $y, $xl, $y + $h);
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $xl - 6, $y, $xl + 6, $y);
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $xl - 6, $y + $h, $xl + 6, $y + $h);
+        $svg[] = sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" transform="rotate(-90 %.1f %.1f)" stroke="none">%d mm</text>', $xl - 10, $y + $h / 2, $xl - 10, $y + $h / 2, $alto);
+        $svg[] = '</g>';
+
+        $svg[] = '<text x="90" y="632" font-family="ui-monospace, monospace" font-size="10" fill="#6f5b4a" letter-spacing="1">ALZADO · ESCRITORIO · ' . $cajones . ' CAJÓN(ES)</text>';
         $svg[] = '</svg>';
 
         return implode("\n", $svg);

@@ -10,7 +10,7 @@ use App\Domain\Corte\Guillotina;
 use App\Domain\Costos\Calculadora;
 use App\Domain\Ensamble\Generador as Ensamble;
 use App\Domain\Exportacion\Svg;
-use App\Domain\Kernel\Closet;
+use App\Domain\Kernel\Mueble;
 use App\Domain\Metricas;
 use App\Domain\Reglas\Evaluador;
 use App\Domain\Spec;
@@ -35,7 +35,7 @@ final class CalculoController
             throw new \InvalidArgumentException('La orilla debe estar entre 0 y 30 mm.');
         }
 
-        $paneles = Closet::generar($spec, $materiales);
+        $paneles = Mueble::generar($spec, $materiales);
         $plan = Guillotina::optimizar($paneles, $materiales, [
             'kerf_mm' => (float) $kerf,
             'orilla_mm' => (int) $orilla,

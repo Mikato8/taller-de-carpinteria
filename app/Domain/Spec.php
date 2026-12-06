@@ -22,23 +22,29 @@ final class Spec
         $acabado = is_array($in['acabado'] ?? null) ? $in['acabado'] : [];
 
         $tipo = (string) ($in['tipo'] ?? 'closet');
-        if ($tipo !== 'closet') {
-            throw new InvalidArgumentException('Por ahora solo se puede diseñar un clóset.');
+        if (!in_array($tipo, ['closet', 'librero', 'escritorio'], true)) {
+            $tipo = 'closet';
         }
+
+        $d = match ($tipo) {
+            'librero' => ['ancho' => 900, 'alto' => 2000, 'fondo' => 300, 'modulos' => 2, 'puertas' => 0, 'entrepanos' => 4, 'cajones' => 0, 'zocalo' => 0],
+            'escritorio' => ['ancho' => 1200, 'alto' => 750, 'fondo' => 600, 'modulos' => 1, 'puertas' => 0, 'entrepanos' => 0, 'cajones' => 1, 'zocalo' => 0],
+            default => ['ancho' => 1800, 'alto' => 2200, 'fondo' => 600, 'modulos' => 3, 'puertas' => 3, 'entrepanos' => 2, 'cajones' => 0, 'zocalo' => 100],
+        };
 
         $spec = [
             'tipo' => $tipo,
             'espacio' => [
-                'ancho_mm' => self::entero($espacio['ancho_mm'] ?? 1800, 300, 4000, 'ancho del espacio'),
-                'alto_mm' => self::entero($espacio['alto_mm'] ?? 2200, 300, 3000, 'alto del espacio'),
-                'fondo_mm' => self::entero($espacio['fondo_mm'] ?? 600, 200, 900, 'fondo del espacio'),
+                'ancho_mm' => self::entero($espacio['ancho_mm'] ?? $d['ancho'], 300, 4000, 'ancho del espacio'),
+                'alto_mm' => self::entero($espacio['alto_mm'] ?? $d['alto'], 300, 3000, 'alto del espacio'),
+                'fondo_mm' => self::entero($espacio['fondo_mm'] ?? $d['fondo'], 200, 900, 'fondo del espacio'),
             ],
             'parametros' => [
-                'modulos' => self::entero($parametros['modulos'] ?? 3, 1, 6, 'módulos'),
-                'puertas' => self::entero($parametros['puertas'] ?? 3, 0, 6, 'puertas'),
-                'entrepanos' => self::entero($parametros['entrepanos'] ?? 2, 0, 5, 'entrepaños por módulo'),
-                'cajones' => self::entero($parametros['cajones'] ?? 0, 0, 3, 'cajones'),
-                'zocalo_mm' => self::entero($parametros['zocalo_mm'] ?? 100, 0, 200, 'zócalo'),
+                'modulos' => self::entero($parametros['modulos'] ?? $d['modulos'], 1, 6, 'módulos'),
+                'puertas' => self::entero($parametros['puertas'] ?? $d['puertas'], 0, 6, 'puertas'),
+                'entrepanos' => self::entero($parametros['entrepanos'] ?? $d['entrepanos'], 0, 5, 'entrepaños por módulo'),
+                'cajones' => self::entero($parametros['cajones'] ?? $d['cajones'], 0, 3, 'cajones'),
+                'zocalo_mm' => self::entero($parametros['zocalo_mm'] ?? $d['zocalo'], 0, 200, 'zócalo'),
                 'holgura_mm' => self::entero($parametros['holgura_mm'] ?? 2, 0, 20, 'holgura de instalación'),
                 'altura_barra_mm' => self::entero($parametros['altura_barra_mm'] ?? 1900, 0, 2500, 'altura de barra'),
             ],

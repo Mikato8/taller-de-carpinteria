@@ -34,21 +34,35 @@ final class Ajustador
             throw new InvalidArgumentException('El alto del hueco no deja espacio útil después del zócalo.');
         }
 
-        $modulos = max(1, min(6, (int) round($ancho / 600)));
-        $teniaPuertas = (int) ($spec['parametros']['puertas'] ?? 0) > 0;
+        $tipo = (string) ($spec['tipo'] ?? 'closet');
+        $altoOriginal = (int) $spec['espacio']['alto_mm'];
+        if ($tipo === 'escritorio') {
+            $alto = $altoOriginal;
+            $modulos = 1;
+            $puertas = 0;
+        } else {
+            $objetivo = $tipo === 'librero' ? 450 : 600;
+            $modulos = max(1, min(6, (int) round($ancho / $objetivo)));
+            $puertas = (int) ($spec['parametros']['puertas'] ?? 0) > 0 ? $modulos : 0;
+        }
 
         $spec['espacio']['ancho_mm'] = $ancho;
         $spec['espacio']['alto_mm'] = $alto;
         $spec['parametros']['modulos'] = $modulos;
-        $spec['parametros']['puertas'] = $teniaPuertas ? $modulos : 0;
+        $spec['parametros']['puertas'] = $puertas;
+        if ($tipo === 'escritorio') {
+            $spec['parametros']['entrepanos'] = 0;
+            $spec['parametros']['zocalo_mm'] = 0;
+        }
 
-        return [
-            'spec' => $spec,
-            'notas' => [
-                "Ancho: {$ancho} mm (hueco {$huecoAncho} − 2 × {$holgura} mm de holgura)",
-                "Alto: {$alto} mm (hueco {$huecoAlto} mm)",
-                "Módulos: {$modulos}" . ($teniaPuertas ? " · puertas: {$modulos}" : ' · sin puertas'),
-            ],
+        $notas = [
+            "Ancho: {$ancho} mm (hueco {$huecoAncho} − 2 × {$holgura} mm de holgura)",
+            $tipo === 'escritorio'
+                ? "Alto: {$alto} mm (se conserva; el hueco alto no aplica al escritorio)"
+                : "Alto: {$alto} mm (hueco {$huecoAlto} mm)",
+            "Módulos: {$modulos}" . ($puertas > 0 ? " · puertas: {$puertas}" : ' · sin puertas'),
         ];
+
+        return ['spec' => $spec, 'notas' => $notas];
     }
 }

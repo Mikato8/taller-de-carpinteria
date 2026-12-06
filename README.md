@@ -2,7 +2,7 @@
 
 Software web para diseñar muebles de madera, calcular su costo y aprender a fabricarlos, pensado para el mercado mexicano (milímetros, MXN, NOM/NMX).
 
-> **Estado:** Fase 2 en curso. Cálculo, cuentas, diseños versionados, **visor 3D armado/explotado**, orden de corte con guía, sobrantes reutilizables, export CSV, **ajuste al hueco** y pasos de 18 mm (espesor). Faltan PDF descargable, panel de precios y más tipos de mueble.
+> **Estado:** Fase 2 en curso. Cálculo, cuentas, diseños versionados, visor 3D, orden de corte con guía, sobrantes, CSV, ajuste al hueco, **PDF de 11 páginas**, y tres tipos: **clóset, librero y escritorio**. Faltan panel de precios, cocina/vanitorio y etiquetas.
 
 - Sitio: <https://ample-lightsalmon-jay-80.hostingersite.com>
 - Diseñador: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
@@ -31,15 +31,16 @@ Software web para diseñar muebles de madera, calcular su costo y aprender a fab
 ## Lo que ya funciona
 
 ```bash
+composer install                # dompdf para el PDF
 cp .env.example .env            # ajusta DB_*
 php bin/migrate.php --dry-run   # valida el SQL sin tocar la base
 php bin/migrate.php             # crea las 25 tablas (idempotente)
 php bin/seed.php                # catálogo de materiales y herrajes
-php tests/run.php               # 21 pruebas del motor (no requiere BD)
+php tests/run.php               # 24 pruebas del motor (no requiere BD)
 php -S 127.0.0.1:8099 -t public public/router.php
 ```
 
-Rutas: `/` portada, `/disenador` pantalla de diseño, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular` y `GET/POST /api/v1/disenos`.
+Rutas: `/` portada, `/disenador`, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular`, `POST /api/v1/ajustar`, `POST /api/v1/pdf` y `GET/POST /api/v1/disenos`.
 
 ```bash
 php -S 127.0.0.1:8099 -t public public/router.php
