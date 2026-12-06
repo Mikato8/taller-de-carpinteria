@@ -32,8 +32,8 @@ $tablas = $salud['ok'] ? (int) $salud['tablas'] : null;
                     Sin jerga y sin supuestos: milímetros, MXN y normas mexicanas a la vista.
                 </p>
                 <div class="acciones">
-                    <a class="boton" href="/api/salud">Ver estado del sistema</a>
-                    <a class="boton secundario" href="#siguiente">Qué sigue</a>
+                    <a class="boton" href="/disenador">Diseñar un clóset</a>
+                    <a class="boton secundario" href="#siguiente">Cómo funciona</a>
                 </div>
             </div>
 
@@ -78,11 +78,12 @@ $tablas = $salud['ok'] ? (int) $salud['tablas'] : null;
         <section class="estado" id="siguiente">
             <div class="estado-texto">
                 <p class="eyebrow claro">Estado real, no maqueta</p>
-                <h2>La base ya está en pie.</h2>
+                <h2>El motor ya calcula.</h2>
                 <p>
-                    El esquema de 25 tablas está aplicado y probado contra MariaDB 11.8 del hosting.
-                    Lo siguiente es el motor paramétrico, el optimizador de corte y el editor.
+                    Diseña un clóset con tus medidas y obtén alzado, despiece, plan de corte,
+                    avisos y costos en pesos. La base de 25 tablas está aplicada en MariaDB 11.8.
                 </p>
+                <p><a class="boton claro" href="/disenador">Abrir el diseñador</a></p>
             </div>
             <dl class="datos">
                 <div><dt>PHP</dt><dd><?= e(PHP_VERSION) ?></dd></div>

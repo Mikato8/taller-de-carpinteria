@@ -2,22 +2,39 @@
 
 declare(strict_types=1);
 
+use App\Controllers\Api\CalculoController;
 use App\Core\Database;
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 $ruta = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $ruta = '/' . trim($ruta, '/');
+$metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('X-Frame-Options: SAMEORIGIN');
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'");
+
+/** @param array<string,mixed> $payload */
+function responder(array $payload, int $codigo = 200): never
+{
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    http_response_code($codigo);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function errorApi(string $codigo, string $mensaje, int $http): never
+{
+    responder(['ok' => false, 'error' => ['codigo' => $codigo, 'mensaje' => $mensaje]], $http);
+}
 
 try {
     if ($ruta === '/api/salud') {
         $salud = Database::salud();
-
-        header('Content-Type: application/json; charset=utf-8');
-        header('Cache-Control: no-store');
-        http_response_code($salud['ok'] ? 200 : 503);
-
-        echo json_encode([
+        responder([
             'ok' => $salud['ok'],
             'app' => config('version'),
             'kernel' => config('kernel'),
@@ -25,7 +42,38 @@ try {
             'entorno' => config('entorno'),
             'db' => $salud,
             'hora' => (new DateTimeImmutable('now'))->format('c'),
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        ], $salud['ok'] ? 200 : 503);
+    }
+
+    if ($ruta === '/api/v1/calcular') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para calcular.', 405);
+        }
+
+        $cuerpo = (string) file_get_contents('php://input');
+        if (strlen($cuerpo) > 65536) {
+            errorApi('GRANDE', 'La especificación es demasiado grande.', 413);
+        }
+
+        try {
+            $entrada = json_decode($cuerpo, true, 32, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            errorApi('JSON', 'El cuerpo no es JSON válido.', 400);
+        }
+        if (!is_array($entrada)) {
+            errorApi('JSON', 'El cuerpo debe ser un objeto JSON.', 400);
+        }
+
+        responder(['ok' => true, 'datos' => CalculoController::calcular($entrada)]);
+    }
+
+    if ($ruta === '/api/v1/catalogo') {
+        responder(['ok' => true, 'datos' => CalculoController::catalogo()]);
+    }
+
+    if ($ruta === '/disenador') {
+        require dirname(__DIR__) . '/views/disenador.php';
         exit;
     }
 
@@ -37,8 +85,9 @@ try {
 
     http_response_code(404);
     require dirname(__DIR__) . '/views/404.php';
+} catch (InvalidArgumentException $e) {
+    errorApi('VALIDACION', $e->getMessage(), 422);
 } catch (Throwable $e) {
-    error_log('web: ' . $e->getMessage());
-    http_response_code(500);
-    require dirname(__DIR__) . '/views/error.php';
+    error_log('web: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    errorApi('INTERNO', 'No se pudo completar el cálculo. Revisa los datos e intenta de nuevo.', 500);
 }

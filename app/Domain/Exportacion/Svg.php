@@ -1,0 +1,191 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Exportacion;
+
+/**
+ * Genera SVG determinista para planos. Sin librerías: texto y trazos simples.
+ */
+final class Svg
+{
+    /**
+     * Alzado frontal con puertas, entrepaños y cotas.
+     * @param array<string,mixed> $spec
+     * @param list<array<string,mixed>> $paneles
+     */
+    public static function alzado(array $spec, array $paneles): string
+    {
+        $ancho = (int) $spec['espacio']['ancho_mm'];
+        $alto = (int) $spec['espacio']['alto_mm'];
+        $zocalo = (int) $spec['parametros']['zocalo_mm'];
+        $holgura = (int) $spec['parametros']['holgura_mm'];
+        $modulos = (int) $spec['parametros']['modulos'];
+
+        $W = $ancho - 2 * $holgura;
+        $margenX = 90;
+        $margenY = 60;
+        $anchoUtil = 900 - 2 * $margenX;
+        $altoUtil = 640 - 2 * $margenY - 30;
+        $escala = min($anchoUtil / max(1, $W), $altoUtil / max(1, $alto));
+
+        $w = $W * $escala;
+        $h = $alto * $escala;
+        $x = $margenX;
+        $y = $margenY + ($altoUtil - $h) / 2;
+
+        $puertas = null;
+        foreach ($paneles as $p) {
+            if ($p['rol'] === 'puerta') {
+                $puertas = $p;
+                break;
+            }
+        }
+
+        $svg = [];
+        $svg[] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" role="img" aria-label="Alzado del clóset">';
+        $svg[] = '<rect width="900" height="640" fill="#fffaf2"/>';
+        $svg[] = '<g fill="none" stroke="#241a12" stroke-width="2">';
+        $svg[] = sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', $x, $y, $w, $h);
+        $svg[] = '</g>';
+
+        $cuerpoAlto = $alto - $zocalo;
+        $yPuertas = $y;
+        $hPuertas = $cuerpoAlto * $escala;
+
+        if ($puertas !== null) {
+            $cantidad = (int) $puertas['cantidad'];
+            $anchoPuerta = $w / max(1, $cantidad);
+            $svg[] = '<g fill="#f4e7d6" stroke="#241a12" stroke-width="1.6">';
+            for ($i = 0; $i < $cantidad; $i++) {
+                $svg[] = sprintf(
+                    '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>',
+                    $x + $i * $anchoPuerta + 1.5,
+                    $yPuertas,
+                    $anchoPuerta - 3,
+                    $hPuertas
+                );
+            }
+            $svg[] = '</g>';
+            $svg[] = '<g fill="#241a12">';
+            for ($i = 0; $i < $cantidad; $i++) {
+                $cx = $x + $i * $anchoPuerta + ($i % 2 === 0 ? $anchoPuerta - 26 : 26);
+                $svg[] = sprintf('<circle cx="%.1f" cy="%.1f" r="3.2"/>', $cx, $yPuertas + $hPuertas / 2);
+            }
+            $svg[] = '</g>';
+        } else {
+            $svg[] = '<g stroke="#241a12" stroke-width="1" opacity="0.55">';
+            $divisiones = max(1, $modulos);
+            for ($i = 1; $i < $divisiones; $i++) {
+                $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x + $i * $w / $divisiones, $y, $x + $i * $w / $divisiones, $y + $hPuertas);
+            }
+            for ($j = 1; $j <= 2; $j++) {
+                $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x, $y + $j * $hPuertas / 3, $x + $w, $y + $j * $hPuertas / 3);
+            }
+            $svg[] = '</g>';
+        }
+
+        if ($zocalo > 0) {
+            $svg[] = sprintf(
+                '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#e8d5bd" stroke="#241a12" stroke-width="1"/>',
+                $x + 8,
+                $y + $cuerpoAlto * $escala,
+                $w - 16,
+                $zocalo * $escala
+            );
+        }
+
+        // Cotas
+        $svg[] = '<g stroke="#b45309" stroke-width="1" fill="#b45309" font-family="ui-monospace, monospace" font-size="13">';
+        $yb = $y + $h + 34;
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x, $yb, $x + $w, $yb);
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x, $yb - 6, $x, $yb + 6);
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x + $w, $yb - 6, $x + $w, $yb + 6);
+        $svg[] = sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" stroke="none">%d mm</text>', $x + $w / 2, $yb + 20, $W);
+
+        $xl = $x - 36;
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $xl, $y, $xl, $y + $h);
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $xl - 6, $y, $xl + 6, $y);
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $xl - 6, $y + $h, $xl + 6, $y + $h);
+        $svg[] = sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" transform="rotate(-90 %.1f %.1f)" stroke="none">%d mm</text>', $xl - 10, $y + $h / 2, $xl - 10, $y + $h / 2, $alto);
+        $svg[] = '</g>';
+
+        $svg[] = '<text x="90" y="632" font-family="ui-monospace, monospace" font-size="10" fill="#6f5b4a" letter-spacing="1">ALZADO · ' . self::esc((string) ($spec['materiales']['cuerpo'] ?? '')) . ' · ' . ($puertas !== null ? (int) $puertas['cantidad'] . ' PUERTAS' : 'SIN PUERTAS') . ' · HUECO ' . $ancho . '</text>';
+        $svg[] = '</svg>';
+
+        return implode("\n", $svg);
+    }
+
+    /**
+     * Mapa de corte de un tablero.
+     * @param array<string,mixed> $tablero
+     */
+    public static function corte(array $tablero): string
+    {
+        $largo = (int) $tablero['largo_mm'];
+        $ancho = (int) $tablero['ancho_mm'];
+        $margen = 40;
+        $escala = min((900 - 2 * $margen) / max(1, $largo), (640 - 2 * $margen - 40) / max(1, $ancho));
+        $w = $largo * $escala;
+        $h = $ancho * $escala;
+        $x0 = (900 - $w) / 2;
+        $y0 = 60 + (540 - $h) / 2;
+
+        $svg = [];
+        $svg[] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" role="img" aria-label="Mapa de corte">';
+        $svg[] = '<rect width="900" height="640" fill="#fffaf2"/>';
+        $svg[] = sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#f7f1e6" stroke="#241a12" stroke-width="2"/>', $x0, $y0, $w, $h);
+
+        foreach ($tablero['piezas'] as $indice => $pieza) {
+            $px = $x0 + $pieza['x_mm'] * $escala;
+            $py = $y0 + $pieza['y_mm'] * $escala;
+            $pw = $pieza['largo_mm'] * $escala;
+            $ph = $pieza['ancho_mm'] * $escala;
+            $fill = $indice % 2 === 0 ? '#f3e2cc' : '#ead3b4';
+            $svg[] = sprintf(
+                '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" stroke="#241a12" stroke-width="1"/>',
+                $px,
+                $py,
+                max(0.5, $pw),
+                max(0.5, $ph),
+                $fill
+            );
+            if ($pw > 64 && $ph > 30) {
+                $label = self::esc(mb_strimwidth((string) $pieza['etiqueta'], 0, 18, '…'));
+                $svg[] = sprintf(
+                    '<text x="%.1f" y="%.1f" font-family="ui-monospace, monospace" font-size="9" fill="#241a12" text-anchor="middle">%s</text>',
+                    $px + $pw / 2,
+                    $py + $ph / 2 - 2,
+                    $label
+                );
+                $svg[] = sprintf(
+                    '<text x="%.1f" y="%.1f" font-family="ui-monospace, monospace" font-size="8" fill="#6f5b4a" text-anchor="middle">%d×%d</text>',
+                    $px + $pw / 2,
+                    $py + $ph / 2 + 10,
+                    $pieza['largo_mm'],
+                    $pieza['ancho_mm']
+                );
+            }
+        }
+
+        $svg[] = sprintf(
+            '<text x="40" y="34" font-family="ui-monospace, monospace" font-size="12" fill="#241a12">TABLERO %d · %s · %d×%d mm</text>',
+            $tablero['indice'],
+            self::esc((string) $tablero['material_sku']),
+            $largo,
+            $ancho
+        );
+        $svg[] = sprintf(
+            '<text x="860" y="34" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" fill="#b45309">merma %.1f %%</text>',
+            (float) ($tablero['desperdicio_pct'] ?? 0)
+        );
+        $svg[] = '</svg>';
+
+        return implode("\n", $svg);
+    }
+
+    private static function esc(string $texto): string
+    {
+        return htmlspecialchars($texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}

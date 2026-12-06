@@ -1,0 +1,116 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Calibri;
+}
+
+p {
+  margin: 0;
+  padding: 0;
+}
+
+.logo-container {
+  position:absolute;
+  top:0;
+  left:0;
+}
+
+.liner {
+  width:1px;
+  height:254px;
+  background-color:grey;
+  position:absolute;
+  left:267px;
+  top:31px;
+}
+
+.header-container {
+  position:absolute;
+  top:35px;
+  left:290px;
+}
+
+.msg-container {
+  position:absolute;
+  width:668px;
+  height:auto;
+  top:94px;
+  left:43px;
+}
+
+.msg {
+  font-size:28px;
+  color:#004e7a;
+}
+
+
+.userMessageInterface_ClickableElement {
+  width: 278px;
+  height: 51px;
+  position: absolute;
+  left: 433px;
+  top: 198px;
+  border:1px solid #ff9913;
+  border-radius:10px;
+  text-align: center;
+  display:inline-block;
+  background-image: -webkit-linear-gradient(top, #f18c55, #e56b17);
+}
+
+.btn-text {
+  margin-top:7px;
+  display: inline-block;
+  vertical-align: middle;
+  font-weight:bold; 
+  font-size:28px;
+  color: #FFFFFF;
+}
+
+.userMessageInterface_ClickableElement:hover {
+  cursor: pointer;
+}
+
+
+.border-div {
+  background-color: white;
+  position: absolute;
+  margin: 5px;
+  width: 467px;
+  height: 165px;
+}
+
+.sandwatch-shape-container {
+  position: absolute;
+  left: 6px;
+  top: 11px;
+}
+
+.header-txt-container {
+  position: absolute;
+  left: 112px;
+  top: 22px;
+  font-size: 24px;
+  color: #00659e;
+}
+
+.sub-msg-container {
+  position: absolute;
+  left: 112px;
+  top: 55px;
+  font-size: 18px;
+  color: #00659e;
+}
+
+.advisor-container {
+  position: absolute;
+  left: 8px;
+  top: 126px;
+  width:447px;
+  height:30px;
+  border-radius: 5px;
+  font-size: 22px;
+  background-color: #00659e;
+  color: white;
+  text-align: center;
+  padding-top: 2px;
+}

@@ -1,0 +1,214 @@
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/app/bootstrap.php';
+
+use App\Domain\Catalogo;
+use App\Domain\Corte\Guillotina;
+use App\Domain\Costos\Calculadora;
+use App\Domain\Exportacion\Svg;
+use App\Domain\Kernel\Closet;
+use App\Domain\Metricas;
+use App\Domain\Reglas\Evaluador;
+use App\Domain\Spec;
+
+$total = 0;
+$fallos = 0;
+
+function prueba(string $nombre, callable $fn): void
+{
+    global $total, $fallos;
+    $total++;
+    try {
+        $fn();
+        echo "PASS {$nombre}\n";
+    } catch (Throwable $e) {
+        $fallos++;
+        echo "FAIL {$nombre} :: {$e->getMessage()}\n";
+    }
+}
+
+function afirmar(bool $condicion, string $mensaje): void
+{
+    if (!$condicion) {
+        throw new RuntimeException($mensaje);
+    }
+}
+
+function esperaExcepcion(callable $fn, string $contiene = ''): void
+{
+    try {
+        $fn();
+    } catch (Throwable $e) {
+        if ($contiene !== '' && !str_contains($e->getMessage(), $contiene)) {
+            throw new RuntimeException("Excepción distinta: {$e->getMessage()}");
+        }
+        return;
+    }
+    throw new RuntimeException('Se esperaba una excepción y no hubo.');
+}
+
+$base = [];
+$base['espacio'] = ['ancho_mm' => 1800, 'alto_mm' => 2200, 'fondo_mm' => 600];
+$base['parametros'] = ['modulos' => 3, 'puertas' => 3, 'entrepanos' => 2, 'cajones' => 0, 'zocalo_mm' => 100];
+$base['materiales'] = ['cuerpo' => 'mdf-18-blanco', 'fondo' => 'mdf-5-blanco', 'canto' => 'canto-pvc-1'];
+
+prueba('Spec aplica valores por defecto', function () {
+    $spec = Spec::normalizar([]);
+    afirmar($spec['espacio']['ancho_mm'] === 1800, 'ancho por defecto');
+    afirmar($spec['parametros']['modulos'] === 3, 'módulos por defecto');
+    afirmar(abs($spec['costos']['margen'] - 0.35) < 0.001, 'margen por defecto');
+});
+
+prueba('Spec rechaza medidas fuera de rango', function () {
+    esperaExcepcion(fn () => Spec::normalizar(['espacio' => ['ancho_mm' => 100]]), 'entre');
+});
+
+$spec = Spec::normalizar($base);
+$materiales = Catalogo::materiales();
+
+prueba('Clóset base: 18 piezas y 10 filas de despiece', function () use ($spec, $materiales) {
+    $paneles = Closet::generar($spec, $materiales);
+    $m = Metricas::calcular($paneles);
+    afirmar($m['piezas'] === 18, "piezas={$m['piezas']}");
+    afirmar($m['paneles'] === 10, "filas={$m['paneles']}");
+    afirmar($m['area_piezas_m2'] > 12 && $m['area_piezas_m2'] < 20, 'área fuera de rango');
+});
+
+prueba('Todas las piezas tienen medidas positivas', function () use ($spec, $materiales) {
+    foreach (Closet::generar($spec, $materiales) as $p) {
+        afirmar($p['largo_mm'] > 0 && $p['ancho_mm'] > 0 && $p['espesor_mm'] > 0, 'medida no positiva en ' . $p['etiqueta']);
+        afirmar($p['cantidad'] > 0, 'cantidad no positiva');
+        afirmar($p['largo_mm'] <= 2440, 'pieza mayor que el tablero: ' . $p['etiqueta']);
+    }
+});
+
+prueba('Demasiados módulos se rechaza con mensaje', function () use ($materiales) {
+    $spec = Spec::normalizar(['espacio' => ['ancho_mm' => 600, 'alto_mm' => 2000, 'fondo_mm' => 400], 'parametros' => ['modulos' => 4, 'puertas' => 0]]);
+    esperaExcepcion(fn () => Closet::generar($spec, $materiales), 'demasiados módulos');
+});
+
+$paneles = Closet::generar($spec, $materiales);
+$plan = Guillotina::optimizar($paneles, $materiales);
+
+prueba('El plan de corte usa tableros y conserva todas las piezas', function () use ($paneles, $plan) {
+    $esperadas = 0;
+    foreach ($paneles as $p) {
+        $esperadas += (int) $p['cantidad'];
+    }
+    afirmar($plan['resumen']['tableros'] > 0, 'sin tableros');
+    afirmar($plan['resumen']['piezas'] === $esperadas, "piezas del plan={$plan['resumen']['piezas']} vs {$esperadas}");
+    afirmar($plan['resumen']['desperdicio_pct'] >= 0 && $plan['resumen']['desperdicio_pct'] <= 100, 'merma inválida');
+});
+
+prueba('Ninguna pieza se sale del tablero ni se traslapa', function () use ($plan) {
+    foreach ($plan['tableros'] as $tablero) {
+        $piezas = $tablero['piezas'];
+        foreach ($piezas as $i => $a) {
+            afirmar($a['x_mm'] >= 0 && $a['y_mm'] >= 0, 'coordenada negativa');
+            afirmar($a['x_mm'] + $a['largo_mm'] <= $tablero['largo_mm'], 'se sale en x');
+            afirmar($a['y_mm'] + $a['ancho_mm'] <= $tablero['ancho_mm'], 'se sale en y');
+            foreach ($piezas as $j => $b) {
+                if ($i >= $j) {
+                    continue;
+                }
+                $traslapa = $a['x_mm'] < $b['x_mm'] + $b['largo_mm']
+                    && $a['x_mm'] + $a['largo_mm'] > $b['x_mm']
+                    && $a['y_mm'] < $b['y_mm'] + $b['ancho_mm']
+                    && $a['y_mm'] + $a['ancho_mm'] > $b['y_mm'];
+                afirmar(!$traslapa, "traslape entre {$a['id']} y {$b['id']}");
+            }
+        }
+    }
+});
+
+prueba('La veta se respeta', function () use ($plan) {
+    foreach ($plan['tableros'] as $tablero) {
+        foreach ($tablero['piezas'] as $p) {
+            if ($p['rol'] === 'puerta') {
+                afirmar($p['rotada'] === false, 'puerta rotada');
+            }
+        }
+    }
+});
+
+prueba('El optimizador es determinista', function () use ($paneles, $materiales, $plan) {
+    $otro = Guillotina::optimizar($paneles, $materiales);
+    afirmar(json_encode($otro) === json_encode($plan), 'dos corridas distintas');
+});
+
+prueba('Una pieza imposible lanza error explicable', function () use ($materiales) {
+    $pieza = [[
+        'id' => 'x1', 'etiqueta' => 'pieza_gigante', 'rol' => 'estructura',
+        'material_sku' => 'mdf-18-blanco', 'largo_mm' => 2500, 'ancho_mm' => 600,
+        'espesor_mm' => 18, 'cantidad' => 1, 'veta' => 'largo', 'cantos_mm' => 0,
+    ]];
+    esperaExcepcion(fn () => Guillotina::optimizar($pieza, $materiales), 'no cabe');
+});
+
+prueba('Costos: margen sobre precio e IVA correctos', function () use ($spec, $paneles, $plan) {
+    $c = Calculadora::calcular($spec, $paneles, $plan);
+    afirmar($c['costo_directo_mxn'] > 0, 'costo directo en cero');
+    afirmar($c['precio_sin_iva_mxn'] > $c['costo_directo_mxn'], 'precio menor que costo');
+    $esperado = $c['costo_directo_mxn'] / (1 - 0.35);
+    afirmar(abs($c['precio_sin_iva_mxn'] - $esperado) < 0.02, 'margen mal aplicado');
+    afirmar(abs($c['precio_con_iva_mxn'] - $c['precio_sin_iva_mxn'] * 1.16) < 0.02, 'IVA mal aplicado');
+});
+
+prueba('Reglas: vuelco y formaldehído sin afirmar cumplimiento', function () use ($spec, $paneles, $plan) {
+    $c = Calculadora::calcular($spec, $paneles, $plan);
+    $avisos = Evaluador::evaluar($spec, $paneles, $plan, $c);
+    $claves = array_column($avisos, 'clave');
+    afirmar(in_array('vuelco_mueble_alto', $claves, true), 'falta aviso de vuelco');
+    foreach ($avisos as $a) {
+        $texto = mb_strtolower($a['mensaje'] . ' ' . $a['explicacion'] . ' ' . $a['referencia']);
+        afirmar(!str_contains($texto, 'cumple la'), 'el aviso afirma cumplimiento');
+        afirmar(!str_contains($texto, 'certificado'), 'el aviso afirma certificación');
+    }
+});
+
+prueba('Reglas: aglomerado sin declaración dispara formaldehído', function () use ($base, $materiales) {
+    $base['materiales']['cuerpo'] = 'aglomerado-18-blanco';
+    $spec = Spec::normalizar($base);
+    $paneles = Closet::generar($spec, $materiales);
+    $plan = Guillotina::optimizar($paneles, $materiales);
+    $c = Calculadora::calcular($spec, $paneles, $plan);
+    $claves = array_column(Evaluador::evaluar($spec, $paneles, $plan, $c), 'clave');
+    afirmar(in_array('formaldehido_sin_declarar', $claves, true), 'falta aviso de formaldehído');
+});
+
+prueba('Reglas: mueble infantil con barniz dispara plomo', function () use ($base, $materiales) {
+    $base['uso'] = ['infantil' => true];
+    $base['acabado'] = ['clave' => 'barniz-agua'];
+    $spec = Spec::normalizar($base);
+    $paneles = Closet::generar($spec, $materiales);
+    $plan = Guillotina::optimizar($paneles, $materiales);
+    $c = Calculadora::calcular($spec, $paneles, $plan);
+    $claves = array_column(Evaluador::evaluar($spec, $paneles, $plan, $c), 'clave');
+    afirmar(in_array('acabado_mueble_infantil', $claves, true), 'falta aviso infantil');
+});
+
+prueba('SVG válido y sin scripts', function () use ($spec, $paneles, $plan) {
+    $svg = Svg::alzado($spec, $paneles);
+    afirmar(str_starts_with($svg, '<svg'), 'alzado no empieza con svg');
+    afirmar(substr_count($svg, '<script') === 0, 'script inyectado en alzado');
+    $corte = Svg::corte($plan['tableros'][0]);
+    afirmar(str_starts_with($corte, '<svg'), 'corte no empieza con svg');
+    afirmar(str_contains($corte, 'TABLERO 1'), 'falta rótulo de tablero');
+});
+
+prueba('Cajones agregan piezas y herrajes', function () use ($base, $materiales) {
+    $base['parametros']['cajones'] = 1;
+    $spec = Spec::normalizar($base);
+    $paneles = Closet::generar($spec, $materiales);
+    $m = Metricas::calcular($paneles);
+    afirmar($m['piezas'] === 24, "piezas con cajón={$m['piezas']}");
+    $plan = Guillotina::optimizar($paneles, $materiales);
+    $c = Calculadora::calcular($spec, $paneles, $plan);
+    $skus = array_column($c['detalle_herrajes'], 'sku');
+    afirmar(in_array('corredera-450', $skus, true), 'falta corredera');
+});
+
+echo "\n{$total} pruebas, {$fallos} fallos.\n";
+exit($fallos === 0 ? 0 : 1);

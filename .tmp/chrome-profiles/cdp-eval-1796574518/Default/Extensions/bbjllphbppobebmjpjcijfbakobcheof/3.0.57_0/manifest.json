@@ -1,0 +1,36 @@
+{
+   "action": {
+      "default_icon": {
+         "48": "resources/icon-48-off.png"
+      },
+      "default_title": "Trusteer Rapport"
+   },
+   "author": "IBM Security",
+   "background": {
+      "service_worker": "service-worker.js"
+   },
+   "commands": {
+      "execute_page_action": {
+         "description": "Execute page action",
+         "suggested_key": {
+            "default": "Alt+R"
+         }
+      }
+   },
+   "content_scripts": [ {
+      "js": [ "src/content/content.js" ],
+      "matches": [ "\u003Call_urls>" ]
+   } ],
+   "default_locale": "en",
+   "description": "IBM Security Rapport",
+   "host_permissions": [ "*://*/*" ],
+   "icons": {
+      "48": "resources/icon-48-on.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnxT02YhtD5aXE1dtEvxBxaRjRnyie0pnRZSDL8jDUjFvEFYK1UVK2wBERyPO8li9Pgn488eHcCuI2A2mc1O13Jh/fKlIAKyOreO2x73hfVDH6BSZ80QPjHf9YgpQ7Mf9ifaP+PpzkoVxOgF/zRuN1LO9G87EoQKqOilCV2xelZMQoO74jM0a7PHssyheokND/hTnNYrut0jF4zKVu9r0gQyLCnNX7N0fIIn2AWnVOpCvGJqBPd6V7m/lqOZbj5dJkHqXgf6F6dN0Tlxzy8Snff6gKf6Msah+UU7qnMkczIoUDZA+iaVXy9w8cvU8O/W8y0hBe+1civt4Cod8R35rzwIDAQAB",
+   "manifest_version": 3,
+   "name": "IBM Security Rapport",
+   "permissions": [ "nativeMessaging", "webRequest", "webNavigation", "declarativeNetRequest", "alarms", "tabs", "activeTab" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "3.0.57"
+}

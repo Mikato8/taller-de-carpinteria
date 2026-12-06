@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain;
+
+use InvalidArgumentException;
+
+/**
+ * Normaliza y valida la especificación que llega del navegador.
+ * Todo se guarda en milímetros enteros y MXN.
+ */
+final class Spec
+{
+    public static function normalizar(array $in): array
+    {
+        $espacio = is_array($in['espacio'] ?? null) ? $in['espacio'] : [];
+        $parametros = is_array($in['parametros'] ?? null) ? $in['parametros'] : [];
+        $materiales = is_array($in['materiales'] ?? null) ? $in['materiales'] : [];
+        $costos = is_array($in['costos'] ?? null) ? $in['costos'] : [];
+        $uso = is_array($in['uso'] ?? null) ? $in['uso'] : [];
+        $acabado = is_array($in['acabado'] ?? null) ? $in['acabado'] : [];
+
+        $tipo = (string) ($in['tipo'] ?? 'closet');
+        if ($tipo !== 'closet') {
+            throw new InvalidArgumentException('Por ahora solo se puede diseñar un clóset.');
+        }
+
+        $spec = [
+            'tipo' => $tipo,
+            'espacio' => [
+                'ancho_mm' => self::entero($espacio['ancho_mm'] ?? 1800, 300, 4000, 'ancho del espacio'),
+                'alto_mm' => self::entero($espacio['alto_mm'] ?? 2200, 300, 3000, 'alto del espacio'),
+                'fondo_mm' => self::entero($espacio['fondo_mm'] ?? 600, 200, 900, 'fondo del espacio'),
+            ],
+            'parametros' => [
+                'modulos' => self::entero($parametros['modulos'] ?? 3, 1, 6, 'módulos'),
+                'puertas' => self::entero($parametros['puertas'] ?? 3, 0, 6, 'puertas'),
+                'entrepanos' => self::entero($parametros['entrepanos'] ?? 2, 0, 5, 'entrepaños por módulo'),
+                'cajones' => self::entero($parametros['cajones'] ?? 0, 0, 3, 'cajones'),
+                'zocalo_mm' => self::entero($parametros['zocalo_mm'] ?? 100, 0, 200, 'zócalo'),
+                'holgura_mm' => self::entero($parametros['holgura_mm'] ?? 2, 0, 20, 'holgura de instalación'),
+                'altura_barra_mm' => self::entero($parametros['altura_barra_mm'] ?? 1900, 0, 2500, 'altura de barra'),
+            ],
+            'materiales' => [
+                'cuerpo' => self::sku($materiales['cuerpo'] ?? 'mdf-18-blanco'),
+                'fondo' => self::sku($materiales['fondo'] ?? 'mdf-5-blanco'),
+                'canto' => self::sku($materiales['canto'] ?? 'canto-pvc-1'),
+            ],
+            'acabado' => [
+                'clave' => self::texto($acabado['clave'] ?? 'barniz-agua', 40),
+            ],
+            'uso' => [
+                'infantil' => (bool) ($uso['infantil'] ?? false),
+                'carga' => self::texto($uso['carga'] ?? 'ropa', 30),
+            ],
+            'costos' => [
+                'margen' => self::decimal($costos['margen'] ?? 0.35, 0, 0.9, 'margen'),
+                'tarifa_hora' => self::decimal($costos['tarifa_hora'] ?? 180, 0, 2000, 'tarifa por hora'),
+                'instalacion_mxn' => self::decimal($costos['instalacion_mxn'] ?? 850, 0, 50000, 'instalación'),
+                'traslado_mxn' => self::decimal($costos['traslado_mxn'] ?? 0, 0, 20000, 'traslado'),
+                'iva_pct' => self::decimal($costos['iva_pct'] ?? 16, 0, 30, 'IVA'),
+                'presupuesto_mxn' => self::decimal($costos['presupuesto_mxn'] ?? 0, 0, 500000, 'presupuesto'),
+            ],
+        ];
+
+        $espacio = $spec['espacio'];
+        $par = $spec['parametros'];
+
+        if ($espacio['alto_mm'] - $par['zocalo_mm'] < 400) {
+            throw new InvalidArgumentException('El alto útil debe ser de al menos 400 mm después del zócalo.');
+        }
+        if ($par['puertas'] > 0 && intdiv($espacio['ancho_mm'], $par['puertas']) < 200) {
+            throw new InvalidArgumentException('Cada puerta necesita al menos 200 mm de ancho.');
+        }
+        if ($par['cajones'] > 0 && $espacio['fondo_mm'] < 350) {
+            throw new InvalidArgumentException('Un cajón necesita al menos 350 mm de fondo.');
+        }
+
+        return $spec;
+    }
+
+    private static function entero(mixed $valor, int $min, int $max, string $campo): int
+    {
+        if (!is_numeric($valor)) {
+            throw new InvalidArgumentException("El campo «{$campo}» debe ser un número.");
+        }
+        $n = (int) round((float) $valor);
+        if ($n < $min || $n > $max) {
+            throw new InvalidArgumentException("El campo «{$campo}» debe estar entre {$min} y {$max}.");
+        }
+        return $n;
+    }
+
+    private static function decimal(mixed $valor, float $min, float $max, string $campo): float
+    {
+        if (!is_numeric($valor)) {
+            throw new InvalidArgumentException("El campo «{$campo}» debe ser un número.");
+        }
+        $n = (float) $valor;
+        if ($n < $min || $n > $max) {
+            throw new InvalidArgumentException("El campo «{$campo}» debe estar entre {$min} y {$max}.");
+        }
+        return $n;
+    }
+
+    private static function sku(mixed $valor): string
+    {
+        $sku = (string) $valor;
+        if (!preg_match('/^[a-z0-9._-]{2,60}$/', $sku)) {
+            throw new InvalidArgumentException('El código de material no es válido.');
+        }
+        return $sku;
+    }
+
+    private static function texto(mixed $valor, int $max): string
+    {
+        $texto = trim(strip_tags((string) $valor));
+        if ($texto === '' || mb_strlen($texto) > $max) {
+            throw new InvalidArgumentException('Hay un texto vacío o demasiado largo.');
+        }
+        return $texto;
+    }
+}

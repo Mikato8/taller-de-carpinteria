@@ -37,6 +37,10 @@ echo "→ Migración idempotente"
 ssh "${SSH_OPTS[@]}" "$REMOTE_USER@$REMOTE_HOST" \
   "cd $REMOTE_ROOT/public_html && php bin/migrate.php"
 
+echo "→ Semilla inicial (idempotente)"
+ssh "${SSH_OPTS[@]}" "$REMOTE_USER@$REMOTE_HOST" \
+  "cd $REMOTE_ROOT/public_html && php bin/seed.php"
+
 echo "→ Salud"
 curl -fsS "https://$SITE/api/salud" || echo "(revisa SSL/URL)"
 echo

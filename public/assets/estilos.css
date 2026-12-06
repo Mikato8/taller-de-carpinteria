@@ -186,6 +186,17 @@ h1 em {
     color: var(--tinta);
 }
 
+.boton.claro {
+    margin-top: 8px;
+    background: var(--papel);
+    border-color: var(--papel);
+    color: var(--tinta);
+}
+
+.boton.claro:hover {
+    background: #f0e2cd;
+}
+
 .boton.secundario:hover {
     background: rgba(36, 26, 18, 0.06);
 }
