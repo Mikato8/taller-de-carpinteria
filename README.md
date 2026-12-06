@@ -7,6 +7,8 @@ Software web para diseñar muebles de madera, calcular su costo y aprender a fab
 - Sitio: <https://ample-lightsalmon-jay-80.hostingersite.com>
 - Repositorio: <https://github.com/Mikato8/taller-de-carpinteria>
 
+![Portada desplegada](docs/capturas/portada.png)
+
 - Documento principal: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)
 - Despliegue: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)
 
