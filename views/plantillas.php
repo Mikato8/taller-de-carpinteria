@@ -52,7 +52,7 @@
                     <dl class="plantilla-datos">
                         <div><dt>Medidas</dt><dd><?= (int) $p['dimensiones']['ancho_mm'] ?> × <?= (int) $p['dimensiones']['alto_mm'] ?> × <?= (int) $p['dimensiones']['fondo_mm'] ?> mm</dd></div>
                         <div><dt>Piezas</dt><dd><?= count($p['piezas']) ?> tipos</dd></div>
-                        <div><dt>Fuente</dt><dd><?= e((string) $p['fuente']) ?> · p. <?= (int) $p['pagina_fuente'] ?></dd></div>
+                        <div><dt>Fuente</dt><dd><?= e((string) $p['fuente']) ?><?= (int) $p['pagina_fuente'] > 0 ? ' · p. ' . (int) $p['pagina_fuente'] : '' ?></dd></div>
                     </dl>
                     <a class="boton" href="/plantilla?clave=<?= e((string) $clave) ?>">Abrir plantilla</a>
                 </article>

@@ -358,5 +358,14 @@ prueba('Plantilla Arquinube: piezas, corte, costos y alzado', function () use ($
     afirmar(str_contains(Svg::alzado($spec, $paneles), 'MESA'), 'alzado de plantilla');
 });
 
+prueba('Plantilla Ana White: banca Homestead', function () use ($materiales) {
+    $spec = Spec::normalizar(['tipo' => 'plantilla', 'plantilla_clave' => 'banca-homestead-ana-white']);
+    $paneles = Mueble::generar($spec, $materiales);
+    afirmar(count($paneles) === 6, 'piezas de banca incorrectas');
+    $plan = Guillotina::optimizar($paneles, $materiales);
+    afirmar($plan['resumen']['tableros'] > 0, 'banca sin tableros');
+    afirmar(str_contains(Svg::alzado($spec, $paneles), 'BANCA HOMESTEAD'), 'alzado de banca');
+});
+
 echo "\n{$total} pruebas, {$fallos} fallos.\n";
 exit($fallos === 0 ? 0 : 1);

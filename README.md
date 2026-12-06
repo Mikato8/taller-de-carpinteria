@@ -43,6 +43,15 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 
 `GET /api/v1/neon/estado` prueba Postgres, Functions, Auth, AI Gateway y Realtime. Detalle y pendientes en [docs/NEON.md](docs/NEON.md). AI Gateway lista 70 modelos pero **las completions requieren plan de pago** (`paid_plan_required`); Auth y Realtime solo están diagnosticados, no integrados al auth PHP.
 
+## Plantillas Ana White
+
+Se agregaron dos planes nuevos de Ana White como plantillas funcionales:
+
+- **Banca Homestead** (52" × 11-1/4" × 18"): asiento 2x12 y base 2x4 con cortes a 10°.
+- **Torre convertible** (torre de cocina / silla alta): marco 2x2 y plataforma abisagrada.
+
+Ambas citan el plan original, muestran advertencias (cortes en ángulo o producto infantil no certificado) y pasan por despiece, corte, costos y PDF. No se copiaron imágenes ni instrucciones completas; solo se usaron dimensiones y listas de corte públicas como referencia. Revisa los términos de Ana White y no redistribuyas sus imágenes/planos.
+
 ## Plantillas Arquinube
 
 `/plantillas` ofrece cuatro muebles con la lista de piezas real de los manuales Arquinube/TocoMadera: **silla, mesa, cama 1 plaza y banco-estante**. Cada plantilla pasa por el mismo motor que el diseñador: despiece, corte, costos, ensamble y PDF.

@@ -40,16 +40,23 @@ $dim = $definicion['dimensiones'];
     <main class="plantilla-wrap">
         <div class="plantilla-cab">
             <div>
-                <p class="eyebrow"><?= e((string) $definicion['fuente']) ?> · p. <?= (int) $definicion['pagina_fuente'] ?></p>
+                <p class="eyebrow"><?= e((string) $definicion['fuente']) ?><?= (int) $definicion['pagina_fuente'] > 0 ? ' · p. ' . (int) $definicion['pagina_fuente'] : '' ?></p>
                 <h1><?= e((string) $definicion['nombre']) ?></h1>
                 <p class="plantilla-sub"><?= e((string) $definicion['descripcion']) ?></p>
             </div>
+            <?php if (!empty($definicion['url'])): ?>
+                <p class="plantilla-origen"><a href="<?= e((string) $definicion['url']) ?>" target="_blank" rel="noopener">Ver plan original en Ana White</a></p>
+            <?php endif; ?>
             <div class="plantilla-medidas">
                 <span><?= (int) $dim['ancho_mm'] ?> mm ancho</span>
                 <span><?= (int) $dim['alto_mm'] ?> mm alto</span>
                 <span><?= (int) $dim['fondo_mm'] ?> mm fondo</span>
             </div>
         </div>
+
+        <?php if (!empty($definicion['advertencia'])): ?>
+            <p class="plantilla-aviso"><?= e((string) $definicion['advertencia']) ?></p>
+        <?php endif; ?>
 
         <div class="plantilla-grid">
             <section class="plantilla-panel">
@@ -90,7 +97,7 @@ $dim = $definicion['dimensiones'];
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-                    <p class="pista">Fuente: <?= e((string) $definicion['fuente']) ?>, página <?= (int) $definicion['pagina_fuente'] ?>. Verifica medidas y uniones en el manual original.</p>
+                    <p class="pista">Fuente: <?= e((string) $definicion['fuente']) ?><?= (int) $definicion['pagina_fuente'] > 0 ? ', página ' . (int) $definicion['pagina_fuente'] : '' ?>. Verifica medidas y uniones en el plan original.</p>
                 </div>
             </section>
 
