@@ -46,6 +46,10 @@ echo "→ Biblioteca global (idempotente)"
 ssh "${SSH_OPTS[@]}" "$REMOTE_USER@$REMOTE_HOST" \
   "cd $REMOTE_ROOT/public_html && php bin/seed-biblioteca.php"
 
+echo "→ Catálogo externo (solo metadatos)"
+ssh "${SSH_OPTS[@]}" "$REMOTE_USER@$REMOTE_HOST" \
+  "cd $REMOTE_ROOT/public_html && php bin/seed-catalogo-externo.php"
+
 echo "→ Salud"
 curl -fsS "https://$SITE/api/salud" || echo "(revisa SSL/URL)"
 echo

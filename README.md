@@ -52,6 +52,10 @@ Se agregaron dos planes nuevos de Ana White como plantillas funcionales:
 
 Ambas citan el plan original, muestran advertencias (cortes en ángulo o producto infantil no certificado) y pasan por despiece, corte, costos y PDF. No se copiaron imágenes ni instrucciones completas; solo se usaron dimensiones y listas de corte públicas como referencia. Revisa los términos de Ana White y no redistribuyas sus imágenes/planos.
 
+### Catálogo externo para la IA
+
+El corpus incluye **metadatos de descubrimiento** de Woodworker’s Archive: título, autor, categoría, precio y enlace. **No incluye** medidas, listas de corte ni instrucciones; el asistente puede decir “existe este plan y aquí está la ficha”, pero debe remitir al plan original. Se siembra con `php bin/seed-catalogo-externo.php`.
+
 ### Descubrimiento en Woodworker’s Archive
 
 `woodworkersarchive.com/browse` es un agregador de planes (4,664 al día de hoy) que **enlaza al creador original**; sus términos prohíben copiar o redistribuir sus materiales. Se usó solo como descubrimiento para localizar el plan original de la **Mesa de centro Farmhouse** en Ana White, que se agregó como plantilla con atribución.
