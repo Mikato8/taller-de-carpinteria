@@ -13,6 +13,8 @@ Software web para diseñar muebles de madera, calcular su costo y aprender a fab
 
 ![Vista explosionada](docs/capturas/explotado.png)
 
+![PDF del paquete](docs/capturas/pdf.png)
+
 ![Portada desplegada](docs/capturas/portada.png)
 
 - Documento principal: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)

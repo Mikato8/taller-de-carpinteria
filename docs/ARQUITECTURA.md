@@ -1376,7 +1376,7 @@ gantt
 
 | Pieza | Estado | Evidencia |
 |---|---|---|
-| Motor del clóset | ✅ | 18 piezas y 8 tableros para 1800×2200×600; 19 pruebas |
+| Motor del clóset | ✅ | 18 piezas y 8 tableros para 1800×2200×600; 24 pruebas |
 | Optimizador de guillotina | ✅ | kerf, orilla, veta, determinismo, sin traslapes ni piezas fuera |
 | Costos en MXN | ✅ | margen sobre precio, IVA, catálogo leído de MariaDB |
 | Reglas normativas | ✅ | vuelco, formaldehído, plomo infantil, vano, ergonomía, presupuesto |
