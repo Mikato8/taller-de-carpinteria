@@ -13,6 +13,7 @@ require BASE_PATH . '/app/helpers.php';
 
 Env::load([
     BASE_PATH . '/.env',
+    BASE_PATH . '/.env.local',
     dirname(BASE_PATH) . '/.env',
 ]);
 

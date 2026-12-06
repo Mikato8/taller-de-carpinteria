@@ -41,6 +41,8 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 
 `Database` detecta `postgresql://`, usa `pdo_pgsql` y reintenta con `options=endpoint=…` cuando la libpq del hosting no soporta SNI. El esquema MariaDB sigue en `database/schema.sql` como respaldo.
 
+`GET /api/v1/neon/estado` prueba Postgres, Functions, Auth, AI Gateway y Realtime. Detalle y pendientes en [docs/NEON.md](docs/NEON.md). AI Gateway lista 70 modelos pero **las completions requieren plan de pago** (`paid_plan_required`); Auth y Realtime solo están diagnosticados, no integrados al auth PHP.
+
 ## Lo que ya funciona
 
 ```bash
@@ -53,7 +55,7 @@ php tests/run.php               # 24 pruebas del motor (no requiere BD)
 php -S 127.0.0.1:8099 -t public public/router.php
 ```
 
-Rutas: `/` portada, `/disenador`, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular`, `POST /api/v1/ajustar`, `POST /api/v1/pdf` y `GET/POST /api/v1/disenos`.
+Rutas: `/` portada, `/disenador`, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular`, `POST /api/v1/ajustar`, `POST /api/v1/pdf`, `GET /api/v1/neon/estado` y `GET/POST /api/v1/disenos`.
 
 ```bash
 php -S 127.0.0.1:8099 -t public public/router.php

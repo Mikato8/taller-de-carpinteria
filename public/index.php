@@ -7,6 +7,7 @@ use App\Controllers\Api\DisenoApiController;
 use App\Controllers\AuthController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
+use App\Support\Neon;
 use App\Support\Pdf;
 
 require dirname(__DIR__) . '/app/bootstrap.php';
@@ -130,6 +131,14 @@ try {
         header('Cache-Control: no-store');
         echo $pdf;
         exit;
+    }
+
+    if ($ruta === '/api/v1/neon/estado') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para consultar el estado de Neon.', 405);
+        }
+        responder(['ok' => true, 'datos' => Neon::estado()]);
     }
 
     if ($ruta === '/api/v1/disenos') {
