@@ -8,8 +8,8 @@ $tablas = $salud['ok'] ? (int) $salud['tablas'] : null;
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>TallerAbierto — Del boceto al tablero cortado</title>
-    <meta name="description" content="Diseño de muebles de madera, lista de cortes y costos en pesos mexicanos. Una herramienta para talleres y principiantes.">
+    <title>TallerAbierto — Diseña, corta y cobra mejor</title>
+    <meta name="description" content="Diseña muebles de madera a tu medida, calcula el material y llévate el despiece, los cortes y los costos en pesos.">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/estilos.css?v=<?= e((string) config('version')) ?>">
 </head>
@@ -19,7 +19,7 @@ $tablas = $salud['ok'] ? (int) $salud['tablas'] : null;
             <span class="marca-icono" aria-hidden="true"></span>
             TallerAbierto
         </a>
-        <span class="chip">Fase 0 · base desplegada</span>
+        <span class="chip">Para talleres y principiantes</span>
     </header>
 
     <main>
@@ -28,12 +28,12 @@ $tablas = $salud['ok'] ? (int) $salud['tablas'] : null;
                 <p class="eyebrow">Diseño y fabricación de muebles · México</p>
                 <h1>Del boceto<br><em>al tablero cortado.</em></h1>
                 <p class="entrada">
-                    Medidas, paneles, lista de cortes, costos en pesos y pasos de ensamble.
-                    Sin jerga y sin supuestos: milímetros, MXN y normas mexicanas a la vista.
+                    Medidas reales, lista de cortes, costos en pesos y pasos de armado.
+                    Todo lo que necesitas para construir sin adivinar y sin sacar cuentas a mano.
                 </p>
                 <div class="acciones">
-                    <a class="boton" href="/disenador">Diseñar un clóset</a>
-                    <a class="boton secundario" href="#siguiente">Cómo funciona</a>
+                    <a class="boton" href="/disenador">Diseñar mi mueble</a>
+                    <a class="boton secundario" href="/plantillas">Ver plantillas</a>
                 </div>
             </div>
 
@@ -77,26 +77,29 @@ $tablas = $salud['ok'] ? (int) $salud['tablas'] : null;
 
         <section class="estado" id="siguiente">
             <div class="estado-texto">
-                <p class="eyebrow claro">Estado real, no maqueta</p>
-                <h2>El motor ya calcula.</h2>
+                <p class="eyebrow claro">Tu taller, sin adivinar</p>
+                <h2>De la idea al corte,<br>sin sacar cuentas a mano.</h2>
                 <p>
-                    Diseña un clóset con tus medidas y obtén alzado, despiece, plan de corte,
-                    avisos y costos en pesos. La base de 25 tablas está aplicada en MariaDB 11.8.
+                    Elige un mueble, ajusta las medidas de tu espacio y obtén el despiece,
+                    la lista de cortes, los costos en pesos y un PDF para llevar al taller.
                 </p>
-                <p><a class="boton claro" href="/disenador">Abrir el diseñador</a></p>
+                <p class="acciones">
+                    <a class="boton claro" href="/disenador">Diseñar mi mueble</a>
+                    <a class="boton claro secundario" href="/plantillas">Ver plantillas</a>
+                </p>
             </div>
             <dl class="datos">
-                <div><dt>PHP</dt><dd><?= e(PHP_VERSION) ?></dd></div>
-                <div><dt>Base</dt><dd><?= $salud['ok'] ? e((string) $salud['motor']) : 'sin conexión' ?></dd></div>
-                <div><dt>Tablas</dt><dd><?= $tablas !== null ? $tablas : '—' ?></dd></div>
-                <div><dt>Kernel</dt><dd><?= e((string) config('kernel')) ?></dd></div>
+                <div><dt>Clósets</dt><dd>A medida, con puertas, cajones y entrepaños.</dd></div>
+                <div><dt>Plantillas</dt><dd>Silla, mesa, cama, banco y más, con piezas base.</dd></div>
+                <div><dt>Planos</dt><dd>Ajusta las medidas y recalcula todo el despiece.</dd></div>
+                <div><dt>PDF</dt><dd>Lleva cortes, costos y pasos impresos al taller.</dd></div>
             </dl>
         </section>
     </main>
 
     <footer class="pie">
-        <p>TallerAbierto · documento de arquitectura v1.0 · 6 de diciembre de 2026</p>
-        <p>Sitio en construcción. No indexar.</p>
+        <p>TallerAbierto · diseño y fabricación de muebles · México</p>
+        <p>Milímetros, pesos mexicanos y decisiones claras para tu taller.</p>
     </footer>
 </body>
 </html>
