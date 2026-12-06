@@ -56,6 +56,11 @@ final class PlanRepository
     public static function guardar(int $usuarioId, ?int $id, array $definicion, bool $publico): array
     {
         $plan = PlanEngine::validar($definicion);
+        try {
+            PlanEngine::calcular($plan);
+        } catch (InvalidArgumentException $e) {
+            throw new InvalidArgumentException('El plano tiene un error de fórmula o medida: ' . $e->getMessage());
+        }
         $pdo = Database::pdo();
 
         $duplicado = $pdo->prepare('SELECT id FROM planes WHERE usuario_id = ? AND clave = ? AND id <> ? LIMIT 1');
