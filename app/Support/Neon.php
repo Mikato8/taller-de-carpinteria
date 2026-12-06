@@ -31,6 +31,7 @@ final class Neon
         $salud = Database::salud();
         return [
             'ok' => (bool) $salud['ok'],
+            'integrado' => true,
             'driver' => $salud['driver'] ?? null,
             'tablas' => $salud['tablas'] ?? null,
             'error' => $salud['error'] ?? null,
@@ -49,6 +50,8 @@ final class Neon
         $respuesta = self::http("https://{$branch}-hello.{$sufijo}/");
         return [
             'ok' => $respuesta['http'] >= 200 && $respuesta['http'] < 300,
+            'integrado' => false,
+            'nota' => 'hello desplegada; por ahora solo se usa en diagnóstico',
             'configurado' => true,
             'http' => $respuesta['http'],
             'respuesta' => substr(trim($respuesta['body']), 0, 80),
@@ -70,6 +73,8 @@ final class Neon
 
         return [
             'ok' => $respuesta['http'] === 200 && $llaves > 0,
+            'integrado' => false,
+            'nota' => 'la app usa auth PHP propio; aquí solo se verifica JWKS',
             'configurado' => true,
             'http' => $respuesta['http'],
             'llaves' => $llaves,
@@ -110,6 +115,8 @@ final class Neon
 
         return [
             'ok' => $respuesta['http'] === 200 && $modelos > 0 && $completionsOk,
+            'integrado' => false,
+            'nota' => 'modelos visibles; las completions requieren plan de pago',
             'configurado' => true,
             'http' => $respuesta['http'],
             'modelos' => $modelos,
@@ -130,7 +137,10 @@ final class Neon
         $respuesta = self::http((string) $http);
 
         return [
-            'ok' => $respuesta['http'] > 0,
+            'ok' => false,
+            'reachable' => $respuesta['http'] > 0,
+            'integrado' => false,
+            'nota' => 'el endpoint espera WebSocket (HTTP 400); no hay cliente en la app',
             'configurado' => true,
             'http' => $respuesta['http'],
             'error' => $respuesta['error'],
