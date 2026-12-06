@@ -367,5 +367,14 @@ prueba('Plantilla Ana White: banca Homestead', function () use ($materiales) {
     afirmar(str_contains(Svg::alzado($spec, $paneles), 'BANCA HOMESTEAD'), 'alzado de banca');
 });
 
+prueba('Plantilla Ana White: mesa de centro Farmhouse', function () use ($materiales) {
+    $spec = Spec::normalizar(['tipo' => 'plantilla', 'plantilla_clave' => 'mesa-centro-farmhouse-ana-white']);
+    $paneles = Mueble::generar($spec, $materiales);
+    afirmar(count($paneles) === 5, 'piezas de mesa incorrectas');
+    $plan = Guillotina::optimizar($paneles, $materiales);
+    afirmar($plan['resumen']['tableros'] > 0, 'mesa sin tableros');
+    afirmar(str_contains(Svg::alzado($spec, $paneles), 'MESA DE CENTRO FARMHOUSE'), 'alzado de mesa');
+});
+
 echo "\n{$total} pruebas, {$fallos} fallos.\n";
 exit($fallos === 0 ? 0 : 1);

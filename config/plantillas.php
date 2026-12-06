@@ -144,4 +144,28 @@ return [
             ['etiqueta' => 'tabla de plataforma 1x8', 'cantidad' => 2, 'largo_mm' => 457, 'ancho_mm' => 184, 'espesor_mm' => 19, 'rol' => 'plataforma', 'cantos_mm' => 1282],
         ],
     ],
+
+    'mesa-centro-farmhouse-ana-white' => [
+        'nombre' => 'Mesa de centro Farmhouse',
+        'descripcion' => 'Mesa de centro estilo farmhouse con tapa de 2x6 y estante inferior. Plan gratuito de Ana White, descubierto en Woodworker’s Archive.',
+        'fuente' => 'Ana White · Farmhouse Coffee Table',
+        'url' => 'https://www.ana-white.com/woodworking-projects/farmhouse-coffee-table-beginnerunder-40',
+        'pagina_fuente' => 0,
+        'dimensiones' => ['ancho_mm' => 1168, 'alto_mm' => 457, 'fondo_mm' => 559],
+        'herrajes' => ['tornillo-4x50' => 100],
+        'advertencia' => 'Las piezas en X llevan cortes a 52° y se ajustan a escuadra en obra; el motor calcula rectángulos, no biseles. Revisa el plan original y prueba en un sobrante.',
+        'pasos' => [
+            ['titulo' => 'Cortar tapa, patas y estante', 'descripcion' => 'Corta 4 tablas de tapa, 4 patas, 10 tablas de estante/remates y los travesaños.', 'minutos' => 40],
+            ['titulo' => 'Armar patas', 'descripcion' => 'Une patas y tablas de extremo con dos tornillos por junta y pegamento.', 'minutos' => 30],
+            ['titulo' => 'Travesaños y X', 'descripcion' => 'Une los marcos con travesaños; coloca las X y ajusta los cortes a 52° en obra.', 'minutos' => 40],
+            ['titulo' => 'Tapa y estante', 'descripcion' => 'Fija la tapa desde abajo y coloca las tablas del estante con separación uniforme.', 'minutos' => 30],
+        ],
+        'piezas' => [
+            ['etiqueta' => 'tabla de tapa 2x6', 'cantidad' => 4, 'largo_mm' => 1168, 'ancho_mm' => 140, 'espesor_mm' => 38, 'rol' => 'tapa', 'cantos_mm' => 2616],
+            ['etiqueta' => 'pata 2x4', 'cantidad' => 4, 'largo_mm' => 419, 'ancho_mm' => 89, 'espesor_mm' => 38, 'rol' => 'estructura', 'cantos_mm' => 0],
+            ['etiqueta' => 'tabla estante/remate 2x6', 'cantidad' => 10, 'largo_mm' => 457, 'ancho_mm' => 140, 'espesor_mm' => 38, 'rol' => 'entrepano', 'cantos_mm' => 0],
+            ['etiqueta' => 'travesaño 2x2', 'cantidad' => 4, 'largo_mm' => 940, 'ancho_mm' => 38, 'espesor_mm' => 38, 'rol' => 'estructura', 'cantos_mm' => 0],
+            ['etiqueta' => 'pieza X 2x2 (52°)', 'cantidad' => 4, 'largo_mm' => 495, 'ancho_mm' => 38, 'espesor_mm' => 38, 'rol' => 'estructura', 'cantos_mm' => 0],
+        ],
+    ],
 ];

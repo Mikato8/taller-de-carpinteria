@@ -52,6 +52,10 @@ Se agregaron dos planes nuevos de Ana White como plantillas funcionales:
 
 Ambas citan el plan original, muestran advertencias (cortes en ángulo o producto infantil no certificado) y pasan por despiece, corte, costos y PDF. No se copiaron imágenes ni instrucciones completas; solo se usaron dimensiones y listas de corte públicas como referencia. Revisa los términos de Ana White y no redistribuyas sus imágenes/planos.
 
+### Descubrimiento en Woodworker’s Archive
+
+`woodworkersarchive.com/browse` es un agregador de planes (4,664 al día de hoy) que **enlaza al creador original**; sus términos prohíben copiar o redistribuir sus materiales. Se usó solo como descubrimiento para localizar el plan original de la **Mesa de centro Farmhouse** en Ana White, que se agregó como plantilla con atribución.
+
 ## Plantillas Arquinube
 
 `/plantillas` ofrece cuatro muebles con la lista de piezas real de los manuales Arquinube/TocoMadera: **silla, mesa, cama 1 plaza y banco-estante**. Cada plantilla pasa por el mismo motor que el diseñador: despiece, corte, costos, ensamble y PDF.
