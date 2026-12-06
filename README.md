@@ -2,7 +2,7 @@
 
 Software web para diseñar muebles de madera, calcular su costo y aprender a fabricarlos, pensado para el mercado mexicano (milímetros, MXN, NOM/NMX).
 
-> **Estado:** Fase 2 en curso. Además del cálculo (despiece, corte, costos y ensamble), hay cuentas, guardado de diseños con historial de versiones y la lista “Mis diseños”. Faltan PDF descargable, visor 3D y panel de precios.
+> **Estado:** Fase 2 en curso. Cálculo, cuentas, diseños versionados, **visor 3D armado/explotado**, orden de corte con guía, sobrantes reutilizables y export CSV. Faltan PDF descargable, panel de precios y más tipos de mueble.
 
 - Sitio: <https://ample-lightsalmon-jay-80.hostingersite.com>
 - Diseñador: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
@@ -33,7 +33,7 @@ cp .env.example .env            # ajusta DB_*
 php bin/migrate.php --dry-run   # valida el SQL sin tocar la base
 php bin/migrate.php             # crea las 25 tablas (idempotente)
 php bin/seed.php                # catálogo de materiales y herrajes
-php tests/run.php               # 17 pruebas del motor (no requiere BD)
+php tests/run.php               # 19 pruebas del motor (no requiere BD)
 php -S 127.0.0.1:8099 -t public public/router.php
 ```
 

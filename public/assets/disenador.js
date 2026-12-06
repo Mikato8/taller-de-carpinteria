@@ -1,3 +1,5 @@
+import { crearVisor } from './visor3d.js';
+
 const qs = (id) => document.getElementById(id);
 const num = (id) => Number(qs(id).value || 0);
 
@@ -22,7 +24,9 @@ let catalogo = null;
 let nombres = {};
 let temporizador = null;
 let disenoId = Number(new URLSearchParams(location.search).get('id') || 0);
+let ultimo = null;
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+const visor = crearVisor(qs('visor3d'));
 
 function especificacion() {
     return {
@@ -135,6 +139,7 @@ async function calcular() {
 }
 
 function render(datos) {
+    ultimo = datos;
     renderKpis(datos);
     renderAvisos(datos.avisos);
     qs('alzado').innerHTML = datos.planos.alzado;
@@ -143,6 +148,7 @@ function render(datos) {
     renderTableros(datos);
     renderEnsamble(datos.ensamble);
     renderCostos(datos.costos);
+    visor?.actualizar(datos);
 }
 
 function renderEnsamble(ensamble) {
@@ -228,7 +234,7 @@ function renderPaneles(datos) {
 
 function renderTableros(datos) {
     const r = datos.corte.resumen;
-    qs('corte-nota').textContent = `${r.tableros} tableros · ${r.desperdicio_pct} % de merma · kerf ${r.kerf_mm} mm`;
+    qs('corte-nota').textContent = `${r.tableros} tableros · ${r.desperdicio_pct} % merma · ${r.cortes} cortes · ${r.sobrantes_m2} m² de sobrantes`;
     qs('tableros').innerHTML = datos.corte.tableros.map((t, i) => `
         <div class="tablero">
             <div class="tablero-cab">
@@ -249,6 +255,39 @@ function renderTableros(datos) {
                     `).join('')}
                 </tbody>
             </table>
+
+            ${(t.cortes || []).length ? `
+                <h4 class="sub">Orden de corte</h4>
+                <table class="tabla tabla-compacta">
+                    <thead><tr><th>#</th><th>Pasada</th><th>Guía (mm)</th><th>Largo (mm)</th></tr></thead>
+                    <tbody>
+                        ${t.cortes.map((c) => `
+                            <tr>
+                                <td class="num">${c.orden}</td>
+                                <td>${esc(c.tipo)}</td>
+                                <td class="num">${c.guia_mm ?? c.posicion_mm}</td>
+                                <td class="num">${c.largo_mm}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            ` : ''}
+
+            ${(t.sobrantes || []).length ? `
+                <h4 class="sub">Sobrantes reutilizables</h4>
+                <table class="tabla tabla-compacta">
+                    <thead><tr><th>Medidas (mm)</th><th>Posición (mm)</th><th>Área (m²)</th></tr></thead>
+                    <tbody>
+                        ${t.sobrantes.map((s) => `
+                            <tr>
+                                <td class="num">${s.largo_mm} × ${s.ancho_mm}</td>
+                                <td class="num">${s.x_mm} , ${s.y_mm}</td>
+                                <td class="num">${s.area_m2}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            ` : '<p class="vacio">Sin sobrantes mayores a 200 × 200 mm.</p>'}
         </div>
     `).join('');
 }
@@ -402,8 +441,51 @@ async function guardar() {
     }
 }
 
+function descargarCsv() {
+    if (!ultimo) {
+        return;
+    }
+    const espesores = new Map((ultimo.paneles || []).map((p) => [p.etiqueta, p.espesor_mm]));
+    const filas = [['tipo', 'tablero', 'etiqueta', 'material', 'largo_mm', 'ancho_mm', 'espesor_mm', 'x_mm', 'y_mm']];
+    (ultimo.corte.tableros || []).forEach((t) => {
+        (t.piezas || []).forEach((p) => {
+            filas.push(['pieza', t.indice, p.etiqueta, t.material_sku, p.largo_mm, p.ancho_mm, espesores.get(p.etiqueta) || '', p.x_mm, p.y_mm]);
+        });
+        (t.sobrantes || []).forEach((s) => {
+            filas.push(['sobrante', t.indice, 'sobrante', t.material_sku, s.largo_mm, s.ancho_mm, '', s.x_mm, s.y_mm]);
+        });
+    });
+    const csv = filas.map((f) => f.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = 'tallerabierto-despiece.csv';
+    enlace.click();
+    URL.revokeObjectURL(enlace.href);
+}
+
 qs('imprimir').addEventListener('click', () => window.print());
 qs('guardar').addEventListener('click', guardar);
+qs('csv').addEventListener('click', descargarCsv);
+
+function marcarVista(id) {
+    ['v3d-armado', 'v3d-explotado', 'v3d-frente'].forEach((boton) => {
+        qs(boton)?.classList.toggle('activo', boton === id);
+    });
+}
+
+qs('v3d-armado')?.addEventListener('click', () => {
+    visor?.setExplotado(false);
+    marcarVista('v3d-armado');
+});
+qs('v3d-explotado')?.addEventListener('click', () => {
+    visor?.setExplotado(true);
+    marcarVista('v3d-explotado');
+});
+qs('v3d-frente')?.addEventListener('click', () => {
+    visor?.vistaFrente();
+    marcarVista('v3d-frente');
+});
 
 (async () => {
     await cargarCatalogo();

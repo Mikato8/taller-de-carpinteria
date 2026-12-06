@@ -44,6 +44,8 @@ final class Guillotina
         $tableros = [];
         $indice = 0;
         $metros = 0.0;
+        $sobrantesTotal = 0.0;
+        $cortesTotal = 0;
 
         foreach ($grupos as $piezas) {
             $sku = (string) $piezas[0]['material_sku'];
@@ -130,6 +132,27 @@ final class Guillotina
                 foreach ($tablero['cortes'] as $c) {
                     $metros += $c['largo_mm'] / 1000;
                 }
+                $cortesTotal += count($tablero['cortes']);
+
+                $sobrantes = [];
+                foreach ($tablero['libres'] as $libre) {
+                    $w = (int) round($libre['w']);
+                    $h = (int) round($libre['h']);
+                    if ($w >= 200 && $h >= 200) {
+                        $sobrantes[] = [
+                            'x_mm' => (int) round($libre['x']),
+                            'y_mm' => (int) round($libre['y']),
+                            'largo_mm' => $w,
+                            'ancho_mm' => $h,
+                            'area_m2' => round(($w * $h) / 1_000_000, 3),
+                        ];
+                    }
+                }
+                $tablero['sobrantes'] = $sobrantes;
+                foreach ($sobrantes as $s) {
+                    $sobrantesTotal += $s['area_m2'];
+                }
+
                 $tablero['desperdicio_pct'] = round(
                     $areaTablero > 0 ? max(0, (1 - $areaPiezas / $areaTablero) * 100) : 0,
                     1
@@ -159,6 +182,8 @@ final class Guillotina
                     1
                 ),
                 'metros_corte' => round($metros, 2),
+                'cortes' => $cortesTotal,
+                'sobrantes_m2' => round($sobrantesTotal, 3),
                 'kerf_mm' => $kerf,
                 'orilla_mm' => $orilla,
                 'algoritmo' => 'guillotine-2stage-v1',
@@ -266,6 +291,7 @@ final class Guillotina
         foreach ($cortes as $corte) {
             $corte['orden'] = count($tablero['cortes']) + 1;
             $corte['posicion_mm'] = (int) round($corte['posicion_mm']);
+            $corte['guia_mm'] = $corte['posicion_mm'];
             $corte['largo_mm'] = (int) round($corte['largo_mm']);
             $tablero['cortes'][] = $corte;
         }

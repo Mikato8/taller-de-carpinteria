@@ -175,6 +175,18 @@ $csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
 
             <section class="seccion">
                 <div class="seccion-cab">
+                    <h2>Vista 3D</h2>
+                    <div class="visor-botones">
+                        <button type="button" class="chip-boton activo" id="v3d-armado">Armado</button>
+                        <button type="button" class="chip-boton" id="v3d-explotado">Explotado</button>
+                        <button type="button" class="chip-boton" id="v3d-frente">Frente</button>
+                    </div>
+                </div>
+                <div id="visor3d" class="visor3d" aria-label="Vista 3D del mueble"></div>
+            </section>
+
+            <section class="seccion">
+                <div class="seccion-cab">
                     <h2>Alzado</h2>
                     <span class="seccion-nota">Frente del mueble con medidas</span>
                 </div>
@@ -193,7 +205,10 @@ $csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
             <section class="seccion">
                 <div class="seccion-cab">
                     <h2>Corte</h2>
-                    <span class="seccion-nota" id="corte-nota"></span>
+                    <div class="seccion-acciones">
+                        <span class="seccion-nota" id="corte-nota"></span>
+                        <button type="button" class="chip-boton" id="csv">CSV</button>
+                    </div>
                 </div>
                 <div id="tableros"></div>
             </section>

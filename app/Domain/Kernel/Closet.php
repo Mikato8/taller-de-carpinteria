@@ -43,6 +43,7 @@ final class Closet
         $holgura = (int) $par['holgura_mm'];
 
         $W = $ancho - 2 * $holgura;
+        $H = $alto;
         $cuerpoH = $alto - $zocalo;
         $innerW = $W - 2 * $e;
 
@@ -97,6 +98,11 @@ final class Closet
 
         $skuCuerpo = (string) $cuerpo['sku'];
         $skuFondo = (string) ($fondoMat['sku'] ?? $skuCuerpo);
+
+        $anchoPuerta = $puertas > 0 ? intdiv($W - ($puertas + 1) * 3, $puertas) : 0;
+        $altoPuerta = $cuerpoH - 4;
+        $anchoCaja = $clear - 2 * $e;
+        $largoCaja = max(200, $D - 80);
 
         // Cuerpo
         $add('costado_izquierdo', 'estructura', $skuCuerpo, $cuerpoH, $D, $e, 1, 'largo', $cuerpoH, 'Canto visto al frente.');
@@ -182,6 +188,109 @@ final class Closet
             $add('cajon_frente_trasero', 'cajon', $skuCuerpo, $anchoCaja, $altoCaja, $e, 2 * $cajones, 'largo', $anchoCaja, 'Caja del cajón.');
             $add('cajon_fondo', 'cajon', $skuFondo, $anchoCaja, $largoCaja, $ef, $cajones, 'ninguna', 0, 'Fondo del cajón.');
         }
+
+        // Caja 3D y posición de cada unidad, para el visor y la vista explosionada.
+        $moduleStart = static fn (int $i): int => $e + $i * ($clear + $e);
+        $shelfYs = [];
+        if ($entrepanos > 0) {
+            $disponible = $cuerpoH - 2 * $e;
+            for ($k = 1; $k <= $entrepanos; $k++) {
+                $shelfYs[] = (int) round($zocalo + $e + $k * $disponible / ($entrepanos + 1) - $e / 2);
+            }
+        }
+        $fondoX = $e;
+
+        foreach ($paneles as &$p) {
+            $et = (string) $p['etiqueta'];
+            $qty = (int) $p['cantidad'];
+            $dim = [$e, $cuerpoH, $D];
+            $pos = [];
+
+            switch (true) {
+                case $et === 'costado_izquierdo':
+                    $dim = [$e, $cuerpoH, $D];
+                    $pos = [[0, $zocalo, 0]];
+                    break;
+                case $et === 'costado_derecho':
+                    $dim = [$e, $cuerpoH, $D];
+                    $pos = [[$W - $e, $zocalo, 0]];
+                    break;
+                case $et === 'base':
+                    $dim = [$innerW, $e, $D];
+                    $pos = [[$e, $zocalo, 0]];
+                    break;
+                case $et === 'techo':
+                    $dim = [$innerW, $e, $D];
+                    $pos = [[$e, $H - $e, 0]];
+                    break;
+                case $et === 'zocalo':
+                    $dim = [$innerW, $zocalo, $e];
+                    $pos = [[$e, 0, max(0, $D - 50 - $e)]];
+                    break;
+                case str_starts_with($et, 'fondo_'):
+                    $dim = [(int) $p['ancho_mm'], $altoUtil, $ef];
+                    $pos = [[$fondoX, $zocalo + $e, 0]];
+                    $fondoX += (int) $p['ancho_mm'];
+                    break;
+                case $et === 'divisores':
+                    $dim = [$e, $altoUtil, $fondoUtil];
+                    for ($i = 0; $i < $qty; $i++) {
+                        $pos[] = [$e + ($i + 1) * $clear + $i * $e, $zocalo + $e, 0];
+                    }
+                    break;
+                case $et === 'entrepanos':
+                    $dim = [$clear, $e, max(100, $fondoUtil - 20)];
+                    for ($i = 0; $i < $modulos; $i++) {
+                        foreach ($shelfYs as $y) {
+                            $pos[] = [$moduleStart($i), $y, 20];
+                        }
+                    }
+                    break;
+                case $et === 'puertas':
+                    $dim = [$anchoPuerta, $altoPuerta, $e];
+                    for ($i = 0; $i < $qty; $i++) {
+                        $pos[] = [3 + $i * ($anchoPuerta + 3), $zocalo + 2, $D];
+                    }
+                    break;
+                case $et === 'cajon_frente':
+                    $dim = [$clear, 180, $e];
+                    for ($i = 0; $i < $qty; $i++) {
+                        $pos[] = [$moduleStart(0), $zocalo + $i * 180, $D];
+                    }
+                    break;
+                case $et === 'cajon_laterales':
+                    $dim = [$e, 150, $largoCaja];
+                    for ($i = 0; $i < $cajones; $i++) {
+                        $pos[] = [$moduleStart(0), $zocalo + $i * 180, 20];
+                        $pos[] = [$moduleStart(0) + $clear - $e, $zocalo + $i * 180, 20];
+                    }
+                    break;
+                case $et === 'cajon_frente_trasero':
+                    $dim = [$anchoCaja, 150, $e];
+                    for ($i = 0; $i < $cajones; $i++) {
+                        $pos[] = [$moduleStart(0) + $e, $zocalo + $i * 180, 20];
+                        $pos[] = [$moduleStart(0) + $e, $zocalo + $i * 180, 20 + $largoCaja - $e];
+                    }
+                    break;
+                case $et === 'cajon_fondo':
+                    $dim = [$anchoCaja, $ef, $largoCaja];
+                    for ($i = 0; $i < $qty; $i++) {
+                        $pos[] = [$moduleStart(0) + $e, $zocalo + $i * 180, 20];
+                    }
+                    break;
+                default:
+                    $dim = [(int) $p['largo_mm'], (int) $p['espesor_mm'], (int) $p['ancho_mm']];
+                    $pos = [[0, 0, 0]];
+                    break;
+            }
+
+            $p['dim'] = ['dx' => $dim[0], 'dy' => $dim[1], 'dz' => $dim[2]];
+            $p['posiciones'] = array_map(
+                static fn (array $q): array => ['x' => $q[0], 'y' => $q[1], 'z' => $q[2]],
+                $pos
+            );
+        }
+        unset($p);
 
         return $paneles;
     }

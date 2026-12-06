@@ -85,6 +85,23 @@ prueba('Todas las piezas tienen medidas positivas', function () use ($spec, $mat
     }
 });
 
+prueba('Cada panel trae caja 3D y una posición por unidad', function () use ($spec, $materiales) {
+    $W = $spec['espacio']['ancho_mm'] - 2 * $spec['parametros']['holgura_mm'];
+    $D = $spec['espacio']['fondo_mm'] - 25;
+    $H = $spec['espacio']['alto_mm'];
+    foreach (Closet::generar($spec, $materiales) as $p) {
+        afirmar(isset($p['dim'], $p['posiciones']), 'panel sin geometría 3D: ' . $p['etiqueta']);
+        afirmar(count($p['posiciones']) === (int) $p['cantidad'], 'posiciones != cantidad en ' . $p['etiqueta']);
+        afirmar($p['dim']['dx'] > 0 && $p['dim']['dy'] > 0 && $p['dim']['dz'] > 0, 'dimensión 3D inválida');
+        foreach ($p['posiciones'] as $q) {
+            afirmar($q['x'] >= 0 && $q['y'] >= 0 && $q['z'] >= 0, 'posición negativa');
+            afirmar($q['x'] + $p['dim']['dx'] <= $W + 1, 'se sale en x: ' . $p['etiqueta']);
+            afirmar($q['y'] + $p['dim']['dy'] <= $H + 1, 'se sale en y: ' . $p['etiqueta']);
+            afirmar($q['z'] + $p['dim']['dz'] <= $D + 20, 'se sale en z: ' . $p['etiqueta']);
+        }
+    }
+});
+
 prueba('Demasiados módulos se rechaza con mensaje', function () use ($materiales) {
     $spec = Spec::normalizar(['espacio' => ['ancho_mm' => 600, 'alto_mm' => 2000, 'fondo_mm' => 400], 'parametros' => ['modulos' => 4, 'puertas' => 0]]);
     esperaExcepcion(fn () => Closet::generar($spec, $materiales), 'demasiados módulos');
@@ -120,6 +137,24 @@ prueba('Ninguna pieza se sale del tablero ni se traslapa', function () use ($pla
                     && $a['y_mm'] + $a['ancho_mm'] > $b['y_mm'];
                 afirmar(!$traslapa, "traslape entre {$a['id']} y {$b['id']}");
             }
+        }
+    }
+});
+
+prueba('Corte: orden, guía de tope y sobrantes', function () use ($plan) {
+    afirmar($plan['resumen']['cortes'] > 0, 'sin cortes');
+    foreach ($plan['tableros'] as $tablero) {
+        $orden = 0;
+        foreach ($tablero['cortes'] as $corte) {
+            $orden++;
+            afirmar($corte['orden'] === $orden, 'orden de corte discontinuo');
+            afirmar(isset($corte['guia_mm']), 'corte sin guía');
+            afirmar($corte['guia_mm'] >= 0 && $corte['guia_mm'] <= $tablero['largo_mm'], 'guía fuera del tablero');
+        }
+        foreach ($tablero['sobrantes'] as $s) {
+            afirmar($s['largo_mm'] >= 200 && $s['ancho_mm'] >= 200, 'sobrante demasiado chico listado');
+            afirmar($s['x_mm'] + $s['largo_mm'] <= $tablero['largo_mm'] + 1, 'sobrante fuera en x');
+            afirmar($s['y_mm'] + $s['ancho_mm'] <= $tablero['ancho_mm'] + 1, 'sobrante fuera en y');
         }
     }
 });

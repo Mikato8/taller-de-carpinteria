@@ -875,7 +875,7 @@ Reglas duras:
 
 **PDF.** `dompdf` envuelve el SVG en una hoja A4/A3 con cajetín. Se generan trazos simples (rectángulos, líneas, texto) porque el renderizador de dompdf es limitado con filtros y máscaras; el SVG sigue disponible para impresión de alta calidad desde el navegador.
 
-**Visor 3D.** `three.js` dibuja cada panel como una caja con aristas; materiales mates, luz ambiental + una direccional, `OrbitControls`. Funciones: girar, zoom, vista de frente/planta, "explotar" (separa paneles 150 mm en el eje de su normal), ocultar piezas, y clic en un panel para ver su etiqueta y medidas. Sin sombras costosas ni texturas: el objetivo es entender, no renderizar para revista.
+**Visor 3D.** `three.js` dibuja cada panel como una caja con aristas; materiales mates, luz hemisférica + direccional y controles de órbita propios (arrastre y rueda). Funciones: girar, zoom, vista frontal y "explotar" (separa los paneles ~140 mm en el eje de su normal). Sin sombras costosas ni texturas: el objetivo es entender, no renderizar para revista.
 
 **Rendimiento del visor.** 60–120 paneles = 120–240 triángulos por caja; es trivial para cualquier GPU integrada. Se usa `InstancedMesh` solo si se superan 200 piezas. La escena se reconstruye al recibir paneles nuevos, no en cada frame.
 
@@ -1386,8 +1386,9 @@ gantt
 | Cuentas y sesiones | ✅ | registro, login, logout y CSRF; probado en vivo |
 | Persistencia y versiones | ✅ | 1 proyecto, 1 diseño y 2 versiones; borrado en cascada verificado |
 | Secuencia de ensamble | ✅ | 9 pasos, 153 min, herramienta, fijación y seguridad |
+| Visor 3D | ✅ | three.js local (MIT), armado, explosionado y vista frontal; sin build |
+| Orden de corte y sobrantes | ✅ | 34 cortes con guía de tope y 6.295 m² de sobrantes reutilizables; export CSV |
 | PDF A4 | ⏳ | siguiente corte: dompdf |
-| Visor 3D | ⏳ | siguiente corte: three.js |
 | React SPA | ⏸ | pospuesto por ADR-11 |
 | Plantillas librero/escritorio | ⏸ | Fase 2 |
 
@@ -1465,6 +1466,25 @@ Verificado el 6 de diciembre de 2026 contra npm, Packagist, PyPI, Hugging Face y
 | Tailwind | El sitio PHP ya tiene CSS propio; el SPA usa tokens para no divergir |
 | Python / OR-Tools | Sin runtime; solo tendría sentido como servicio en VPS |
 | WordPress | El producto es una app, no un blog |
+
+---
+
+### 11.6 Benchmark de referencias (análisis funcional, no copia)
+
+Se revisaron las fichas públicas de Fabivo, PolyBoard/OptiCut, CutYield, CutOptim, woodwright, `furniture-designer-mcp`, las apps MuebleMío y Raspili, y el topic `woodworking` de GitHub. El objetivo fue **comparar funciones**, no descompilar ni reutilizar código, textos o interfaz de terceros. Lo integrado se implementó con código propio y tres.js (MIT).
+
+| Referencia | Qué aporta al mercado | Qué se integró | Qué queda pendiente |
+|---|---|---|---|
+| **Fabivo** | Boceto → modelo 2D/3D, guillotina con kerf/veta/orilla, orden de corte numerado, sobrantes, CSV/SVG/PDF/DXF/GLB, ensamble, offline, IA opcional | Visor 3D, orden de corte con guía, sobrantes, CSV, ensamble derivado del modelo | Boceto a mano, PDF/DXF/GLB, offline/PWA, IA |
+| **PolyBoard / OptiCut** | Paramétrico de gabinetes, librerías de herrajes Blum/Hettich, planos por pieza, etiquetas con código, presupuesto, CNC | Paramétrico de clóset, catálogo de herrajes, despiece y costos | Librerías de herrajes, etiquetas/códigos, CNC |
+| **CutYield** | Layouts por tablero, cortes numerados con tope, sobrantes, DXF, veta, pulgadas | Orden con guía, sobrantes, veta, kerf | DXF, pulgadas/fracciones, nesting de curvas |
+| **CutOptim** | Calculadora de lista de corte y comparación de escenarios | Cálculo de lista y costo por tablero | Importar CSV y comparar dos planes lado a lado |
+| **woodwright** | CAD semántico, uniones (espiga, cola de milano), planos por pieza, STEP/STL/PDF | Despiece, ensamble, planos SVG, filosofía de uniones | Uniones finas, STEP/STL y planos por pieza |
+| **furniture-designer-mcp** | 6 tipos de mueble, 10 reglas estructurales, BOM, optimizador, ensamble, reporte 3D, secciones, zócalo marco | Clóset paramétrico, reglas, BOM/costos, ensamble, 3D | Librero/escritorio/cocina/vanitorio, secciones, zócalo marco |
+| **MuebleMío / Raspili** | UX móvil de diseño y optimización de corte | Referencia de flujo móvil y lista de corte | — |
+| **GitHub `woodworking`** | Ecosistema open source y licencias | three.js (MIT) vendorizado | Evaluar librerías de nesting/uniones con licencia compatible |
+
+**Criterio de propiedad intelectual:** no se copió código, estilo, textos ni activos de los productos revisados. Se tomaron ideas funcionales de la industria (orden de corte, sobrantes, vista explosionada) y se implementaron desde cero sobre el modelo de datos propio. three.js se usa como dependencia MIT, con aviso de licencia en el archivo vendorizado.
 
 ---
 

@@ -1,0 +1,222 @@
+import * as THREE from './vendor/three.module.js';
+
+const COLORES = {
+    estructura: 0xd8b48c,
+    puerta: 0xc07a4e,
+    fondo: 0xe7dccb,
+    entrepano: 0xdec09a,
+    cajon: 0xb5794f,
+    zocalo: 0xc9a578,
+};
+
+export function crearVisor(contenedor) {
+    if (!contenedor) {
+        return null;
+    }
+
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (error) {
+        contenedor.innerHTML = '<p class="visor-error">Tu navegador no pudo iniciar WebGL. El plano 2D sigue disponible.</p>';
+        return null;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    contenedor.append(renderer.domElement);
+
+    const escena = new THREE.Scene();
+    const camara = new THREE.PerspectiveCamera(35, 1, 0.05, 100);
+
+    escena.add(new THREE.HemisphereLight(0xffffff, 0x6b5b4b, 2.1));
+    const sol = new THREE.DirectionalLight(0xffffff, 2.2);
+    sol.position.set(3, 5, 4);
+    escena.add(sol);
+    const relleno = new THREE.DirectionalLight(0xffe2c4, 0.8);
+    relleno.position.set(-4, 2, -2);
+    escena.add(relleno);
+
+    const base = new THREE.Group();
+    escena.add(base);
+
+    let grupo = null;
+    let radio = 3.2;
+    let theta = 0.7;
+    let phi = 1.15;
+    let explotado = false;
+    let mallas = [];
+
+    function medir() {
+        const w = contenedor.clientWidth || 640;
+        const h = contenedor.clientHeight || 420;
+        renderer.setSize(w, h, false);
+        camara.aspect = w / h;
+        camara.updateProjectionMatrix();
+    }
+
+    function aplicarCamara() {
+        camara.position.set(
+            radio * Math.sin(phi) * Math.cos(theta),
+            radio * Math.cos(phi),
+            radio * Math.sin(phi) * Math.sin(theta)
+        );
+        camara.lookAt(0, 0, 0);
+    }
+
+    function render() {
+        renderer.render(escena, camara);
+    }
+
+    function ejeMenor(dx, dy, dz) {
+        if (dx <= dy && dx <= dz) {
+            return new THREE.Vector3(1, 0, 0);
+        }
+        if (dy <= dz) {
+            return new THREE.Vector3(0, 1, 0);
+        }
+        return new THREE.Vector3(0, 0, 1);
+    }
+
+    function limpiar() {
+        if (grupo) {
+            base.remove(grupo);
+            grupo.traverse((objeto) => {
+                if (objeto.geometry) {
+                    objeto.geometry.dispose();
+                }
+                if (objeto.material) {
+                    if (Array.isArray(objeto.material)) {
+                        objeto.material.forEach((m) => m.dispose());
+                    } else {
+                        objeto.material.dispose();
+                    }
+                }
+            });
+        }
+        grupo = new THREE.Group();
+        base.add(grupo);
+        mallas = [];
+    }
+
+    function actualizar(datos) {
+        if (!datos || !datos.paneles || !datos.spec) {
+            return;
+        }
+        limpiar();
+
+        const ancho = Number(datos.spec.espacio.ancho_mm) || 1800;
+        const alto = Number(datos.spec.espacio.alto_mm) || 2200;
+        const fondo = Math.max(200, Number(datos.spec.espacio.fondo_mm) - 25) || 575;
+        const cx = ancho / 2000;
+        const cy = alto / 2000;
+        const cz = fondo / 2000;
+
+        const linea = new THREE.LineBasicMaterial({ color: 0x3a2a1c, transparent: true, opacity: 0.32 });
+
+        datos.paneles.forEach((panel) => {
+            const { dx, dy, dz } = panel.dim || { dx: 18, dy: 500, dz: 500 };
+            const geometria = new THREE.BoxGeometry(
+                Math.max(dx, 1) / 1000,
+                Math.max(dy, 1) / 1000,
+                Math.max(dz, 1) / 1000
+            );
+            const material = new THREE.MeshStandardMaterial({
+                color: COLORES[panel.rol] || COLORES.estructura,
+                roughness: 0.82,
+                metalness: 0.02,
+            });
+            const aristas = new THREE.EdgesGeometry(geometria);
+            const eje = ejeMenor(dx, dy, dz);
+
+            (panel.posiciones || []).forEach((q) => {
+                const malla = new THREE.Mesh(geometria, material);
+                malla.position.set(
+                    (q.x + dx / 2) / 1000 - cx,
+                    (q.y + dy / 2) / 1000 - cy,
+                    (q.z + dz / 2) / 1000 - cz
+                );
+                malla.add(new THREE.LineSegments(aristas, linea));
+                malla.userData.base = malla.position.clone();
+                malla.userData.eje = eje;
+                grupo.add(malla);
+                mallas.push(malla);
+            });
+        });
+
+        radio = Math.max(ancho, alto, fondo) / 1000 * 1.85;
+        const estabaExplotado = explotado;
+        explotado = false;
+        aplicarCamara();
+        medir();
+        if (estabaExplotado) {
+            setExplotado(true);
+        } else {
+            render();
+        }
+    }
+
+    function setExplotado(valor) {
+        explotado = Boolean(valor);
+        mallas.forEach((malla) => {
+            const destino = malla.userData.base.clone();
+            if (explotado) {
+                destino.addScaledVector(malla.userData.eje, 0.14);
+            }
+            malla.position.copy(destino);
+        });
+        render();
+    }
+
+    function vistaFrente() {
+        theta = Math.PI / 2;
+        phi = Math.PI / 2;
+        aplicarCamara();
+        render();
+    }
+
+    function arrastrar(evento) {
+        if (evento.buttons !== 1) {
+            return;
+        }
+        const inicioX = evento.clientX;
+        const inicioY = evento.clientY;
+        const mover = (e) => {
+            theta -= (e.clientX - inicioX) * 0.01;
+            phi = Math.min(Math.PI - 0.12, Math.max(0.12, phi - (e.clientY - inicioY) * 0.01));
+            aplicarCamara();
+            render();
+        };
+        const soltar = () => {
+            window.removeEventListener('pointermove', mover);
+            window.removeEventListener('pointerup', soltar);
+        };
+        window.addEventListener('pointermove', mover);
+        window.addEventListener('pointerup', soltar);
+    }
+
+    renderer.domElement.addEventListener('pointerdown', arrastrar);
+    renderer.domElement.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        radio = Math.min(12, Math.max(1.5, radio * (e.deltaY > 0 ? 1.08 : 0.92)));
+        aplicarCamara();
+        render();
+    }, { passive: false });
+
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(() => {
+            medir();
+            render();
+        }).observe(contenedor);
+    }
+
+    medir();
+    aplicarCamara();
+
+    return {
+        actualizar,
+        setExplotado,
+        vistaFrente,
+    };
+}
