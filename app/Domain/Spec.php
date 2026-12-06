@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain;
 
+use App\Domain\Plantillas\Catalogo as Plantillas;
 use InvalidArgumentException;
 
 /**
@@ -22,18 +23,31 @@ final class Spec
         $acabado = is_array($in['acabado'] ?? null) ? $in['acabado'] : [];
 
         $tipo = (string) ($in['tipo'] ?? 'closet');
-        if (!in_array($tipo, ['closet', 'librero', 'escritorio'], true)) {
+        if (!in_array($tipo, ['closet', 'librero', 'escritorio', 'plantilla'], true)) {
             $tipo = 'closet';
+        }
+
+        $plantillaClave = preg_replace('/[^a-z0-9-]/', '', strtolower((string) ($in['plantilla_clave'] ?? ''))) ?? '';
+        $definicion = $tipo === 'plantilla' ? Plantillas::definicion($plantillaClave) : null;
+        if ($tipo === 'plantilla' && $definicion === null) {
+            throw new InvalidArgumentException('La plantilla seleccionada no existe.');
         }
 
         $d = match ($tipo) {
             'librero' => ['ancho' => 900, 'alto' => 2000, 'fondo' => 300, 'modulos' => 2, 'puertas' => 0, 'entrepanos' => 4, 'cajones' => 0, 'zocalo' => 0],
             'escritorio' => ['ancho' => 1200, 'alto' => 750, 'fondo' => 600, 'modulos' => 1, 'puertas' => 0, 'entrepanos' => 0, 'cajones' => 1, 'zocalo' => 0],
+            'plantilla' => [
+                'ancho' => (int) $definicion['dimensiones']['ancho_mm'],
+                'alto' => (int) $definicion['dimensiones']['alto_mm'],
+                'fondo' => (int) $definicion['dimensiones']['fondo_mm'],
+                'modulos' => 1, 'puertas' => 0, 'entrepanos' => 0, 'cajones' => 0, 'zocalo' => 0,
+            ],
             default => ['ancho' => 1800, 'alto' => 2200, 'fondo' => 600, 'modulos' => 3, 'puertas' => 3, 'entrepanos' => 2, 'cajones' => 0, 'zocalo' => 100],
         };
 
         $spec = [
             'tipo' => $tipo,
+            'plantilla_clave' => $plantillaClave,
             'espacio' => [
                 'ancho_mm' => self::entero($espacio['ancho_mm'] ?? $d['ancho'], 300, 4000, 'ancho del espacio'),
                 'alto_mm' => self::entero($espacio['alto_mm'] ?? $d['alto'], 300, 3000, 'alto del espacio'),
@@ -46,10 +60,10 @@ final class Spec
                 'cajones' => self::entero($parametros['cajones'] ?? $d['cajones'], 0, 3, 'cajones'),
                 'zocalo_mm' => self::entero($parametros['zocalo_mm'] ?? $d['zocalo'], 0, 200, 'zócalo'),
                 'holgura_mm' => self::entero($parametros['holgura_mm'] ?? 2, 0, 20, 'holgura de instalación'),
-                'altura_barra_mm' => self::entero($parametros['altura_barra_mm'] ?? 1900, 0, 2500, 'altura de barra'),
+                'altura_barra_mm' => self::entero($parametros['altura_barra_mm'] ?? ($tipo === 'plantilla' ? 0 : 1900), 0, 2500, 'altura de barra'),
             ],
             'materiales' => [
-                'cuerpo' => self::sku($materiales['cuerpo'] ?? 'mdf-18-blanco'),
+                'cuerpo' => self::sku($materiales['cuerpo'] ?? ($tipo === 'plantilla' ? 'pino-20-macizo' : 'mdf-18-blanco')),
                 'fondo' => self::sku($materiales['fondo'] ?? 'mdf-5-blanco'),
                 'canto' => self::sku($materiales['canto'] ?? 'canto-pvc-1'),
             ],

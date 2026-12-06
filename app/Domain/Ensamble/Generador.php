@@ -20,6 +20,9 @@ final class Generador
         if (($spec['tipo'] ?? 'closet') === 'escritorio') {
             return self::escritorio($spec, $paneles);
         }
+        if (($spec['tipo'] ?? 'closet') === 'plantilla') {
+            return self::plantilla($spec);
+        }
 
         $par = $spec['parametros'];
         $puertas = (int) $par['puertas'];
@@ -253,4 +256,45 @@ final class Generador
 
         return ['pasos' => $pasos, 'minutos' => $minutos];
     }
+
+    /**
+     * Secuencia de una plantilla Arquinube.
+     * @param array<string,mixed> $spec
+     * @return array{pasos:list<array<string,mixed>>,minutos:int}
+     */
+    private static function plantilla(array $spec): array
+    {
+        $definicion = \App\Domain\Plantillas\Catalogo::definicion((string) ($spec['plantilla_clave'] ?? ''));
+        $pasos = [];
+        $minutos = 0;
+        foreach (($definicion['pasos'] ?? []) as $indice => $paso) {
+            $duracion = max(1, (int) ($paso['minutos'] ?? 15));
+            $minutos += $duracion;
+            $pasos[] = [
+                'orden' => $indice + 1,
+                'titulo' => (string) $paso['titulo'],
+                'descripcion' => (string) $paso['descripcion'],
+                'herramienta' => 'Herramientas del manual; revisa la guía general',
+                'fijacion' => 'Según el manual de la plantilla',
+                'minutos' => $duracion,
+                'piezas' => ['Todas'],
+                'seguridad' => ['Lentes', 'Respirador para polvo', 'Ventilación al acabar'],
+            ];
+        }
+        if ($pasos === []) {
+            $pasos[] = [
+                'orden' => 1,
+                'titulo' => 'Preparar y armar',
+                'descripcion' => 'Corta las piezas y sigue el manual de la plantilla.',
+                'herramienta' => 'Banco, escuadra, taladro',
+                'fijacion' => 'Según el manual',
+                'minutos' => 30,
+                'piezas' => ['Todas'],
+                'seguridad' => ['Lentes', 'Respirador'],
+            ];
+            $minutos = 30;
+        }
+        return ['pasos' => $pasos, 'minutos' => $minutos];
+    }
+
 }

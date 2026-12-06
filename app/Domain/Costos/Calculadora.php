@@ -42,19 +42,24 @@ final class Calculadora
         $entrepanos = (int) $par['entrepanos'];
         $alto = (int) $spec['espacio']['alto_mm'];
 
-        // Bisagras: 2 por puerta estándar; 3 si la puerta pasa de 900 mm.
-        $altoPuerta = max(1, $alto - (int) $par['zocalo_mm'] - 4);
-        $conteo = [
-            'bisagra-35' => $puertas * ($altoPuerta > 900 ? 3 : 2),
-        ];
-        $conteo['corredera-450'] = $cajones;
-        $conteo['minifix-15'] = 8 + 4 * max(0, $modulos - 1);
-        $conteo['tarugo-8x30'] = (int) $conteo['minifix-15'];
-        $conteo['jalador-128'] = $puertas + $cajones;
-        $conteo['soporte-entrepano'] = $modulos * $entrepanos * 4;
-        $conteo['anclaje-muro'] = $alto > 1200 ? 2 : 0;
-        $conteo['barra-colgar'] = ($spec['tipo'] ?? 'closet') === 'closet' ? 1 : 0;
-        $conteo['tornillo-4x50'] = 24;
+        if (($spec['tipo'] ?? 'closet') === 'plantilla') {
+            $definicion = \App\Domain\Plantillas\Catalogo::definicion((string) ($spec['plantilla_clave'] ?? ''));
+            $conteo = is_array($definicion['herrajes'] ?? null) ? $definicion['herrajes'] : [];
+        } else {
+            // Bisagras: 2 por puerta estándar; 3 si la puerta pasa de 900 mm.
+            $altoPuerta = max(1, $alto - (int) $par['zocalo_mm'] - 4);
+            $conteo = [
+                'bisagra-35' => $puertas * ($altoPuerta > 900 ? 3 : 2),
+            ];
+            $conteo['corredera-450'] = $cajones;
+            $conteo['minifix-15'] = 8 + 4 * max(0, $modulos - 1);
+            $conteo['tarugo-8x30'] = (int) $conteo['minifix-15'];
+            $conteo['jalador-128'] = $puertas + $cajones;
+            $conteo['soporte-entrepano'] = $modulos * $entrepanos * 4;
+            $conteo['anclaje-muro'] = $alto > 1200 ? 2 : 0;
+            $conteo['barra-colgar'] = ($spec['tipo'] ?? 'closet') === 'closet' ? 1 : 0;
+            $conteo['tornillo-4x50'] = 24;
+        }
 
         $herrajesMxn = 0.0;
         $detalleHerrajes = [];

@@ -11,6 +11,7 @@ use App\Controllers\AuthController;
 use App\Controllers\BibliotecaController;
 use App\Controllers\BocetoController;
 use App\Controllers\DiagnosticoController;
+use App\Controllers\PlantillasController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
 use App\Support\Neon;
@@ -248,6 +249,22 @@ try {
             errorApi('METODO', 'Usa GET para abrir el editor de bocetos.', 405);
         }
         BocetoController::editor();
+    }
+
+    if ($ruta === '/plantillas') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para ver las plantillas.', 405);
+        }
+        PlantillasController::index();
+    }
+
+    if ($ruta === '/plantilla') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir una plantilla.', 405);
+        }
+        PlantillasController::editor();
     }
 
     if ($ruta === '/diagnostico') {

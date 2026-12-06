@@ -56,6 +56,7 @@ final class Pdf
         $tipo = match ($spec['tipo']) {
             'librero' => 'Librero',
             'escritorio' => 'Escritorio',
+            'plantilla' => (string) (\App\Domain\Plantillas\Catalogo::definicion((string) ($spec['plantilla_clave'] ?? ''))['nombre'] ?? 'Mueble'),
             default => 'Clóset',
         };
 

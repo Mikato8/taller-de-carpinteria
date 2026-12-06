@@ -43,6 +43,15 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 
 `GET /api/v1/neon/estado` prueba Postgres, Functions, Auth, AI Gateway y Realtime. Detalle y pendientes en [docs/NEON.md](docs/NEON.md). AI Gateway lista 70 modelos pero **las completions requieren plan de pago** (`paid_plan_required`); Auth y Realtime solo están diagnosticados, no integrados al auth PHP.
 
+## Plantillas Arquinube
+
+`/plantillas` ofrece cuatro muebles con la lista de piezas real de los manuales Arquinube/TocoMadera: **silla, mesa, cama 1 plaza y banco-estante**. Cada plantilla pasa por el mismo motor que el diseñador: despiece, corte, costos, ensamble y PDF.
+
+- `/plantilla?clave=mesa-arquinube` permite cambiar material, acabado y margen.
+- Las medidas están en milímetros y citan el manual/página de origen.
+- La merma se calcula sobre tablero de 2440 × 1220 mm; en madera maciza conviene contrastar con el proveedor (metro lineal/pie de tabla).
+- Licencia original de los manuales: Creative Commons BY-SA (TocoMadera); revisa la guía antes de cortar.
+
 ## Diagnóstico de proyecto
 
 `/diagnostico` recibe una idea, tipo de mueble, medidas, material y acabado. Cruza la descripción con **30 libros de carpintería y ebanistería**, el manual OCR y las reglas de taller; devuelve:

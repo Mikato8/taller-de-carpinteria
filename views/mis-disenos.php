@@ -22,6 +22,7 @@
         <div class="cabecera-acciones">
             <span class="usuario"><?= e($usuario['nombre']) ?></span>
             <a class="boton secundario pequeno" href="/bocetos">Bocetos</a>
+            <a class="boton secundario pequeno" href="/plantillas">Plantillas</a>
             <a class="boton secundario pequeno" href="/diagnostico">Diagnóstico</a>
             <a class="boton secundario pequeno" href="/biblioteca">Biblioteca</a>
             <a class="boton secundario pequeno" href="/disenador">Nuevo diseño</a>

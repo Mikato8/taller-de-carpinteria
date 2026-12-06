@@ -17,6 +17,7 @@ final class Mueble
     {
         return match ($spec['tipo'] ?? 'closet') {
             'escritorio' => Escritorio::generar($spec, $materiales),
+            'plantilla' => \App\Domain\Plantillas\Generador::generar($spec, $materiales),
             default => Closet::generar($spec, $materiales),
         };
     }

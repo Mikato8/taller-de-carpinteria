@@ -345,5 +345,18 @@ prueba('Biblioteca: rechaza un archivo vacío', function () {
     @unlink($base);
 });
 
+prueba('Plantilla Arquinube: piezas, corte, costos y alzado', function () use ($materiales) {
+    $spec = Spec::normalizar(['tipo' => 'plantilla', 'plantilla_clave' => 'mesa-arquinube']);
+    afirmar($spec['tipo'] === 'plantilla', 'tipo incorrecto');
+    afirmar($spec['plantilla_clave'] === 'mesa-arquinube', 'clave incorrecta');
+    $paneles = Mueble::generar($spec, $materiales);
+    afirmar(count($paneles) === 6, 'piezas de mesa incorrectas');
+    $plan = Guillotina::optimizar($paneles, $materiales);
+    afirmar($plan['resumen']['tableros'] > 0, 'mesa sin tableros');
+    $costos = Calculadora::calcular($spec, $paneles, $plan);
+    afirmar($costos['costo_directo_mxn'] > 0, 'mesa sin costo');
+    afirmar(str_contains(Svg::alzado($spec, $paneles), 'MESA'), 'alzado de plantilla');
+});
+
 echo "\n{$total} pruebas, {$fallos} fallos.\n";
 exit($fallos === 0 ? 0 : 1);
