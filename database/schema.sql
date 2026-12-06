@@ -585,3 +585,28 @@ WHERE NOT EXISTS (SELECT 1 FROM configuracion WHERE clave = 'corte.kerf_mm');
 INSERT INTO configuracion (clave, valor_json, descripcion)
 SELECT 'corte.orilla_mm', '10', 'Recorte de orilla por lado'
 WHERE NOT EXISTS (SELECT 1 FROM configuracion WHERE clave = 'corte.orilla_mm');
+
+-- Fase 3: biblioteca y RAG local (MariaDB)
+ALTER TABLE corpus_ia ADD COLUMN IF NOT EXISTS usuario_id BIGINT NULL;
+ALTER TABLE corpus_ia ADD COLUMN IF NOT EXISTS documento_id BIGINT NULL;
+ALTER TABLE corpus_ia ADD COLUMN IF NOT EXISTS pagina INT NULL;
+ALTER TABLE corpus_ia ADD COLUMN IF NOT EXISTS chunk_idx INT NULL;
+ALTER TABLE corpus_ia ADD COLUMN IF NOT EXISTS fuente_nombre VARCHAR(255) NULL;
+ALTER TABLE corpus_ia ADD COLUMN IF NOT EXISTS hash CHAR(64) NULL;
+ALTER TABLE corpus_ia ADD COLUMN IF NOT EXISTS activo TINYINT(1) NOT NULL DEFAULT 1;
+
+CREATE TABLE IF NOT EXISTS biblioteca_documentos (
+    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id  BIGINT UNSIGNED NOT NULL,
+    nombre      VARCHAR(255) NOT NULL,
+    ruta        VARCHAR(255) NOT NULL,
+    mime        VARCHAR(80) NOT NULL,
+    bytes       INT UNSIGNED NOT NULL DEFAULT 0,
+    hash        CHAR(64) NOT NULL,
+    paginas     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    fragmentos  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    estado      VARCHAR(20) NOT NULL DEFAULT 'listo',
+    creado_en   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY idx_biblioteca_usuario (usuario_id, creado_en),
+    CONSTRAINT fk_biblioteca_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -2,7 +2,7 @@
 
 Software web para diseñar muebles de madera, calcular su costo y aprender a fabricarlos, pensado para el mercado mexicano (milímetros, MXN, NOM/NMX).
 
-> **Estado:** Fase 2 en curso. Cálculo, cuentas, diseños versionados, visor 3D, orden de corte con guía, sobrantes, CSV, ajuste al hueco, **PDF de 11 páginas**, tres tipos (**clóset, librero y escritorio**) y **Postgres en Neon** como base productiva. Faltan panel de precios, cocina/vanitorio, etiquetas y los demás servicios de Neon (Auth/Functions/Realtime/AI Gateway).
+> **Estado:** Fase 2 en curso. Cálculo, cuentas, diseños versionados, visor 3D, orden de corte con guía, sobrantes, CSV, ajuste al hueco, **PDF de 11 páginas**, tres tipos (**clóset, librero y escritorio**), **Postgres en Neon** y una **biblioteca RAG local** con subida de manuales, citas y feedback. Faltan panel de precios, cocina/vanitorio, etiquetas y los servicios generativos de Neon (AI Gateway sigue apagado).
 
 - Sitio: <https://ample-lightsalmon-jay-80.hostingersite.com>
 - Diseñador: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
@@ -43,6 +43,14 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 
 `GET /api/v1/neon/estado` prueba Postgres, Functions, Auth, AI Gateway y Realtime. Detalle y pendientes en [docs/NEON.md](docs/NEON.md). AI Gateway lista 70 modelos pero **las completions requieren plan de pago** (`paid_plan_required`); Auth y Realtime solo están diagnosticados, no integrados al auth PHP.
 
+## Biblioteca y RAG local
+
+`/biblioteca` permite subir PDF, TXT, MD y DOCX (máx. 20 MB), extraer texto, partirlo en fragmentos y buscarlo con full-text de Postgres en español. El asistente devuelve **extractos con fuente y página**, sin llamar a ningún modelo externo. El feedback “Útil” guarda una FAQ en el corpus; “No útil / corregir” registra la corrección.
+
+- Los PDF escaneados no se leen: necesitan OCR, que está fuera del alcance actual.
+- Los archivos se guardan en `storage/biblioteca` (protegido, fuera de `public`) y no se despliegan.
+- Requiere `smalot/pdfparser` (`composer install`).
+
 ## Lo que ya funciona
 
 ```bash
@@ -55,7 +63,7 @@ php tests/run.php               # 24 pruebas del motor (no requiere BD)
 php -S 127.0.0.1:8099 -t public public/router.php
 ```
 
-Rutas: `/` portada, `/disenador`, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular`, `POST /api/v1/ajustar`, `POST /api/v1/pdf`, `GET /api/v1/neon/estado` y `GET/POST /api/v1/disenos`.
+Rutas: `/` portada, `/disenador`, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular`, `POST /api/v1/ajustar`, `POST /api/v1/pdf`, `GET /api/v1/neon/estado`, `GET/POST /api/v1/disenos` y las rutas de biblioteca: `/biblioteca`, `POST /api/v1/biblioteca/subir`, `POST /api/v1/ia/consultar`, `POST /api/v1/ia/feedback`.
 
 ```bash
 php -S 127.0.0.1:8099 -t public public/router.php

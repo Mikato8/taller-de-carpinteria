@@ -26,6 +26,7 @@ $csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
             <?php if ($usuario !== null): ?>
                 <span class="usuario"><?= e($usuario['nombre']) ?></span>
                 <a class="boton secundario pequeno" href="/mis-disenos">Mis diseños</a>
+                <a class="boton secundario pequeno" href="/biblioteca">Biblioteca</a>
                 <form method="post" action="/salir" class="salir"><?= csrfCampo() ?><button type="submit" class="boton secundario pequeno">Salir</button></form>
             <?php else: ?>
                 <a class="boton secundario pequeno" href="/entrar?volver=<?= e(urlencode('/disenador')) ?>">Entrar</a>

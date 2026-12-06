@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Controllers\Api\CalculoController;
+use App\Controllers\Api\BibliotecaApiController;
 use App\Controllers\Api\DisenoApiController;
 use App\Controllers\AuthController;
+use App\Controllers\BibliotecaController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
 use App\Support\Neon;
@@ -139,6 +141,54 @@ try {
             errorApi('METODO', 'Usa GET para consultar el estado de Neon.', 405);
         }
         responder(['ok' => true, 'datos' => Neon::estado()]);
+    }
+
+    if ($ruta === '/api/v1/biblioteca') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para listar tus documentos.', 405);
+        }
+        BibliotecaApiController::listar();
+    }
+
+    if ($ruta === '/api/v1/biblioteca/subir') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para subir un documento.', 405);
+        }
+        BibliotecaApiController::subir();
+    }
+
+    if (preg_match('#^/api/v1/biblioteca/([0-9]+)$#', $ruta, $coincidencia) === 1) {
+        if ($metodo !== 'DELETE') {
+            header('Allow: DELETE');
+            errorApi('METODO', 'Usa DELETE para borrar un documento.', 405);
+        }
+        BibliotecaApiController::eliminar((int) $coincidencia[1]);
+    }
+
+    if ($ruta === '/api/v1/ia/consultar') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para consultar la biblioteca.', 405);
+        }
+        BibliotecaApiController::consultar();
+    }
+
+    if ($ruta === '/api/v1/ia/feedback') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para enviar feedback.', 405);
+        }
+        BibliotecaApiController::feedback();
+    }
+
+    if ($ruta === '/biblioteca') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir la biblioteca.', 405);
+        }
+        BibliotecaController::index();
     }
 
     if ($ruta === '/api/v1/disenos') {

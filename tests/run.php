@@ -5,6 +5,8 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Domain\Ajustador;
+use App\Domain\Biblioteca\Extractor;
+use App\Domain\Biblioteca\Fragmentador;
 use App\Domain\Catalogo;
 use App\Domain\Corte\Guillotina;
 use App\Domain\Costos\Calculadora;
@@ -311,6 +313,36 @@ prueba('Ensamble: pasos ordenados, tiempos y anclaje', function () use ($spec, $
         afirmar($paso['minutos'] > 0, 'paso sin minutos');
         afirmar($paso['seguridad'] !== [], 'paso sin seguridad');
     }
+});
+
+prueba('Biblioteca: fragmenta texto largo sin perder contenido', function () {
+    $texto = str_repeat('Antes de cortar revisa la escuadra y marca la cara vista. ', 80);
+    $fragmentos = Fragmentador::fragmentar($texto, 600, 80);
+    afirmar(count($fragmentos) > 1, 'no dividió el texto');
+    foreach ($fragmentos as $fragmento) {
+        afirmar(trim($fragmento) !== '', 'fragmento vacío');
+        afirmar(mb_strlen($fragmento) <= 700, 'fragmento demasiado largo');
+    }
+});
+
+prueba('Biblioteca: extrae TXT y normaliza espacios', function () {
+    $base = tempnam(sys_get_temp_dir(), 'ta-biblio-');
+    $ruta = $base . '.txt';
+    file_put_contents($ruta, "Hola   mundo\r\n\r\n\r\nSegunda línea");
+    $extraido = Extractor::extraer($ruta, 'txt');
+    afirmar($extraido['paginas'] === 1, 'páginas incorrectas');
+    afirmar(str_contains($extraido['textos'][0]['texto'], 'Hola mundo'), 'no normalizó espacios');
+    @unlink($ruta);
+    @unlink($base);
+});
+
+prueba('Biblioteca: rechaza un archivo vacío', function () {
+    $base = tempnam(sys_get_temp_dir(), 'ta-vacio-');
+    $ruta = $base . '.txt';
+    file_put_contents($ruta, "   \n\n  ");
+    esperaExcepcion(fn () => Extractor::extraer($ruta, 'txt'), 'vacío');
+    @unlink($ruta);
+    @unlink($base);
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";

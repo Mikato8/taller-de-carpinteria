@@ -21,6 +21,7 @@
         </a>
         <div class="cabecera-acciones">
             <span class="usuario"><?= e($usuario['nombre']) ?></span>
+            <a class="boton secundario pequeno" href="/biblioteca">Biblioteca</a>
             <a class="boton secundario pequeno" href="/disenador">Nuevo diseño</a>
             <form method="post" action="/salir" class="salir">
                 <?= csrfCampo() ?>
