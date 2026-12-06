@@ -22,7 +22,7 @@ rsync -az --delete \
   --exclude '.git' --exclude '.env' --exclude '.env.*' \
   --exclude 'disenador/node_modules' --exclude 'disenador' \
   --exclude 'tests' --exclude 'docs' --exclude '.github' \
-  --exclude 'public/uploads' --exclude 'storage/logs' --exclude 'storage/biblioteca' \
+  --exclude 'public/uploads' --exclude 'storage/logs' --exclude 'storage/biblioteca' --exclude 'storage/bocetos' \
   -e "ssh ${SSH_OPTS[*]}" \
   "$ROOT/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_ROOT/public_html/"
 
@@ -32,7 +32,7 @@ scp -P "$REMOTE_PORT" -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new \
 
 echo "→ Permisos"
 ssh "${SSH_OPTS[@]}" "$REMOTE_USER@$REMOTE_HOST" \
-  "chmod 600 $REMOTE_ROOT/.env && mkdir -p $REMOTE_ROOT/public_html/public/uploads $REMOTE_ROOT/public_html/storage/logs $REMOTE_ROOT/public_html/storage/biblioteca && chmod -R u+rwX,go+rX $REMOTE_ROOT/public_html && chmod -R u+rwX,g+rwX $REMOTE_ROOT/public_html/public/uploads $REMOTE_ROOT/public_html/storage"
+  "chmod 600 $REMOTE_ROOT/.env && mkdir -p $REMOTE_ROOT/public_html/public/uploads $REMOTE_ROOT/public_html/storage/logs $REMOTE_ROOT/public_html/storage/biblioteca $REMOTE_ROOT/public_html/storage/bocetos && chmod -R u+rwX,go+rX $REMOTE_ROOT/public_html && chmod -R u+rwX,g+rwX $REMOTE_ROOT/public_html/public/uploads $REMOTE_ROOT/public_html/storage"
 
 echo "→ Migración idempotente"
 ssh "${SSH_OPTS[@]}" "$REMOTE_USER@$REMOTE_HOST" \

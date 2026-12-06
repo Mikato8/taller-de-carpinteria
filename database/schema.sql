@@ -610,3 +610,21 @@ CREATE TABLE IF NOT EXISTS biblioteca_documentos (
     KEY idx_biblioteca_usuario (usuario_id, creado_en),
     CONSTRAINT fk_biblioteca_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Fase 2: bocetos sobre foto de referencia (MariaDB)
+CREATE TABLE IF NOT EXISTS bocetos (
+    id                BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id        BIGINT UNSIGNED NOT NULL,
+    nombre            VARCHAR(160) NOT NULL,
+    imagen_ruta       VARCHAR(255) NULL,
+    imagen_mime       VARCHAR(80) NULL,
+    ancho_px          INT UNSIGNED NULL,
+    alto_px           INT UNSIGNED NULL,
+    calibracion_json  JSON NULL,
+    trazos_json       JSON NULL,
+    espacio_json      JSON NULL,
+    creado_en         DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    actualizado_en    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY idx_bocetos_usuario (usuario_id, actualizado_en),
+    CONSTRAINT fk_bocetos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

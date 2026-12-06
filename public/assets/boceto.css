@@ -1,0 +1,289 @@
+.boceto-wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+}
+
+.boceto-cab {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.boceto-cab h1 {
+    margin: 4px 0 7px;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 2.7rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.boceto-sub {
+    max-width: 720px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.boceto-guardar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.boceto-guardar input {
+    min-width: 220px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    background: #fff;
+    color: var(--tinta);
+    font: inherit;
+    font-size: 0.86rem;
+}
+
+.boceto-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: start;
+}
+
+.boceto-panel {
+    padding: 18px;
+    border: 1px solid var(--linea);
+    background: var(--papel-2);
+}
+
+.boceto-herramientas {
+    display: grid;
+    gap: 16px;
+}
+
+.herramientas-grupo {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--linea);
+}
+
+.herramientas-grupo:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.herramientas-grupo h2 {
+    margin: 0 0 5px;
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.herramientas-botones {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.herramientas-botones .boton.activo {
+    background: var(--tinta);
+    border-color: var(--tinta);
+    color: var(--papel);
+}
+
+.sin-foto {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    padding: 20px;
+    border: 1px dashed var(--linea);
+    background: #fff;
+}
+
+.sin-foto h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.sin-foto p {
+    max-width: 580px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.sin-foto input[type="file"] {
+    width: 100%;
+    font-size: 0.8rem;
+}
+
+.lienzo-caja {
+    overflow: auto;
+    border: 1px solid var(--linea);
+    background: #e9ded0;
+    max-height: 740px;
+}
+
+#lienzo {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.medidas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.medidas-grid label {
+    display: grid;
+    gap: 3px;
+    color: var(--tinta-2);
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.medidas-grid input {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 7px;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    background: #fff;
+    color: var(--tinta);
+    font: inherit;
+    font-size: 0.78rem;
+}
+
+.boceto-estado {
+    min-height: 1.2em;
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    line-height: 1.45;
+}
+
+.boceto-estado.error {
+    color: #9a2c1a;
+}
+
+.boceto-pasos {
+    margin: 5px 0 0 17px;
+    padding: 0;
+    color: var(--muted);
+    font-size: 0.74rem;
+    line-height: 1.5;
+}
+
+.bocetos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.boceto-card {
+    border: 1px solid var(--linea);
+    background: var(--papel-2);
+}
+
+.boceto-mini {
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: #e9ded0;
+    overflow: hidden;
+}
+
+.boceto-mini img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.boceto-meta {
+    display: grid;
+    gap: 3px;
+    padding: 10px 11px;
+}
+
+.boceto-meta a {
+    color: var(--tinta);
+    text-decoration: none;
+}
+
+.boceto-meta strong {
+    font-size: 0.86rem;
+}
+
+.boceto-meta span {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.6rem;
+}
+
+.boceto-borrar {
+    justify-self: start;
+    border: 0;
+    background: transparent;
+    color: #9a2c1a;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.boceto-vacio {
+    padding: 30px;
+    border: 1px dashed var(--linea);
+    background: var(--papel-2);
+}
+
+.boceto-vacio h2 {
+    margin: 0 0 5px;
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.boceto-vacio p {
+    margin: 0 0 14px;
+    color: var(--muted);
+}
+
+@media (max-width: 980px) {
+    .boceto-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .boceto-cab {
+        display: block;
+    }
+
+    .boceto-guardar {
+        margin-top: 12px;
+    }
+}
+
+@media (max-width: 520px) {
+    .medidas-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* El atributo hidden debe ganar al display de las tarjetas */
+.sin-foto[hidden],
+.lienzo-caja[hidden] {
+    display: none !important;
+}

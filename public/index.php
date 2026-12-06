@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Controllers\Api\CalculoController;
 use App\Controllers\Api\BibliotecaApiController;
+use App\Controllers\Api\BocetoApiController;
 use App\Controllers\Api\DisenoApiController;
 use App\Controllers\AuthController;
 use App\Controllers\BibliotecaController;
+use App\Controllers\BocetoController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
 use App\Support\Neon;
@@ -167,6 +169,45 @@ try {
         BibliotecaApiController::eliminar((int) $coincidencia[1]);
     }
 
+    if ($ruta === '/api/v1/bocetos') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para listar tus bocetos.', 405);
+        }
+        BocetoApiController::listar();
+    }
+
+    if ($ruta === '/api/v1/bocetos/imagen') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para subir la foto.', 405);
+        }
+        BocetoApiController::subirImagen();
+    }
+
+    if (preg_match('#^/api/v1/bocetos/([0-9]+)/imagen$#', $ruta, $coincidencia) === 1) {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para ver la imagen.', 405);
+        }
+        BocetoApiController::imagen((int) $coincidencia[1]);
+    }
+
+    if (preg_match('#^/api/v1/bocetos/([0-9]+)$#', $ruta, $coincidencia) === 1) {
+        $id = (int) $coincidencia[1];
+        if ($metodo === 'GET') {
+            BocetoApiController::ver($id);
+        }
+        if ($metodo === 'PUT') {
+            BocetoApiController::guardar($id);
+        }
+        if ($metodo === 'DELETE') {
+            BocetoApiController::eliminar($id);
+        }
+        header('Allow: GET, PUT, DELETE');
+        errorApi('METODO', 'Usa GET, PUT o DELETE.', 405);
+    }
+
     if ($ruta === '/api/v1/ia/consultar') {
         if ($metodo !== 'POST') {
             header('Allow: POST');
@@ -181,6 +222,22 @@ try {
             errorApi('METODO', 'Usa POST para enviar feedback.', 405);
         }
         BibliotecaApiController::feedback();
+    }
+
+    if ($ruta === '/bocetos') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir tus bocetos.', 405);
+        }
+        BocetoController::lista();
+    }
+
+    if ($ruta === '/boceto') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir el editor de bocetos.', 405);
+        }
+        BocetoController::editor();
     }
 
     if ($ruta === '/biblioteca') {

@@ -30,3 +30,7 @@ node_modules/
 # Biblioteca subida por usuarios
 storage/biblioteca/*
 !storage/biblioteca/.gitkeep
+
+# Bocetos subidos por usuarios
+storage/bocetos/*
+!storage/bocetos/.gitkeep
