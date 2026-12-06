@@ -20,3 +20,9 @@ storage/logs/*
 *.log
 *.sql.gz
 respaldo-*.sql
+.neon
+node_modules/
+
+# Artefactos de pruebas locales
+.tmp/
+.cache/
