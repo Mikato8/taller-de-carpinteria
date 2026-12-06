@@ -64,7 +64,18 @@ El script hace `rsync`, sube el `.env` al directorio padre, ajusta permisos, cor
 curl -s https://ample-lightsalmon-jay-80.hostingersite.com/api/salud
 ```
 
-4. **Sembrar** (solo la primera vez): `php bin/seed.php` por SSH dentro de `public_html`.
+4. **Sembrar** (idempotente, no sobrescribe precios ya editados):
+
+```bash
+ssh -p 65002 -i ../data-agro/.ssh/hostinger_ed25519 u771496034@45.93.101.150 \
+  'cd ~/domains/ample-lightsalmon-jay-80.hostingersite.com/public_html && php bin/seed.php'
+```
+
+5. **Verificar el diseñador**: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
+
+## Semilla del catálogo
+
+`bin/seed.php` inserta solo los SKU que faltan; si ya existe un material, no lo toca. Así se puede correr en cada despliegue sin borrar los precios que el taller haya ajustado.
 
 ## Migraciones
 

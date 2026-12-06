@@ -11,14 +11,24 @@ $pdo = Database::pdo();
 
 $contar = static fn (string $tabla): int => (int) $pdo->query("SELECT COUNT(*) FROM {$tabla}")->fetchColumn();
 
-if ($contar('materiales') === 0) {
-    $sql = 'INSERT INTO materiales
+$existentes = static fn (string $tabla, string $campo): array => array_column(
+    $pdo->query("SELECT {$campo} FROM {$tabla}")->fetchAll(),
+    $campo
+);
+
+$skusMaterial = $existentes('materiales', 'sku');
+$sql = 'INSERT INTO materiales
         (sku, nombre, categoria, espesor_mm, largo_mm, ancho_mm, unidad_venta, precio_m2_mxn,
          precio_pieza_mxn, densidad_kg_m3, modulo_elastico_mpa, formaldehido_clase,
          declara_emision_formaldehido, norma_referencia_emision, para_principiante, cuidados_json, activo)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)';
-    $st = $pdo->prepare($sql);
-    foreach ($catalogo['materiales'] as $m) {
+$st = $pdo->prepare($sql);
+$nuevos = 0;
+foreach ($catalogo['materiales'] as $m) {
+        if (in_array($m['sku'], $skusMaterial, true)) {
+            continue;
+        }
+        $nuevos++;
         $esCanto = ($m['categoria'] ?? '') === 'canto';
         $st->execute([
             $m['sku'],
@@ -38,11 +48,8 @@ if ($contar('materiales') === 0) {
             $m['para_principiante'],
             json_encode($m['cuidados'] ?? [], JSON_UNESCAPED_UNICODE),
         ]);
-    }
-    echo 'Materiales: ' . count($catalogo['materiales']) . " insertados.\n";
-} else {
-    echo "Materiales: ya hay datos, no se toca el catálogo.\n";
 }
+echo "Materiales: {$nuevos} insertados, " . count($skusMaterial) . " ya existían.\n";
 
 if ($contar('herrajes') === 0) {
     $sql = 'INSERT INTO herrajes (sku, nombre, categoria, precio_mxn, unidad, especificacion, activo)

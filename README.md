@@ -2,10 +2,13 @@
 
 Software web para diseñar muebles de madera, calcular su costo y aprender a fabricarlos, pensado para el mercado mexicano (milímetros, MXN, NOM/NMX).
 
-> **Estado:** Fase 0 desplegada. Landing y `/api/salud` funcionando en Hostinger, esquema de 25 tablas aplicado y validado contra MariaDB 11.8. El motor paramétrico, el corte y el editor llegan en la Fase 1.
+> **Estado:** Fase 1 (corte vertical) desplegada. El diseñador de clóset calcula despiece, plan de corte, avisos y costos en MXN; el esquema de 25 tablas está aplicado en MariaDB 11.8 y el catálogo sembrado. Faltan PDF, 3D y persistencia (Fase 2).
 
 - Sitio: <https://ample-lightsalmon-jay-80.hostingersite.com>
+- Diseñador: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
 - Repositorio: <https://github.com/Mikato8/taller-de-carpinteria>
+
+![Diseñador](docs/capturas/disenador.png)
 
 ![Portada desplegada](docs/capturas/portada.png)
 
@@ -28,9 +31,12 @@ Software web para diseñar muebles de madera, calcular su costo y aprender a fab
 cp .env.example .env            # ajusta DB_*
 php bin/migrate.php --dry-run   # valida el SQL sin tocar la base
 php bin/migrate.php             # crea las 25 tablas (idempotente)
+php bin/seed.php                # catálogo de materiales y herrajes
+php tests/run.php               # 16 pruebas del motor (no requiere BD)
+php -S 127.0.0.1:8099 -t public public/router.php
 ```
 
-El front controller mínimo ya está: portada, `/api/salud` y páginas de error. El editor y las semillas llegan en la Fase 1.
+Rutas: `/` portada, `/disenador` pantalla de diseño, `/api/salud`, `/api/v1/catalogo` y `POST /api/v1/calcular`.
 
 ```bash
 php -S 127.0.0.1:8099 -t public public/router.php

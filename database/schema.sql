@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS materiales (
     precio_pieza_mxn      DECIMAL(10,2)   NULL,
     densidad_kg_m3        DECIMAL(8,2)    NULL,
     modulo_elastico_mpa   DECIMAL(10,2)   NULL,
-    formaldehido_clase    VARCHAR(10)     NULL COMMENT 'E0, E1, E2, sin_declarar',
+    formaldehido_clase    VARCHAR(20)     NULL COMMENT 'E0, E1, E2, sin_declarar',
     declara_emision_formaldehido TINYINT(1) NOT NULL DEFAULT 0,
     evidencia_emision     VARCHAR(255)    NULL COMMENT 'Ficha, certificado o correo del proveedor con fecha',
     norma_referencia_emision VARCHAR(60) NULL COMMENT 'PROY-NOM-203-SE-2020 u otra referencia declarada',
@@ -289,6 +289,9 @@ CREATE TABLE IF NOT EXISTS uniones (
     CONSTRAINT ck_uniones_resistencia CHECK (resistencia_relativa IN ('baja', 'media', 'alta')),
     CONSTRAINT ck_uniones_tipo CHECK (tipo IN ('minifix', 'tarugo', 'tornillo', 'espiga', 'ranura', 'cola_milano', 'bolsillo', 'clavo', 'otro'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Instalaciones previas: VARCHAR(10) truncaba 'sin_declarar' con sql_mode estricto.
+ALTER TABLE materiales MODIFY COLUMN formaldehido_clase VARCHAR(20) NULL COMMENT 'E0, E1, E2, sin_declarar';
 
 -- ---------------------------------------------------------------------------
 -- 4. Normativa y reglas

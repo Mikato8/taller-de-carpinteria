@@ -103,7 +103,7 @@ async function cargarCatalogo() {
         catalogo.materiales.forEach((m) => { nombres[m.sku] = m.nombre; });
 
         const cuerpos = catalogo.materiales.filter((m) => m.categoria !== 'canto' && (m.espesor_mm || 0) >= 12);
-        const fondos = catalogo.materiales.filter((m) => (m.espesor_mm || 0) <= 10 || m.categoria === 'triplay');
+        const fondos = catalogo.materiales.filter((m) => m.categoria !== 'canto' && ((m.espesor_mm || 0) <= 10 || m.categoria === 'triplay'));
         llenarSelect(qs('material_cuerpo'), cuerpos);
         llenarSelect(qs('material_fondo'), fondos);
         actualizarPistas();

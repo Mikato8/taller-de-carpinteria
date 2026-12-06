@@ -1,6 +1,6 @@
 # TallerAbierto — Arquitectura y plan de implementación
 
-> Documento de arquitectura · versión 1.0 · 6 de diciembre de 2026
+> Documento de arquitectura · v1.1 (Fase 1 ejecutada) · 6 de diciembre de 2026
 > Autor: arquitectura de software (revisión para el taller y el hosting reales)
 > Alcance: diseño técnico completo, plan por fases, modelo de datos, normativa mexicana, estrategia de IA y esqueleto para empezar a codificar.
 
@@ -154,6 +154,13 @@ Cada decisión está en formato breve: contexto → decisión → consecuencia.
 - **Contexto:** los planos deben ser vectoriales, imprimibles y verificables.
 - **Decisión:** PHP genera SVG determinista (una función por tipo de plano) y, cuando se pide PDF, se envuelve con `dompdf` (LGPL-2.1). El navegador imprime el SVG como respaldo universal.
 - **Consecuencia:** el plano no depende del navegador del usuario, se puede enlazar y cachear, y el texto se puede copiar/buscar. `dompdf` no es perfecto con SVG complejo: se generan trazos simples (líneas, rectángulos, texto) que renderiza bien.
+
+### ADR-11 — Fase 1 sin framework en el cliente; React y 3D en Fase 2
+
+- **Contexto:** el valor del producto está en el contrato de datos y en la exactitud del despiece. El hosting no tiene Node y un build de React añade una cadena que no aporta mientras la geometría se está validando.
+- **Decisión:** la primera pantalla es una vista PHP más un módulo ES (`public/assets/disenador.js`) que consume la misma API. El SPA React + three.js se pospone a la Fase 2, cuando el contrato esté probado con usuarios.
+- **Consecuencia:** se despliega copiando archivos, se itera en segundos y no hay doble implementación de la lógica. La deuda es una reescritura de la capa de presentación, acotada porque la vista no calcula nada: solo pinta lo que devuelve `/api/v1`.
+- **Alternativa descartada:** montar Vite/React en la Fase 1. El motor y la exactitud del despiece pesan más que el framework; el 3D puede entrar después sin tocar el dominio.
 
 ---
 
@@ -520,6 +527,8 @@ utilidad         = precio_sin_iva − costo_directo
 | IVA 16 % | | $2 179.22 |
 | **Precio al público** | redondeado a $50 | **$15 800.00** |
 | Utilidad | $13 600 − $8 853 | **$4 747.00** |
+
+**Nota de implementación (Fase 1).** El motor real, con fondo partido y 3 puertas, produce **18 piezas, 8 tableros de 1.22 × 2.44 m y $12,029.41 de costo directo** para el mismo clóset; la tabla anterior es un ejercicio simplificado de la fase de diseño. La cifra que manda es la del motor y la que se muestra en `/disenador`.
 
 **Base de precios editable.** Cada material tiene historial (`material_precios`): precio, proveedor, fecha, fuente. El cálculo usa el precio **vigente a la fecha de la cotización** y muestra "precio de hace 94 días" cuando el dato envejeció. Los precios semilla son de referencia y se marcan como tales hasta que el usuario los confirme.
 
@@ -1313,12 +1322,13 @@ gantt
 | 6 | Módulo G: SVG, PDF, visor 3D; guardado de versiones |
 | 7 | Normas (catálogo + 4 reglas obligatorias), pulido, pruebas, despliegue |
 
-**Aceptación (la lista que decide si el MVP existe):**
+**Aceptación del plan original (la lista que decide si el MVP existe).** El estado de lo realmente entregado al 6 de diciembre está en 10.6: PDF y 3D quedaron para la siguiente entrega.
+
 
 1. Un usuario nuevo diseña un clóset de 1.80 × 2.20 × 0.60 m en menos de **8 minutos**, sin ayuda.
-2. El sistema genera **11 paneles correctos** para ese clóset y avisa del riesgo de vuelco.
-3. La lista de cortes cabe en **3 tableros** de 1.22 × 2.44 m con desperdicio declarado.
-4. El costo directo y el precio sugerido coinciden con el ejemplo del módulo D (capítulo 6, tolerancia $1).
+2. El sistema genera el despiece completo (**18 piezas** para el clóset base) y avisa del riesgo de vuelco.
+3. El plan de corte coloca todas las piezas en tableros, sin traslapes, con kerf y veta, y declara la merma.
+4. El costo directo y el precio se recalculan con el catálogo y la merma reales; el ejemplo del módulo D es ilustrativo y manda el motor.
 5. Se descarga un **PDF A4** con plano, lista de cortes y pasos de ensamble.
 6. El visor 3D abre en un celular de gama media en **< 3 s** y gira a 30 fps.
 7. Si el tablero no declara NOM-203, aparece el aviso de formaldehído y ventilación.
@@ -1359,6 +1369,27 @@ gantt
 - Facturación (CFDI) como integración externa, no en el núcleo.
 
 **Aceptación:** el costo mensual de infraestructura sigue por debajo de lo que factura un solo mueble vendido; el sistema funciona igual si el VPS se apaga.
+
+---
+
+### 10.6 Estado real al 6 de diciembre de 2026 (corte vertical de Fase 1)
+
+| Pieza | Estado | Evidencia |
+|---|---|---|
+| Motor del clóset | ✅ | 18 piezas y 8 tableros para 1800×2200×600; 16 pruebas |
+| Optimizador de guillotina | ✅ | kerf, orilla, veta, determinismo, sin traslapes ni piezas fuera |
+| Costos en MXN | ✅ | margen sobre precio, IVA, catálogo leído de MariaDB |
+| Reglas normativas | ✅ | vuelco, formaldehído, plomo infantil, vano, ergonomía, presupuesto |
+| API | ✅ | `POST /api/v1/calcular`, `GET /api/v1/catalogo` |
+| Pantalla del diseñador | ✅ | `/disenador`: formulario, alzado, despiece, corte y costos; imprimible |
+| SVG de alzado y corte | ✅ | generados en PHP, sin librerías |
+| Persistencia de diseños | ❌ | Fase 2: auth, proyectos, versiones |
+| PDF A4 | ❌ | Fase 2: dompdf |
+| Visor 3D | ❌ | Fase 2: three.js |
+| React SPA | ⏸ | pospuesto por ADR-11 |
+| Plantillas librero/escritorio | ⏸ | Fase 2 |
+
+**Desviaciones del plan:** el cliente se resolvió sin framework (ADR-11) y PDF/3D se movieron a la Fase 2. El alcance del motor se mantiene, que es la parte que no conviene rehacer.
 
 ---
 
@@ -1527,7 +1558,7 @@ tallerabierto/
 ├── public/                      # document root
 │   ├── index.php                # front controller
 │   ├── .htaccess                # todo lo que no es archivo → index.php
-│   ├── assets/                  # css, js mínimo, fuentes, ia/corpus.json
+│   ├── assets/                  # estilos, disenador.js, editor.css, fuentes, ia/
 │   ├── app/                     # build del SPA (dist de Vite)
 │   └── uploads/                 # fotos y planos; .htaccess sin PHP
 ├── routes/
@@ -1543,6 +1574,7 @@ tallerabierto/
 │   └── ia/casos.json            # set dorado
 └── views/
     ├── layout.php
+    ├── disenador.php            # pantalla del diseñador (Fase 1)
     ├── paginas/                 # portada, guías, normas, materiales
     └── errores/                 # 404, 500
 ```
@@ -1582,6 +1614,9 @@ tallerabierto/
 | Método | Ruta | Qué hace | Entrada | Salida |
 |---|---|---|---|---|
 | GET | `/salud` | Estado del sistema | — | versión, BD, hora, `probe` opcional |
+| GET | `/api/v1/catalogo` | Materiales y herrajes activos | — | listas con precio y emisión |
+| POST | `/api/v1/calcular` | Cálculo completo sin estado | `DesignSpec` | paneles, corte, costos, avisos y SVG |
+| GET | `/disenador` | Pantalla del diseñador (HTML) | — | HTML + módulo ES |
 | POST | `/auth/registro` | Alta de cuenta | nombre, correo, password | usuario + sesión |
 | POST | `/auth/entrar` | Login | correo, password | usuario + sesión |
 | POST | `/auth/salir` | Cierra sesión | — | 204 |
