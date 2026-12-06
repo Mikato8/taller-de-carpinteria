@@ -97,7 +97,7 @@ Para PDFs sin capa de texto, el OCR se hace **en local** (no en Hostinger) y lue
 
 ```bash
 # Requiere pymupdf y tesseract con spa
-python3 bin/ocr-manual.py "manual.pdf" storage/ocr/manual.jsonl --workers 4 --dpi 300
+python3 bin/ocr-manual.py "manual.pdf" storage/ocr/manual.jsonl --workers 4 --dpi 300 --psm 1
 php bin/importar-biblioteca.php --archivo=storage/ocr/manual.jsonl \
   --fuente="Manual completo de madera, carpintería y ebanistería" \
   --titulo="Manual de carpintería y ebanistería"

@@ -19,13 +19,15 @@ import pymupdf
 _DOC = None
 _DPI = 300
 _LANG = "spa"
+_PSM = "3"
 
 
-def _init(path: str, dpi: int, lang: str) -> None:
-    global _DOC, _DPI, _LANG
+def _init(path: str, dpi: int, lang: str, psm: str) -> None:
+    global _DOC, _DPI, _LANG, _PSM
     _DOC = pymupdf.open(path)
     _DPI = dpi
     _LANG = lang
+    _PSM = psm
 
 
 def _ocr_page(number: int) -> tuple[int, str]:
@@ -34,7 +36,7 @@ def _ocr_page(number: int) -> tuple[int, str]:
     png = pix.tobytes("png")
     try:
         result = subprocess.run(
-            ["tesseract", "stdin", "stdout", "-l", _LANG, "--psm", "3"],
+            ["tesseract", "stdin", "stdout", "-l", _LANG, "--psm", _PSM],
             input=png,
             capture_output=True,
             timeout=180,
@@ -52,6 +54,7 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--dpi", type=int, default=300)
     parser.add_argument("--lang", default="spa")
+    parser.add_argument("--psm", default="3")
     parser.add_argument("--fuente", default="")
     parser.add_argument("--titulo", default="")
     args = parser.parse_args()
@@ -81,7 +84,7 @@ def main() -> int:
     titulo = args.titulo.strip() or fuente
     inicio = time.time()
     with out.open("a", encoding="utf-8") as salida, ProcessPoolExecutor(
-        max_workers=max(1, args.workers), initializer=_init, initargs=(str(pdf), args.dpi, args.lang)
+        max_workers=max(1, args.workers), initializer=_init, initargs=(str(pdf), args.dpi, args.lang, args.psm)
     ) as pool:
         futuros = [pool.submit(_ocr_page, n) for n in pendientes]
         listas = 0
