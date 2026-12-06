@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Error del servidor — TallerAbierto</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/estilos.css">
+    <link rel="stylesheet" href="/assets/estilos.css?v=<?= e((string) config('version')) ?>">
 </head>
 <body>
     <main class="simple">

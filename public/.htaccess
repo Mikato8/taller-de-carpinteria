@@ -21,3 +21,8 @@
     ExpiresByType text/css "access plus 30 days"
     ExpiresByType application/javascript "access plus 30 days"
 </IfModule>
+
+# El dominio temporal no debe indexarse (el CDN de Hostinger sirve su propio robots.txt).
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

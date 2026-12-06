@@ -117,6 +117,7 @@ Si algo falla: restaurar el tar, restaurar la base del día anterior y volver a 
 | Migración falla | `php bin/migrate.php --dry-run`; revisar `sql_mode` y la sentencia |
 | No suben imágenes | `public/uploads` escribible y `upload_max_filesize` (2 GB) |
 | SSL inválido | estado del certificado en hPanel y DNS |
+| `robots.txt` muestra el de Hostinger | El CDN del dominio temporal lo sirve antes que el archivo; la protección efectiva es `meta noindex` + `X-Robots-Tag` (ya configurados) |
 | PDF lento | medir `memory_limit` y probar con 20 páginas antes de 100 |
 
 ## Seguridad operativa
