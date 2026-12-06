@@ -10,6 +10,7 @@ $tablas = $salud['ok'] ? (int) $salud['tablas'] : null;
     <meta name="robots" content="noindex, nofollow">
     <title>TallerAbierto — Del boceto al tablero cortado</title>
     <meta name="description" content="Diseño de muebles de madera, lista de cortes y costos en pesos mexicanos. Una herramienta para talleres y principiantes.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/estilos.css">
 </head>
 <body>
