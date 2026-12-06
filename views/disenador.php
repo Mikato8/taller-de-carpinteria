@@ -44,22 +44,42 @@ $csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
                         <div class="campo">
                             <label for="ancho">Ancho (mm)</label>
                             <input id="ancho" name="ancho" type="number" inputmode="numeric" step="10" min="300" max="4000" value="1800">
+                            <div class="pasos-medida"><button type="button" class="chip-boton" data-campo="ancho" data-delta="-18">−18</button><button type="button" class="chip-boton" data-campo="ancho" data-delta="18">+18</button></div>
                         </div>
                         <div class="campo">
                             <label for="alto">Alto (mm)</label>
                             <input id="alto" name="alto" type="number" inputmode="numeric" step="10" min="300" max="3000" value="2200">
+                            <div class="pasos-medida"><button type="button" class="chip-boton" data-campo="alto" data-delta="-18">−18</button><button type="button" class="chip-boton" data-campo="alto" data-delta="18">+18</button></div>
                         </div>
                     </div>
                     <div class="fila">
                         <div class="campo">
                             <label for="fondo">Fondo (mm)</label>
                             <input id="fondo" name="fondo" type="number" inputmode="numeric" step="10" min="200" max="900" value="600">
+                            <div class="pasos-medida"><button type="button" class="chip-boton" data-campo="fondo" data-delta="-18">−18</button><button type="button" class="chip-boton" data-campo="fondo" data-delta="18">+18</button></div>
                         </div>
                         <div class="campo">
                             <label for="zocalo">Zócalo (mm)</label>
                             <input id="zocalo" name="zocalo" type="number" inputmode="numeric" step="10" min="0" max="200" value="100">
                         </div>
                     </div>
+                </div>
+
+                <div class="grupo">
+                    <h2>1b · Ajustar al hueco</h2>
+                    <p class="ayuda">Escribe el hueco real; el sistema ajusta ancho, alto y módulos.</p>
+                    <div class="fila">
+                        <div class="campo">
+                            <label for="hueco_ancho">Ancho del hueco</label>
+                            <input id="hueco_ancho" type="number" step="10" min="300" max="5000" value="1800">
+                        </div>
+                        <div class="campo">
+                            <label for="hueco_alto">Alto del hueco</label>
+                            <input id="hueco_alto" type="number" step="10" min="300" max="3500" value="2200">
+                        </div>
+                    </div>
+                    <button type="button" class="boton ancho secundario" id="ajustar">Ajustar al hueco</button>
+                    <p class="pista" id="estado-ajuste" role="status" aria-live="polite"></p>
                 </div>
 
                 <div class="grupo">

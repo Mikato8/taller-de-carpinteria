@@ -736,3 +736,15 @@ body.editor .pie {
         display: none;
     }
 }
+
+.pasos-medida {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.pasos-medida .chip-boton {
+    padding: 2px 7px;
+    font-size: 0.62rem;
+    font-family: var(--mono);
+}

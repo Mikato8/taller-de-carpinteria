@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
+use App\Domain\Ajustador;
 use App\Domain\Catalogo;
 use App\Domain\Corte\Guillotina;
 use App\Domain\Costos\Calculadora;
@@ -244,6 +245,19 @@ prueba('Cajones agregan piezas y herrajes', function () use ($base, $materiales)
     $c = Calculadora::calcular($spec, $paneles, $plan);
     $skus = array_column($c['detalle_herrajes'], 'sku');
     afirmar(in_array('corredera-450', $skus, true), 'falta corredera');
+});
+
+prueba('Ajustador lleva el mueble al hueco y recalcula módulos', function () use ($spec) {
+    $r = Ajustador::alHueco($spec, 1800, 2200);
+    afirmar($r['spec']['espacio']['ancho_mm'] === 1796, 'ancho ajustado incorrecto');
+    afirmar($r['spec']['espacio']['alto_mm'] === 2200, 'alto ajustado incorrecto');
+    afirmar($r['spec']['parametros']['modulos'] === 3, 'módulos ajustados incorrectos');
+    afirmar($r['spec']['parametros']['puertas'] === 3, 'puertas ajustadas incorrectas');
+    afirmar(count($r['notas']) === 3, 'notas de ajuste incompletas');
+});
+
+prueba('Ajustador rechaza un hueco imposible', function () use ($spec) {
+    esperaExcepcion(fn () => Ajustador::alHueco($spec, 100, 2200), 'entre 300');
 });
 
 prueba('Ensamble: pasos ordenados, tiempos y anclaje', function () use ($spec, $paneles) {

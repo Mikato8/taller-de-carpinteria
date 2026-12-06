@@ -367,12 +367,10 @@ function setSelect(id, valor) {
     select.value = String(valor);
 }
 
-function poblar(datos) {
-    const spec = datos.spec;
+function aplicarSpec(spec) {
     if (!spec) {
         return;
     }
-    qs('nombre_diseno').value = datos.nombre || '';
     qs('ancho').value = spec.espacio.ancho_mm;
     qs('alto').value = spec.espacio.alto_mm;
     qs('fondo').value = spec.espacio.fondo_mm;
@@ -390,6 +388,11 @@ function poblar(datos) {
     qs('instalacion').value = spec.costos.instalacion_mxn;
     qs('presupuesto').value = spec.costos.presupuesto_mxn;
     actualizarPistas();
+}
+
+function poblar(datos) {
+    qs('nombre_diseno').value = datos.nombre || '';
+    aplicarSpec(datos.spec);
 }
 
 async function cargarDiseno() {
@@ -471,6 +474,48 @@ function descargarCsv() {
     URL.revokeObjectURL(enlace.href);
 }
 
+async function ajustarAlHueco() {
+    const ancho = num('hueco_ancho');
+    const alto = num('hueco_alto');
+    const nota = qs('estado-ajuste');
+    if (!ancho || !alto) {
+        nota.textContent = 'Escribe el ancho y el alto del hueco.';
+        return;
+    }
+    nota.textContent = 'Ajustando…';
+    try {
+        const respuesta = await fetch('/api/v1/ajustar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ spec: especificacion(), hueco: { ancho_mm: ancho, alto_mm: alto } }),
+        });
+        const datos = await respuesta.json();
+        if (!respuesta.ok || !datos.ok) {
+            throw new Error(datos?.error?.mensaje || 'No se pudo ajustar.');
+        }
+        aplicarSpec(datos.datos.spec);
+        nota.textContent = datos.datos.ajuste.join(' · ');
+        render(datos.datos);
+    } catch (error) {
+        nota.textContent = error.message;
+    }
+}
+
+document.querySelectorAll('.pasos-medida button').forEach((boton) => {
+    boton.addEventListener('click', () => {
+        const entrada = qs(boton.dataset.campo);
+        if (!entrada) {
+            return;
+        }
+        const delta = Number(boton.dataset.delta || 0);
+        const minimo = Number(entrada.min || 0);
+        const maximo = Number(entrada.max || 99999);
+        entrada.value = Math.max(minimo, Math.min(maximo, Number(entrada.value || 0) + delta));
+        entrada.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+});
+
+qs('ajustar').addEventListener('click', ajustarAlHueco);
 qs('imprimir').addEventListener('click', () => window.print());
 qs('guardar').addEventListener('click', guardar);
 qs('csv').addEventListener('click', descargarCsv);

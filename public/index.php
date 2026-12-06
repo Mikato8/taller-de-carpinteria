@@ -71,6 +71,26 @@ try {
         responder(['ok' => true, 'datos' => CalculoController::calcular($entrada)]);
     }
 
+    if ($ruta === '/api/v1/ajustar') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para ajustar al hueco.', 405);
+        }
+        $cuerpo = (string) file_get_contents('php://input');
+        if (strlen($cuerpo) > 65536) {
+            errorApi('GRANDE', 'La especificación es demasiado grande.', 413);
+        }
+        try {
+            $entrada = json_decode($cuerpo, true, 32, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            errorApi('JSON', 'El cuerpo no es JSON válido.', 400);
+        }
+        if (!is_array($entrada)) {
+            errorApi('JSON', 'El cuerpo debe ser un objeto JSON.', 400);
+        }
+        responder(['ok' => true, 'datos' => CalculoController::ajustar($entrada)]);
+    }
+
     if ($ruta === '/api/v1/catalogo') {
         responder(['ok' => true, 'datos' => CalculoController::catalogo()]);
     }

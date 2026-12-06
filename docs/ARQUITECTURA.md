@@ -1,6 +1,6 @@
 # TallerAbierto — Arquitectura y plan de implementación
 
-> Documento de arquitectura · v1.3 (Fases 1 y 2 parcial) · 6 de diciembre de 2026
+> Documento de arquitectura · v1.4 (Fases 1 y 2 parcial) · 6 de diciembre de 2026
 > Autor: arquitectura de software (revisión para el taller y el hosting reales)
 > Alcance: diseño técnico completo, plan por fases, modelo de datos, normativa mexicana, estrategia de IA y esqueleto para empezar a codificar.
 
@@ -1388,6 +1388,7 @@ gantt
 | Secuencia de ensamble | ✅ | 9 pasos, 153 min, herramienta, fijación y seguridad |
 | Visor 3D | ✅ | three.js local (MIT), armado, explosionado y vista frontal; sin build |
 | Orden de corte y sobrantes | ✅ | 34 cortes con guía de tope y 6.295 m² de sobrantes reutilizables; export CSV |
+| Ajuste al hueco (magicResizer) | ✅ | ancho/alto/módulos/puertas; 1600×2100 → 1596 mm y 3 módulos |
 | PDF A4 | ⏳ | siguiente corte: dompdf |
 | React SPA | ⏸ | pospuesto por ADR-11 |
 | Plantillas librero/escritorio | ⏸ | Fase 2 |
@@ -1481,6 +1482,7 @@ Se revisaron las fichas públicas de Fabivo, PolyBoard/OptiCut, CutYield, CutOpt
 | **CutOptim** | Calculadora de lista de corte y comparación de escenarios | Cálculo de lista y costo por tablero | Importar CSV y comparar dos planes lado a lado |
 | **woodwright** | CAD semántico, uniones (espiga, cola de milano), planos por pieza, STEP/STL/PDF | Despiece, ensamble, planos SVG, filosofía de uniones | Uniones finas, STEP/STL y planos por pieza |
 | **furniture-designer-mcp** | 6 tipos de mueble, 10 reglas estructurales, BOM, optimizador, ensamble, reporte 3D, secciones, zócalo marco | Clóset paramétrico, reglas, BOM/costos, ensamble, 3D | Librero/escritorio/cocina/vanitorio, secciones, zócalo marco |
+| **[Woodworking / magicResizer](https://github.com/dprojects/Woodworking)** | Redimensiona un panel hacia una cara, arista o vértice, con paso igual al espesor y opción "resize to nearest" (MIT) | "Ajustar al hueco" como destino y botones ±18 mm como paso de espesor | Editar un panel suelto: en el modelo paramétrico los paneles se derivan, no se editan de a uno |
 | **MuebleMío / Raspili** | UX móvil de diseño y optimización de corte | Referencia de flujo móvil y lista de corte | — |
 | **GitHub `woodworking`** | Ecosistema open source y licencias | three.js (MIT) vendorizado | Evaluar librerías de nesting/uniones con licencia compatible |
 

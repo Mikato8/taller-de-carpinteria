@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Api;
 
+use App\Domain\Ajustador;
 use App\Domain\Catalogo;
 use App\Domain\Corte\Guillotina;
 use App\Domain\Costos\Calculadora;
@@ -59,6 +60,27 @@ final class CalculoController
             'ensamble' => $ensamble,
             'planos' => $planos,
         ];
+    }
+
+    public static function ajustar(array $entrada): array
+    {
+        $spec = $entrada['spec'] ?? null;
+        if (!is_array($spec)) {
+            throw new \InvalidArgumentException('Falta la especificación del diseño.');
+        }
+        $hueco = is_array($entrada['hueco'] ?? null) ? $entrada['hueco'] : [];
+        $ancho = $hueco['ancho_mm'] ?? null;
+        $alto = $hueco['alto_mm'] ?? null;
+        if (!is_numeric($ancho) || !is_numeric($alto)) {
+            throw new \InvalidArgumentException('Escribe el ancho y el alto del hueco.');
+        }
+
+        $base = Spec::normalizar($spec);
+        $ajuste = Ajustador::alHueco($base, (int) round((float) $ancho), (int) round((float) $alto));
+        $paquete = self::calcular($ajuste['spec']);
+        $paquete['ajuste'] = $ajuste['notas'];
+
+        return $paquete;
     }
 
     public static function catalogo(): array
