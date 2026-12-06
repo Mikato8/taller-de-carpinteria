@@ -43,6 +43,20 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 
 `GET /api/v1/neon/estado` prueba Postgres, Functions, Auth, AI Gateway y Realtime. Detalle y pendientes en [docs/NEON.md](docs/NEON.md). AI Gateway lista 70 modelos pero **las completions requieren plan de pago** (`paid_plan_required`); Auth y Realtime solo están diagnosticados, no integrados al auth PHP.
 
+## Editor de planos paramétricos
+
+`/planes` lista los planos del usuario y `/planes/editor` es el editor:
+
+- parámetros con mínimo, máximo, valor por defecto y paso;
+- piezas con fórmulas seguras (`ancho - 180`, `alto - 18`, `2 * (ancho + fondo)`);
+- cantidad y cantos también aceptan fórmulas;
+- pasos de armado con minutos;
+- vista previa con despiece, corte, costos y alzado;
+- guardado en PostgreSQL (`planes`), borrador o público;
+- página pública `/plano?clave=...` con sliders que recalculan todo y PDF.
+
+El motor (`App\Domain\Planos\PlanEngine`) no usa `eval`: evalúa con un parser propio y reutiliza `Guillotina`, `Calculadora`, `Ensamble`, `Svg` y `Pdf`. Las medidas se guardan en milímetros.
+
 ## Plantillas Ana White
 
 Se agregaron dos planes nuevos de Ana White como plantillas funcionales:

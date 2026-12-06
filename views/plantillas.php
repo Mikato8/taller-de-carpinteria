@@ -26,6 +26,7 @@
             <?php if ($usuario !== null): ?>
                 <a class="boton secundario pequeno" href="/mis-disenos">Mis diseños</a>
                 <a class="boton secundario pequeno" href="/diagnostico">Diagnóstico</a>
+            <a class="boton secundario pequeno" href="/planes">Planos</a>
             <?php else: ?>
                 <a class="boton secundario pequeno" href="/entrar?volver=/plantillas">Entrar</a>
             <?php endif; ?>

@@ -6,12 +6,14 @@ use App\Controllers\Api\CalculoController;
 use App\Controllers\Api\BibliotecaApiController;
 use App\Controllers\Api\BocetoApiController;
 use App\Controllers\Api\DiagnosticoApiController;
+use App\Controllers\Api\PlanosApiController;
 use App\Controllers\Api\DisenoApiController;
 use App\Controllers\AuthController;
 use App\Controllers\BibliotecaController;
 use App\Controllers\BocetoController;
 use App\Controllers\DiagnosticoController;
 use App\Controllers\PlantillasController;
+use App\Controllers\PlanosController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
 use App\Support\Neon;
@@ -249,6 +251,61 @@ try {
             errorApi('METODO', 'Usa GET para abrir el editor de bocetos.', 405);
         }
         BocetoController::editor();
+    }
+
+    if ($ruta === '/api/v1/planes/preview') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para previsualizar el plano.', 405);
+        }
+        PlanosApiController::preview();
+    }
+
+    if ($ruta === '/api/v1/planes') {
+        if ($metodo === 'GET') {
+            PlanosApiController::listar();
+        }
+        if ($metodo === 'POST') {
+            PlanosApiController::guardar();
+        }
+        header('Allow: GET, POST');
+        errorApi('METODO', 'Usa GET o POST.', 405);
+    }
+
+    if (preg_match('#^/api/v1/planes/([0-9]+)$#', $ruta, $coincidencia) === 1) {
+        $id = (int) $coincidencia[1];
+        if ($metodo === 'GET') {
+            PlanosApiController::ver($id);
+        }
+        if ($metodo === 'DELETE') {
+            PlanosApiController::eliminar($id);
+        }
+        header('Allow: GET, DELETE');
+        errorApi('METODO', 'Usa GET o DELETE.', 405);
+    }
+
+    if ($ruta === '/planes') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir tus planos.', 405);
+        }
+        PlanosController::index();
+    }
+
+    if ($ruta === '/planes/editor') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir el editor.', 405);
+        }
+        PlanosController::editor();
+    }
+
+    if ($ruta === '/plano') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir el plano.', 405);
+        }
+        PlanosController::publico();
     }
 
     if ($ruta === '/plantillas') {

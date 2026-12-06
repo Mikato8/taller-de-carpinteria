@@ -23,6 +23,9 @@ final class Generador
         if (($spec['tipo'] ?? 'closet') === 'plantilla') {
             return self::plantilla($spec);
         }
+        if (($spec['tipo'] ?? 'closet') === 'plano') {
+            return self::plano($spec);
+        }
 
         $par = $spec['parametros'];
         $puertas = (int) $par['puertas'];
@@ -292,6 +295,36 @@ final class Generador
                 'piezas' => ['Todas'],
                 'seguridad' => ['Lentes', 'Respirador'],
             ];
+            $minutos = 30;
+        }
+        return ['pasos' => $pasos, 'minutos' => $minutos];
+    }
+
+
+    /**
+     * @param array<string,mixed> $spec
+     * @return array{pasos:list<array<string,mixed>>,minutos:int}
+     */
+    private static function plano(array $spec): array
+    {
+        $pasos = [];
+        $minutos = 0;
+        foreach (($spec['plan_pasos'] ?? []) as $indice => $paso) {
+            $duracion = max(1, (int) ($paso['minutos'] ?? 15));
+            $minutos += $duracion;
+            $pasos[] = [
+                'orden' => $indice + 1,
+                'titulo' => (string) ($paso['titulo'] ?? 'Paso'),
+                'descripcion' => (string) ($paso['descripcion'] ?? ''),
+                'herramienta' => 'Herramientas del plano',
+                'fijacion' => 'Según el plano',
+                'minutos' => $duracion,
+                'piezas' => ['Todas'],
+                'seguridad' => ['Lentes', 'Respirador para polvo', 'Ventilación al acabar'],
+            ];
+        }
+        if ($pasos === []) {
+            $pasos[] = ['orden' => 1, 'titulo' => 'Preparar y armar', 'descripcion' => 'Corta las piezas y sigue el plano.', 'herramienta' => 'Banco', 'fijacion' => 'Según el plano', 'minutos' => 30, 'piezas' => ['Todas'], 'seguridad' => ['Lentes']];
             $minutos = 30;
         }
         return ['pasos' => $pasos, 'minutos' => $minutos];

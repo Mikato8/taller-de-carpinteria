@@ -42,9 +42,13 @@ final class Calculadora
         $entrepanos = (int) $par['entrepanos'];
         $alto = (int) $spec['espacio']['alto_mm'];
 
-        if (($spec['tipo'] ?? 'closet') === 'plantilla') {
-            $definicion = \App\Domain\Plantillas\Catalogo::definicion((string) ($spec['plantilla_clave'] ?? ''));
-            $conteo = is_array($definicion['herrajes'] ?? null) ? $definicion['herrajes'] : [];
+        if (in_array(($spec['tipo'] ?? 'closet'), ['plantilla', 'plano'], true)) {
+            if (($spec['tipo'] ?? 'closet') === 'plantilla') {
+                $definicion = \App\Domain\Plantillas\Catalogo::definicion((string) ($spec['plantilla_clave'] ?? ''));
+                $conteo = is_array($definicion['herrajes'] ?? null) ? $definicion['herrajes'] : [];
+            } else {
+                $conteo = is_array($spec['plan_herrajes'] ?? null) ? $spec['plan_herrajes'] : [];
+            }
         } else {
             // Bisagras: 2 por puerta estándar; 3 si la puerta pasa de 900 mm.
             $altoPuerta = max(1, $alto - (int) $par['zocalo_mm'] - 4);

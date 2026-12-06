@@ -28,6 +28,7 @@ $csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
                 <a class="boton secundario pequeno" href="/mis-disenos">Mis diseños</a>
                 <a class="boton secundario pequeno" href="/bocetos">Bocetos</a>
                 <a class="boton secundario pequeno" href="/plantillas">Plantillas</a>
+            <a class="boton secundario pequeno" href="/planes">Planos</a>
             <a class="boton secundario pequeno" href="/diagnostico">Diagnóstico</a>
             <a class="boton secundario pequeno" href="/biblioteca">Biblioteca</a>
                 <form method="post" action="/salir" class="salir"><?= csrfCampo() ?><button type="submit" class="boton secundario pequeno">Salir</button></form>

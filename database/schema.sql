@@ -628,3 +628,21 @@ CREATE TABLE IF NOT EXISTS bocetos (
     KEY idx_bocetos_usuario (usuario_id, actualizado_en),
     CONSTRAINT fk_bocetos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Editor de planos paramétricos (MariaDB)
+CREATE TABLE IF NOT EXISTS planes (
+    id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id       BIGINT UNSIGNED NOT NULL,
+    clave            VARCHAR(80) NOT NULL,
+    nombre           VARCHAR(160) NOT NULL,
+    categoria        VARCHAR(40) NOT NULL DEFAULT 'Taller',
+    descripcion      TEXT NULL,
+    definicion_json  JSON NOT NULL,
+    publico          TINYINT(1) NOT NULL DEFAULT 0,
+    creado_en        DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    actualizado_en   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    UNIQUE KEY uq_planes_usuario_clave (usuario_id, clave),
+    KEY idx_planes_usuario (usuario_id, actualizado_en),
+    KEY idx_planes_publico (publico, clave),
+    CONSTRAINT fk_planes_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -22,6 +22,9 @@ final class Svg
         if (($spec['tipo'] ?? 'closet') === 'plantilla') {
             return self::alzadoPlantilla($spec);
         }
+        if (($spec['tipo'] ?? 'closet') === 'plano') {
+            return self::alzadoPlano($spec);
+        }
 
         $ancho = (int) $spec['espacio']['ancho_mm'];
         $alto = (int) $spec['espacio']['alto_mm'];
@@ -121,6 +124,31 @@ final class Svg
         $svg[] = '<text x="90" y="632" font-family="ui-monospace, monospace" font-size="10" fill="#6f5b4a" letter-spacing="1">ALZADO · ' . self::esc((string) ($spec['materiales']['cuerpo'] ?? '')) . ' · ' . ($puertas !== null ? (int) $puertas['cantidad'] . ' PUERTAS' : 'SIN PUERTAS') . ' · HUECO ' . $ancho . '</text>';
         $svg[] = '</svg>';
 
+        return implode("\n", $svg);
+    }
+
+
+    /** @param array<string,mixed> $spec */
+    private static function alzadoPlano(array $spec): string
+    {
+        $ancho = (int) $spec['espacio']['ancho_mm'];
+        $alto = (int) $spec['espacio']['alto_mm'];
+        $nombre = (string) ($spec['plan_nombre'] ?? 'Plano');
+        $anchoUtil = 720; $altoUtil = 500;
+        $escala = min($anchoUtil / max(1, $ancho), $altoUtil / max(1, $alto));
+        $w = $ancho * $escala; $h = $alto * $escala;
+        $x = 90 + ($anchoUtil - $w) / 2; $y = 60 + ($altoUtil - $h) / 2;
+        $svg = [];
+        $svg[] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" role="img" aria-label="Alzado de plano">';
+        $svg[] = '<rect width="900" height="640" fill="#fffaf2"/>';
+        $svg[] = sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#f4e7d6" stroke="#241a12" stroke-width="2"/>', $x, $y, $w, $h);
+        $svg[] = '<g stroke="#b45309" stroke-width="1" fill="#b45309" font-family="ui-monospace, monospace" font-size="13">';
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x, $y + $h + 32, $x + $w, $y + $h + 32);
+        $svg[] = sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" stroke="none">%d mm</text>', $x + $w / 2, $y + $h + 52, $ancho);
+        $svg[] = sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" transform="rotate(-90 %.1f %.1f)" stroke="none">%d mm</text>', $x - 48, $y + $h / 2, $x - 48, $y + $h / 2, $alto);
+        $svg[] = '</g>';
+        $svg[] = '<text x="90" y="632" font-family="ui-monospace, monospace" font-size="10" fill="#6f5b4a" letter-spacing="1">ALZADO ESQUEMÁTICO · ' . htmlspecialchars(mb_strtoupper($nombre), ENT_QUOTES, 'UTF-8') . '</text>';
+        $svg[] = '</svg>';
         return implode("\n", $svg);
     }
 

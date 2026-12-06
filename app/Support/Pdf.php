@@ -57,6 +57,7 @@ final class Pdf
             'librero' => 'Librero',
             'escritorio' => 'Escritorio',
             'plantilla' => (string) (\App\Domain\Plantillas\Catalogo::definicion((string) ($spec['plantilla_clave'] ?? ''))['nombre'] ?? 'Mueble'),
+            'plano' => (string) ($spec['plan_nombre'] ?? 'Plano'),
             default => 'Clóset',
         };
 

@@ -15,6 +15,8 @@ use App\Domain\Exportacion\Svg;
 use App\Domain\Kernel\Closet;
 use App\Domain\Kernel\Mueble;
 use App\Domain\Metricas;
+use App\Domain\Planos\Formula;
+use App\Domain\Planos\PlanEngine;
 use App\Domain\Reglas\Evaluador;
 use App\Domain\Spec;
 
@@ -374,6 +376,39 @@ prueba('Plantilla Ana White: mesa de centro Farmhouse', function () use ($materi
     $plan = Guillotina::optimizar($paneles, $materiales);
     afirmar($plan['resumen']['tableros'] > 0, 'mesa sin tableros');
     afirmar(str_contains(Svg::alzado($spec, $paneles), 'MESA DE CENTRO FARMHOUSE'), 'alzado de mesa');
+});
+
+prueba('Fórmulas: variables, funciones y errores', function () {
+    afirmar(abs(Formula::evaluar('(ancho + 2) * 3', ['ancho' => 4]) - 18.0) < 0.001, 'aritmética');
+    afirmar(abs(Formula::evaluar('max(2, 5, 3)') - 5.0) < 0.001, 'max');
+    afirmar(abs(Formula::evaluar('round(ancho / 2)', ['ancho' => 5]) - 3.0) < 0.001, 'round');
+    $fallo = false;
+    try { Formula::evaluar('1 / 0'); } catch (InvalidArgumentException $e) { $fallo = true; }
+    afirmar($fallo, 'división entre cero');
+});
+
+prueba('Planos: motor paramétrico y despiece', function () {
+    $definicion = [
+        'clave' => 'banco-prueba',
+        'nombre' => 'Banco de prueba',
+        'parametros' => [
+            ['clave' => 'ancho', 'etiqueta' => 'Largo', 'min' => 600, 'max' => 1800, 'default' => 1200, 'paso' => 50],
+            ['clave' => 'alto', 'etiqueta' => 'Alto', 'min' => 400, 'max' => 900, 'default' => 450, 'paso' => 10],
+            ['clave' => 'fondo', 'etiqueta' => 'Fondo', 'min' => 300, 'max' => 600, 'default' => 400, 'paso' => 10],
+        ],
+        'piezas' => [
+            ['etiqueta' => 'pata', 'cantidad' => '4', 'largo' => 'alto - 18', 'ancho' => '90', 'espesor' => '90'],
+            ['etiqueta' => 'tapa', 'cantidad' => '1', 'largo' => 'ancho', 'ancho' => 'fondo', 'espesor' => '18', 'cantos' => '2 * (ancho + fondo)'],
+            ['etiqueta' => 'travesaño', 'cantidad' => '2', 'largo' => 'ancho - 180', 'ancho' => '90', 'espesor' => '38'],
+        ],
+        'pasos' => [['titulo' => 'Cortar', 'descripcion' => 'Corta las piezas', 'minutos' => 20]],
+    ];
+    $paquete = PlanEngine::calcular($definicion, ['ancho' => 1200, 'alto' => 450, 'fondo' => 400]);
+    afirmar(count($paquete['paneles']) === 3, 'piezas del plano');
+    afirmar($paquete['corte']['resumen']['tableros'] > 0, 'corte del plano');
+    afirmar($paquete['costos']['costo_directo_mxn'] > 0, 'costo del plano');
+    afirmar(count($paquete['ensamble']['pasos']) === 1, 'pasos del plano');
+    afirmar(str_contains($paquete['planos']['alzado'], 'BANCO DE PRUEBA'), 'alzado del plano');
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";
