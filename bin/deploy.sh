@@ -22,7 +22,7 @@ rsync -az --delete \
   --exclude '.git' --exclude '.env' --exclude '.env.*' \
   --exclude 'disenador/node_modules' --exclude 'disenador' \
   --exclude 'tests' --exclude 'docs' --exclude '.github' \
-  --exclude 'public/uploads' --exclude 'storage/logs' --exclude 'storage/biblioteca' --exclude 'storage/bocetos' \
+  --exclude 'public/uploads' --exclude 'storage/logs' --exclude 'storage/biblioteca' --exclude 'storage/bocetos' --exclude 'storage/ocr' \
   -e "ssh ${SSH_OPTS[*]}" \
   "$ROOT/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_ROOT/public_html/"
 

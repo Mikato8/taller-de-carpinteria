@@ -6,7 +6,7 @@ use App\Core\Env;
 
 return [
     'nombre' => 'TallerAbierto',
-    'version' => '0.10.0-fase2',
+    'version' => '0.10.1-fase2',
     'kernel' => '1.0.0',
     'entorno' => Env::get('APP_ENV', 'production') ?: 'production',
     'debug' => filter_var(Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOLEAN),

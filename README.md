@@ -51,6 +51,22 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 - Las fotos se guardan en `storage/bocetos` (protegido) y no se despliegan.
 - El trazo es una referencia de trabajo, no un plano certificado.
 
+### Importar un manual escaneado
+
+Para PDFs sin capa de texto, el OCR se hace **en local** (no en Hostinger) y luego se importa al corpus global:
+
+```bash
+# Requiere pymupdf y tesseract con spa
+python3 bin/ocr-manual.py "manual.pdf" storage/ocr/manual.jsonl --workers 4 --dpi 300
+php bin/importar-biblioteca.php --archivo=storage/ocr/manual.jsonl \
+  --fuente="Manual completo de madera, carpintería y ebanistería" \
+  --titulo="Manual de carpintería y ebanistería"
+```
+
+El importador es idempotente por página/fragmento y guarda la fuente y la página para citar. El texto OCR y el PDF no se versionan ni se despliegan.
+
+**Aviso:** usa el manual como referencia interna; no redistribuyas el archivo completo ni publiques capítulos. El asistente solo devuelve fragmentos citados.
+
 ## Biblioteca y RAG local
 
 `/biblioteca` permite subir PDF, TXT, MD y DOCX (máx. 20 MB), extraer texto, partirlo en fragmentos y buscarlo con full-text de Postgres en español. El asistente devuelve **extractos con fuente y página**, sin llamar a ningún modelo externo. El feedback “Útil” guarda una FAQ en el corpus; “No útil / corregir” registra la corrección.

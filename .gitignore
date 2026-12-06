@@ -34,3 +34,7 @@ storage/biblioteca/*
 # Bocetos subidos por usuarios
 storage/bocetos/*
 !storage/bocetos/.gitkeep
+
+# OCR local de manuales
+storage/ocr/*
+!storage/ocr/.gitkeep
