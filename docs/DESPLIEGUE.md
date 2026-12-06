@@ -73,6 +73,10 @@ ssh -p 65002 -i ../data-agro/.ssh/hostinger_ed25519 u771496034@45.93.101.150 \
 
 5. **Verificar el diseñador**: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
 
+## Caché de estáticos (importante)
+
+Hostinger sirve JS y CSS con `max-age` de 7 días. Cada deploy que cambie un asset debe subir la versión en `config/app.php` (`0.4.3-fase2`, etc.): las URLs llevan `?v=` y el CDN entrega el archivo nuevo. Nos pasó con `visor3d.js`: el servidor tenía el cambio, pero el CDN servía la versión anterior hasta agregar la versión al import.
+
 ## Semilla del catálogo
 
 `bin/seed.php` inserta solo los SKU que faltan; si ya existe un material, no lo toca. Así se puede correr en cada despliegue sin borrar los precios que el taller haya ajustado.

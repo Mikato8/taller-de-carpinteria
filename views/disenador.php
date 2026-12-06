@@ -9,6 +9,7 @@ $csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="<?= e($csrf) ?>">
+    <meta name="app-version" content="<?= e((string) config('version')) ?>">
     <title>Diseñador de clóset — TallerAbierto</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/estilos.css?v=<?= e((string) config('version')) ?>">

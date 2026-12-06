@@ -1,4 +1,11 @@
-import { crearVisor } from './visor3d.js';
+const VERSION = document.querySelector('meta[name="app-version"]')?.content || '0';
+let crearVisor = () => null;
+try {
+    const moduloVisor = await import(`./visor3d.js?v=${VERSION}`);
+    crearVisor = moduloVisor.crearVisor;
+} catch (error) {
+    console.warn('El visor 3D no está disponible; el plano 2D sigue funcionando.', error);
+}
 
 const qs = (id) => document.getElementById(id);
 const num = (id) => Number(qs(id).value || 0);

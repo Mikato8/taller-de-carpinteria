@@ -1,6 +1,6 @@
 # TallerAbierto — Arquitectura y plan de implementación
 
-> Documento de arquitectura · v1.2 (Fases 1 y 2 parcial) · 6 de diciembre de 2026
+> Documento de arquitectura · v1.3 (Fases 1 y 2 parcial) · 6 de diciembre de 2026
 > Autor: arquitectura de software (revisión para el taller y el hosting reales)
 > Alcance: diseño técnico completo, plan por fases, modelo de datos, normativa mexicana, estrategia de IA y esqueleto para empezar a codificar.
 
@@ -1376,7 +1376,7 @@ gantt
 
 | Pieza | Estado | Evidencia |
 |---|---|---|
-| Motor del clóset | ✅ | 18 piezas y 8 tableros para 1800×2200×600; 16 pruebas |
+| Motor del clóset | ✅ | 18 piezas y 8 tableros para 1800×2200×600; 19 pruebas |
 | Optimizador de guillotina | ✅ | kerf, orilla, veta, determinismo, sin traslapes ni piezas fuera |
 | Costos en MXN | ✅ | margen sobre precio, IVA, catálogo leído de MariaDB |
 | Reglas normativas | ✅ | vuelco, formaldehído, plomo infantil, vano, ergonomía, presupuesto |

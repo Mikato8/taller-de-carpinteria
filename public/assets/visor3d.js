@@ -128,7 +128,7 @@ export function crearVisor(contenedor) {
                 metalness: 0.02,
             });
             const aristas = new THREE.EdgesGeometry(geometria);
-            const eje = ejeMenor(dx, dy, dz);
+            const ejeBase = ejeMenor(dx, dy, dz);
 
             (panel.posiciones || []).forEach((q) => {
                 const malla = new THREE.Mesh(geometria, material);
@@ -139,7 +139,9 @@ export function crearVisor(contenedor) {
                 );
                 malla.add(new THREE.LineSegments(aristas, linea));
                 malla.userData.base = malla.position.clone();
-                malla.userData.eje = eje;
+                const signo = Math.sign(malla.position.dot(ejeBase)) || 1;
+                malla.userData.eje = ejeBase.clone().multiplyScalar(signo);
+                malla.userData.explode = panel.rol === 'puerta' ? 0.4 : (panel.rol === 'entrepano' ? 0.22 : 0.3);
                 grupo.add(malla);
                 mallas.push(malla);
             });
@@ -162,7 +164,7 @@ export function crearVisor(contenedor) {
         mallas.forEach((malla) => {
             const destino = malla.userData.base.clone();
             if (explotado) {
-                destino.addScaledVector(malla.userData.eje, 0.14);
+                destino.addScaledVector(malla.userData.eje, malla.userData.explode || 0.3);
             }
             malla.position.copy(destino);
         });

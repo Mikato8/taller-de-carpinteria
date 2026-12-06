@@ -9,7 +9,9 @@ Software web para diseñar muebles de madera, calcular su costo y aprender a fab
 - Mis diseños: <https://ample-lightsalmon-jay-80.hostingersite.com/mis-disenos>
 - Repositorio: <https://github.com/Mikato8/taller-de-carpinteria>
 
-![Diseñador](docs/capturas/disenador.png)
+![Diseñador con visor 3D](docs/capturas/disenador.png)
+
+![Vista explosionada](docs/capturas/explotado.png)
 
 ![Portada desplegada](docs/capturas/portada.png)
 
