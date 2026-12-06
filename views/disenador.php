@@ -1,5 +1,6 @@
 <?php
-/** @var array{ok:bool,motor?:string,tablas?:int,latencia_ms:float,error?:string} $salud */
+$usuario = usuarioActual();
+$csrf = $usuario !== null ? \App\Core\Csrf::token() : '';
 ?>
 <!doctype html>
 <html lang="es-MX">
@@ -7,6 +8,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="csrf-token" content="<?= e($csrf) ?>">
     <title>Diseñador de clóset — TallerAbierto</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/estilos.css?v=<?= e((string) config('version')) ?>">
@@ -19,7 +21,14 @@
             TallerAbierto
         </a>
         <div class="cabecera-acciones">
-            <span class="chip">Fase 1 · clóset</span>
+            <span class="chip">Fase 2 · clóset</span>
+            <?php if ($usuario !== null): ?>
+                <span class="usuario"><?= e($usuario['nombre']) ?></span>
+                <a class="boton secundario pequeno" href="/mis-disenos">Mis diseños</a>
+                <form method="post" action="/salir" class="salir"><?= csrfCampo() ?><button type="submit" class="boton secundario pequeno">Salir</button></form>
+            <?php else: ?>
+                <a class="boton secundario pequeno" href="/entrar?volver=<?= e(urlencode('/disenador')) ?>">Entrar</a>
+            <?php endif; ?>
             <button type="button" class="boton secundario pequeno" id="imprimir">Imprimir</button>
         </div>
     </header>
@@ -141,6 +150,16 @@
                     </div>
                 </details>
 
+                <div class="grupo guardar-grupo">
+                    <h2>5 · Guardar</h2>
+                    <div class="campo">
+                        <label for="nombre_diseno">Nombre del diseño</label>
+                        <input id="nombre_diseno" type="text" maxlength="160" placeholder="Clóset recámara">
+                    </div>
+                    <button type="button" class="boton ancho secundario" id="guardar">Guardar diseño</button>
+                    <p class="pista" id="estado-guardado" role="status" aria-live="polite"></p>
+                </div>
+
                 <button type="submit" class="boton ancho">Calcular</button>
                 <p class="estado-calculo" id="estado" role="status" aria-live="polite"></p>
             </form>
@@ -177,6 +196,14 @@
                     <span class="seccion-nota" id="corte-nota"></span>
                 </div>
                 <div id="tableros"></div>
+            </section>
+
+            <section class="seccion">
+                <div class="seccion-cab">
+                    <h2>Ensamble</h2>
+                    <span class="seccion-nota" id="ensamble-nota"></span>
+                </div>
+                <div id="ensamble"></div>
             </section>
 
             <section class="seccion">

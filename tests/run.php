@@ -7,6 +7,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 use App\Domain\Catalogo;
 use App\Domain\Corte\Guillotina;
 use App\Domain\Costos\Calculadora;
+use App\Domain\Ensamble\Generador as Ensamble;
 use App\Domain\Exportacion\Svg;
 use App\Domain\Kernel\Closet;
 use App\Domain\Metricas;
@@ -208,6 +209,19 @@ prueba('Cajones agregan piezas y herrajes', function () use ($base, $materiales)
     $c = Calculadora::calcular($spec, $paneles, $plan);
     $skus = array_column($c['detalle_herrajes'], 'sku');
     afirmar(in_array('corredera-450', $skus, true), 'falta corredera');
+});
+
+prueba('Ensamble: pasos ordenados, tiempos y anclaje', function () use ($spec, $paneles) {
+    $e = Ensamble::generar($spec, $paneles);
+    afirmar(count($e['pasos']) >= 8, 'pocos pasos');
+    afirmar($e['minutos'] > 0, 'sin tiempo estimado');
+    $titulos = implode(' ', array_column($e['pasos'], 'titulo'));
+    afirmar(str_contains($titulos, 'Anclar'), 'falta el paso de anclaje');
+    foreach ($e['pasos'] as $i => $paso) {
+        afirmar($paso['orden'] === $i + 1, 'orden discontinuo');
+        afirmar($paso['minutos'] > 0, 'paso sin minutos');
+        afirmar($paso['seguridad'] !== [], 'paso sin seguridad');
+    }
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";

@@ -21,6 +21,8 @@ const esc = (texto) => String(texto ?? '').replace(/[&<>"']/g, (c) => ({
 let catalogo = null;
 let nombres = {};
 let temporizador = null;
+let disenoId = Number(new URLSearchParams(location.search).get('id') || 0);
+const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
 function especificacion() {
     return {
@@ -139,7 +141,24 @@ function render(datos) {
     renderMetricas(datos);
     renderPaneles(datos);
     renderTableros(datos);
+    renderEnsamble(datos.ensamble);
     renderCostos(datos.costos);
+}
+
+function renderEnsamble(ensamble) {
+    qs('ensamble-nota').textContent = `${ensamble.pasos.length} pasos · ${ensamble.minutos} min estimados`;
+    qs('ensamble').innerHTML = `
+        <ol class="pasos">
+            ${ensamble.pasos.map((p) => `
+                <li>
+                    <div class="paso-cab"><b>${esc(p.titulo)}</b><span>${p.minutos} min</span></div>
+                    <p>${esc(p.descripcion)}</p>
+                    <p class="paso-meta"><b>Herramienta:</b> ${esc(p.herramienta)} · <b>Fijación:</b> ${esc(p.fijacion)}</p>
+                    <p class="paso-seg">Seguridad: ${(p.seguridad || []).map(esc).join(' · ')}</p>
+                </li>
+            `).join('')}
+        </ol>
+    `;
 }
 
 function renderKpis(datos) {
@@ -288,6 +307,108 @@ qs('formulario').addEventListener('change', () => {
     temporizador = setTimeout(calcular, 200);
 });
 
-qs('imprimir').addEventListener('click', () => window.print());
+function setSelect(id, valor) {
+    const select = qs(id);
+    if (!select || valor === undefined || valor === null) {
+        return;
+    }
+    if (![...select.options].some((o) => o.value === String(valor))) {
+        const opcion = document.createElement('option');
+        opcion.value = String(valor);
+        opcion.textContent = String(valor);
+        select.append(opcion);
+    }
+    select.value = String(valor);
+}
 
-cargarCatalogo().then(calcular);
+function poblar(datos) {
+    const spec = datos.spec;
+    if (!spec) {
+        return;
+    }
+    qs('nombre_diseno').value = datos.nombre || '';
+    qs('ancho').value = spec.espacio.ancho_mm;
+    qs('alto').value = spec.espacio.alto_mm;
+    qs('fondo').value = spec.espacio.fondo_mm;
+    qs('zocalo').value = spec.parametros.zocalo_mm;
+    qs('modulos').value = spec.parametros.modulos;
+    qs('puertas').value = spec.parametros.puertas;
+    qs('entrepanos').value = spec.parametros.entrepanos;
+    qs('cajones').value = spec.parametros.cajones;
+    setSelect('material_cuerpo', spec.materiales.cuerpo);
+    setSelect('material_fondo', spec.materiales.fondo);
+    setSelect('acabado', spec.acabado.clave);
+    qs('infantil').checked = Boolean(spec.uso?.infantil);
+    qs('margen').value = Math.round(Number(spec.costos.margen) * 100);
+    qs('tarifa').value = spec.costos.tarifa_hora;
+    qs('instalacion').value = spec.costos.instalacion_mxn;
+    qs('presupuesto').value = spec.costos.presupuesto_mxn;
+    actualizarPistas();
+}
+
+async function cargarDiseno() {
+    if (!disenoId) {
+        return;
+    }
+    try {
+        const respuesta = await fetch(`/api/v1/disenos/${disenoId}`, { headers: { Accept: 'application/json' } });
+        if (respuesta.status === 401) {
+            location.href = '/entrar?volver=' + encodeURIComponent(location.pathname + location.search);
+            return;
+        }
+        const datos = await respuesta.json();
+        if (!respuesta.ok || !datos.ok) {
+            throw new Error(datos?.error?.mensaje || 'No se pudo abrir el diseño.');
+        }
+        poblar(datos.datos);
+    } catch (error) {
+        estado(error.message, true);
+    }
+}
+
+async function guardar() {
+    if (!csrf) {
+        location.href = '/entrar?volver=' + encodeURIComponent(location.pathname + location.search);
+        return;
+    }
+
+    const nota = qs('estado-guardado');
+    const nombre = qs('nombre_diseno').value.trim() || `Clóset ${num('ancho')}×${num('alto')}`;
+    nota.textContent = 'Guardando…';
+
+    try {
+        const respuesta = await fetch('/api/v1/disenos', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-Token': csrf,
+            },
+            body: JSON.stringify({ id: disenoId || null, nombre, spec: especificacion() }),
+        });
+        const datos = await respuesta.json();
+        if (respuesta.status === 401) {
+            location.href = '/entrar?volver=' + encodeURIComponent(location.pathname + location.search);
+            return;
+        }
+        if (!respuesta.ok || !datos.ok) {
+            throw new Error(datos?.error?.mensaje || 'No se pudo guardar.');
+        }
+        disenoId = datos.datos.id;
+        history.replaceState(null, '', `/disenador?id=${disenoId}`);
+        nota.textContent = `Guardado · versión ${datos.datos.version}`;
+    } catch (error) {
+        nota.textContent = error.message;
+    }
+}
+
+qs('imprimir').addEventListener('click', () => window.print());
+qs('guardar').addEventListener('click', guardar);
+
+(async () => {
+    await cargarCatalogo();
+    if (disenoId) {
+        await cargarDiseno();
+    }
+    await calcular();
+})();

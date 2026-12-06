@@ -7,6 +7,7 @@ namespace App\Controllers\Api;
 use App\Domain\Catalogo;
 use App\Domain\Corte\Guillotina;
 use App\Domain\Costos\Calculadora;
+use App\Domain\Ensamble\Generador as Ensamble;
 use App\Domain\Exportacion\Svg;
 use App\Domain\Kernel\Closet;
 use App\Domain\Metricas;
@@ -41,6 +42,7 @@ final class CalculoController
         $metricas = Metricas::calcular($paneles);
         $costos = Calculadora::calcular($spec, $paneles, $plan);
         $avisos = Evaluador::evaluar($spec, $paneles, $plan, $costos);
+        $ensamble = Ensamble::generar($spec, $paneles);
 
         $planos = [
             'alzado' => Svg::alzado($spec, $paneles),
@@ -54,6 +56,7 @@ final class CalculoController
             'corte' => $plan,
             'costos' => $costos,
             'avisos' => $avisos,
+            'ensamble' => $ensamble,
             'planos' => $planos,
         ];
     }

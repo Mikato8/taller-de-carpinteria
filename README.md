@@ -2,10 +2,11 @@
 
 Software web para diseñar muebles de madera, calcular su costo y aprender a fabricarlos, pensado para el mercado mexicano (milímetros, MXN, NOM/NMX).
 
-> **Estado:** Fase 1 (corte vertical) desplegada. El diseñador de clóset calcula despiece, plan de corte, avisos y costos en MXN; el esquema de 25 tablas está aplicado en MariaDB 11.8 y el catálogo sembrado. Faltan PDF, 3D y persistencia (Fase 2).
+> **Estado:** Fase 2 en curso. Además del cálculo (despiece, corte, costos y ensamble), hay cuentas, guardado de diseños con historial de versiones y la lista “Mis diseños”. Faltan PDF descargable, visor 3D y panel de precios.
 
 - Sitio: <https://ample-lightsalmon-jay-80.hostingersite.com>
 - Diseñador: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
+- Mis diseños: <https://ample-lightsalmon-jay-80.hostingersite.com/mis-disenos>
 - Repositorio: <https://github.com/Mikato8/taller-de-carpinteria>
 
 ![Diseñador](docs/capturas/disenador.png)
@@ -32,11 +33,11 @@ cp .env.example .env            # ajusta DB_*
 php bin/migrate.php --dry-run   # valida el SQL sin tocar la base
 php bin/migrate.php             # crea las 25 tablas (idempotente)
 php bin/seed.php                # catálogo de materiales y herrajes
-php tests/run.php               # 16 pruebas del motor (no requiere BD)
+php tests/run.php               # 17 pruebas del motor (no requiere BD)
 php -S 127.0.0.1:8099 -t public public/router.php
 ```
 
-Rutas: `/` portada, `/disenador` pantalla de diseño, `/api/salud`, `/api/v1/catalogo` y `POST /api/v1/calcular`.
+Rutas: `/` portada, `/disenador` pantalla de diseño, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular` y `GET/POST /api/v1/disenos`.
 
 ```bash
 php -S 127.0.0.1:8099 -t public public/router.php

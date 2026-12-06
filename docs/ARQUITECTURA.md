@@ -1,6 +1,6 @@
 # TallerAbierto — Arquitectura y plan de implementación
 
-> Documento de arquitectura · v1.1 (Fase 1 ejecutada) · 6 de diciembre de 2026
+> Documento de arquitectura · v1.2 (Fases 1 y 2 parcial) · 6 de diciembre de 2026
 > Autor: arquitectura de software (revisión para el taller y el hosting reales)
 > Alcance: diseño técnico completo, plan por fases, modelo de datos, normativa mexicana, estrategia de IA y esqueleto para empezar a codificar.
 
@@ -1372,7 +1372,7 @@ gantt
 
 ---
 
-### 10.6 Estado real al 6 de diciembre de 2026 (corte vertical de Fase 1)
+### 10.6 Estado real al 6 de diciembre de 2026 (Fases 1 y 2 parcial)
 
 | Pieza | Estado | Evidencia |
 |---|---|---|
@@ -1383,9 +1383,11 @@ gantt
 | API | ✅ | `POST /api/v1/calcular`, `GET /api/v1/catalogo` |
 | Pantalla del diseñador | ✅ | `/disenador`: formulario, alzado, despiece, corte y costos; imprimible |
 | SVG de alzado y corte | ✅ | generados en PHP, sin librerías |
-| Persistencia de diseños | ❌ | Fase 2: auth, proyectos, versiones |
-| PDF A4 | ❌ | Fase 2: dompdf |
-| Visor 3D | ❌ | Fase 2: three.js |
+| Cuentas y sesiones | ✅ | registro, login, logout y CSRF; probado en vivo |
+| Persistencia y versiones | ✅ | 1 proyecto, 1 diseño y 2 versiones; borrado en cascada verificado |
+| Secuencia de ensamble | ✅ | 9 pasos, 153 min, herramienta, fijación y seguridad |
+| PDF A4 | ⏳ | siguiente corte: dompdf |
+| Visor 3D | ⏳ | siguiente corte: three.js |
 | React SPA | ⏸ | pospuesto por ADR-11 |
 | Plantillas librero/escritorio | ⏸ | Fase 2 |
 
@@ -1512,13 +1514,15 @@ tallerabierto/
 │   │   ├── DisenadorController.php   # sirve el SPA
 │   │   └── PaginasController.php     # portada, guías, catálogo público
 │   ├── Domain/
-│   │   ├── Kernel/              # Kernel.php, Plantilla.php, plantillas/{closet,librero,…}.php
-│   │   ├── Corte/               # Guillotina.php, PlanCorte.php, ParametrosCorte.php
-│   │   ├── Costos/              # Calculadora.php, PrecioMaterial.php
-│   │   ├── Reglas/              # Evaluador.php, Condicion.php, Aviso.php
-│   │   ├── Normas/              # Norma.php, Vigencia.php
-│   │   └── Ia/                  # Corpus.php, Bm25.php, Prompt.php, Verificador.php
-│   ├── Repositories/            # UsuarioRepository, DisenoRepository, MaterialRepository,
+│   │   ├── Kernel/              # Closet.php
+│   │   ├── Corte/               # Guillotina.php
+│   │   ├── Costos/              # Calculadora.php
+│   │   ├── Reglas/              # Evaluador.php
+│   │   ├── Exportacion/         # Svg.php
+│   │   ├── Ensamble/            # Generador.php
+│   │   ├── Normas/              # (siguiente) Norma.php, Vigencia.php
+│   │   └── Ia/                  # (Fase 3) Corpus.php, Bm25.php, Prompt.php
+│   ├── Repositories/            # DisenoRepository, UsuarioRepository, MaterialRepository,
 │   │                            #   NormaRepository, ReglaRepository, EventoIaRepository
 │   └── Support/                 # Validacion.php, Imagen.php, Slug.php, Hash.php, Pdf.php, Svg.php
 ├── bin/
@@ -1558,7 +1562,7 @@ tallerabierto/
 ├── public/                      # document root
 │   ├── index.php                # front controller
 │   ├── .htaccess                # todo lo que no es archivo → index.php
-│   ├── assets/                  # estilos, disenador.js, editor.css, fuentes, ia/
+│   ├── assets/                  # estilos, disenador.js, editor.css, cuenta.css, fuentes, ia/
 │   ├── app/                     # build del SPA (dist de Vite)
 │   └── uploads/                 # fotos y planos; .htaccess sin PHP
 ├── routes/
@@ -1574,7 +1578,9 @@ tallerabierto/
 │   └── ia/casos.json            # set dorado
 └── views/
     ├── layout.php
-    ├── disenador.php            # pantalla del diseñador (Fase 1)
+    ├── disenador.php            # pantalla del diseñador
+    ├── mis-disenos.php          # lista de diseños del usuario
+    ├── auth/                    # entrar.php, registro.php
     ├── paginas/                 # portada, guías, normas, materiales
     └── errores/                 # 404, 500
 ```
@@ -1613,13 +1619,17 @@ tallerabierto/
 
 | Método | Ruta | Qué hace | Entrada | Salida |
 |---|---|---|---|---|
-| GET | `/salud` | Estado del sistema | — | versión, BD, hora, `probe` opcional |
+| GET | `/api/salud` | Estado del sistema | — | versión, BD, hora |
 | GET | `/api/v1/catalogo` | Materiales y herrajes activos | — | listas con precio y emisión |
-| POST | `/api/v1/calcular` | Cálculo completo sin estado | `DesignSpec` | paneles, corte, costos, avisos y SVG |
+| POST | `/api/v1/calcular` | Cálculo completo sin estado | `DesignSpec` | paneles, corte, costos, ensamble, avisos y SVG |
+| GET | `/api/v1/disenos` | Lista los diseños del usuario | — | `[{id,nombre,version_actual}]` |
+| POST | `/api/v1/disenos` | Guarda o versiona un diseño | `{id?,nombre,spec}` | `{id,version}` |
+| GET | `/api/v1/disenos/{id}` | Abre un diseño guardado | — | diseño + `spec` |
 | GET | `/disenador` | Pantalla del diseñador (HTML) | — | HTML + módulo ES |
-| POST | `/auth/registro` | Alta de cuenta | nombre, correo, password | usuario + sesión |
-| POST | `/auth/entrar` | Login | correo, password | usuario + sesión |
-| POST | `/auth/salir` | Cierra sesión | — | 204 |
+| GET/POST | `/entrar` | Login (formulario HTML) | correo, password, `_csrf` | 303 |
+| GET/POST | `/registro` | Alta de cuenta (formulario HTML) | nombre, correo, password, `_csrf` | 303 |
+| POST | `/salir` | Cierra sesión | `_csrf` | 303 |
+| GET | `/mis-disenos` | Lista de diseños del usuario (HTML) | — | HTML |
 | GET | `/yo` | Perfil y taller | — | usuario, taller |
 | GET | `/plantillas` | Lista plantillas activas | — | `[{clave, nombre, parametros}]` |
 | GET | `/plantillas/{clave}` | Esquema de parámetros | — | JSON de formulario |
@@ -1692,6 +1702,8 @@ If-Match: "v3"
 }
 ```
 
+Rutas HTML (no API): `GET/POST /entrar`, `GET/POST /registro`, `POST /salir`, `GET /mis-disenos` y `GET /disenador`.
+
 **Por qué `If-Match` y no solo el id.** Dos pestañas abiertas son lo normal en un taller (una con el diseño y otra con la cotización). Sin control de versión, la última en guardar borra el trabajo de la otra; con `If-Match`, la segunda recibe `409` y el usuario decide.
 
 ---
@@ -1702,7 +1714,7 @@ If-Match: "v3"
 
 | Capa | Medida |
 |---|---|
-| Autenticación | `password_hash` con Argon2id; límite de intentos por IP y correo; sesión regenerada al entrar |
+| Autenticación | `password_hash` (bcrypt/Argon2 según PHP); sesión regenerada al entrar; cookie `HttpOnly` + `SameSite=Lax` + `Secure`; falta límite de intentos por IP |
 | Autorización | Cada consulta filtra por `usuario_id`; roles `usuario`, `taller`, `editor`, `admin`; nunca confiar en el id del cliente |
 | CSRF | Token por sesión en todos los `POST/PATCH/DELETE`; verificación de `Origin` |
 | XSS | `e()` en todas las salidas HTML; React escapa por defecto; prohibido `dangerouslySetInnerHTML` |

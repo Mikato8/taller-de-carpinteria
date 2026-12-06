@@ -1,0 +1,98 @@
+.cuenta-wrap {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 40px 20px;
+    width: 100%;
+}
+
+.cuenta {
+    width: min(440px, 100%);
+    padding: 32px;
+    border: 1px solid var(--linea);
+    background: var(--papel-2);
+    box-shadow: 10px 10px 0 rgba(180, 83, 9, 0.12);
+}
+
+.cuenta .marca {
+    margin-bottom: 26px;
+}
+
+.cuenta h1 {
+    margin: 0 0 6px;
+    font-family: var(--serif);
+    font-size: 2.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.cuenta-sub {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.cuenta .campo {
+    margin-bottom: 14px;
+}
+
+.cuenta .campo label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--tinta-2);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.cuenta .campo input {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    background: #fff;
+    color: var(--tinta);
+    font: inherit;
+    font-size: 0.95rem;
+}
+
+.cuenta .campo input:focus {
+    border-color: var(--acento);
+    outline: 1px solid var(--acento);
+}
+
+.cuenta .boton.ancho {
+    width: 100%;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.cuenta-error {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-left: 3px solid #9a2c1a;
+    background: #fbe9e4;
+    color: #7a2315;
+    font-size: 0.85rem;
+}
+
+.cuenta-pie {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.cuenta-pie a {
+    color: var(--acento);
+    font-weight: 600;
+}
+
+.cuenta .pista {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.66rem;
+}

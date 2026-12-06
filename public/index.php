@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Controllers\Api\CalculoController;
+use App\Controllers\Api\DisenoApiController;
+use App\Controllers\AuthController;
+use App\Controllers\DisenoController;
 use App\Core\Database;
 
 require dirname(__DIR__) . '/app/bootstrap.php';
@@ -72,9 +75,43 @@ try {
         responder(['ok' => true, 'datos' => CalculoController::catalogo()]);
     }
 
+    if ($ruta === '/api/v1/disenos') {
+        if ($metodo === 'GET') {
+            DisenoApiController::listar();
+        }
+        if ($metodo === 'POST') {
+            DisenoApiController::guardar();
+        }
+        header('Allow: GET, POST');
+        errorApi('METODO', 'Usa GET o POST.', 405);
+    }
+
+    if (preg_match('#^/api/v1/disenos/([0-9]+)$#', $ruta, $coincidencia) === 1) {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir un diseño.', 405);
+        }
+        DisenoApiController::ver((int) $coincidencia[1]);
+    }
+
+    if ($ruta === '/entrar') {
+        AuthController::entrar();
+    }
+
+    if ($ruta === '/registro') {
+        AuthController::registro();
+    }
+
+    if ($ruta === '/salir') {
+        AuthController::salir();
+    }
+
+    if ($ruta === '/mis-disenos') {
+        DisenoController::misDisenos();
+    }
+
     if ($ruta === '/disenador') {
-        require dirname(__DIR__) . '/views/disenador.php';
-        exit;
+        DisenoController::disenador();
     }
 
     if ($ruta === '/') {
