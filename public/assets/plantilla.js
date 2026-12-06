@@ -140,7 +140,7 @@
         ));
         const total = document.createElement('p');
         total.className = 'plantilla-total';
-        total.textContent = `Costo directo ${mxn.format(d.costos.costo_directo_mxn)} · Precio con IVA ${mxn.format(d.costos.precio_con_iva_mxn)}`;
+        total.textContent = `Costo directo ${mxn.format(d.costos.costo_directo_mxn)} · Precio con IVA ${mxn.format(d.costos.precio_redondeado_con_iva_mxn)}`;
         costos.append(total);
 
         $('plantilla-resultado').hidden = false;
@@ -197,6 +197,8 @@
         }
     }
 
-    $('plantilla-form').addEventListener('submit', calcular);
+    const formulario = $('plantilla-form');
+    formulario.addEventListener('submit', calcular);
     $('pdf').addEventListener('click', pdf);
+    formulario.requestSubmit();
 })();

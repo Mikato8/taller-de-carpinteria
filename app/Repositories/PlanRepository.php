@@ -23,6 +23,19 @@ final class PlanRepository
         return $st->fetchAll();
     }
 
+    /** @return list<array<string,mixed>> */
+    public static function publicos(int $limite = 8): array
+    {
+        $limite = max(1, min(24, $limite));
+        $st = Database::pdo()->query(
+            "SELECT id, clave, nombre, categoria, descripcion, actualizado_en
+             FROM planes WHERE publico = 1
+             ORDER BY actualizado_en DESC, id DESC
+             LIMIT {$limite}"
+        );
+        return $st->fetchAll();
+    }
+
     /** @return array<string,mixed>|null */
     public static function cargar(int $usuarioId, int $id): ?array
     {

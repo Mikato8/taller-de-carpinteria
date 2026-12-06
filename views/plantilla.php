@@ -43,6 +43,11 @@ $dim = $definicion['dimensiones'];
                 <p class="eyebrow"><?= e((string) $definicion['fuente']) ?><?= (int) $definicion['pagina_fuente'] > 0 ? ' · p. ' . (int) $definicion['pagina_fuente'] : '' ?></p>
                 <h1><?= e((string) $definicion['nombre']) ?></h1>
                 <p class="plantilla-sub"><?= e((string) $definicion['descripcion']) ?></p>
+                <p class="plantilla-meta">
+                    <span><?= e((string) ($definicion['categoria'] ?? 'Plano')) ?></span>
+                    <span><?= e((string) ($definicion['dificultad'] ?? 'Sin nivel')) ?></span>
+                    <span>Plan completo</span>
+                </p>
             </div>
             <?php if (!empty($definicion['url'])): ?>
                 <p class="plantilla-origen"><a href="<?= e((string) $definicion['url']) ?>" target="_blank" rel="noopener">Ver plan original en Ana White</a></p>
@@ -114,11 +119,40 @@ $dim = $definicion['dimensiones'];
                 <p class="plantilla-nota">La merma se calcula sobre tablero de 2440 × 1220 mm; en madera maciza el proveedor puede vender por metro lineal o pie de tabla. Los sobrantes quedan listados y son reutilizables.</p>
             </section>
         </div>
+
+        <section class="plan-completo-bloque">
+            <div>
+                <h2>Pasos de armado</h2>
+                <ol class="plan-pasos-lista">
+                    <?php foreach (($definicion['pasos'] ?? []) as $paso): ?>
+                        <li>
+                            <b><?= e((string) $paso['titulo']) ?></b>
+                            <span><?= e((string) $paso['descripcion']) ?></span>
+                            <small><?= (int) $paso['minutos'] ?> min</small>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            </div>
+            <aside>
+                <h2>Herramientas</h2>
+                <ul class="plan-lista">
+                    <?php foreach (($definicion['herramientas'] ?? []) as $herramienta): ?>
+                        <li><?= e((string) $herramienta) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <h2>Consejos de taller</h2>
+                <ul class="plan-lista">
+                    <?php foreach (($definicion['consejos'] ?? []) as $consejo): ?>
+                        <li><?= e((string) $consejo) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </aside>
+        </section>
     </main>
 
     <footer class="pie">
-        <p>TallerAbierto · Fase 3 · plantillas</p>
-        <p>Medidas de manual; no sustituyen verificación en obra · no indexar</p>
+        <p>TallerAbierto · biblioteca de planos</p>
+        <p>Plan completo: piezas, cortes, costos y pasos · verifica en obra</p>
     </footer>
 
     <script src="/assets/plantilla.js?v=<?= e((string) config('version')) ?>" defer></script>
