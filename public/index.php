@@ -5,10 +5,12 @@ declare(strict_types=1);
 use App\Controllers\Api\CalculoController;
 use App\Controllers\Api\BibliotecaApiController;
 use App\Controllers\Api\BocetoApiController;
+use App\Controllers\Api\DiagnosticoApiController;
 use App\Controllers\Api\DisenoApiController;
 use App\Controllers\AuthController;
 use App\Controllers\BibliotecaController;
 use App\Controllers\BocetoController;
+use App\Controllers\DiagnosticoController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
 use App\Support\Neon;
@@ -208,6 +210,14 @@ try {
         errorApi('METODO', 'Usa GET, PUT o DELETE.', 405);
     }
 
+    if ($ruta === '/api/v1/diagnostico') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para diagnosticar el proyecto.', 405);
+        }
+        DiagnosticoApiController::evaluar();
+    }
+
     if ($ruta === '/api/v1/ia/consultar') {
         if ($metodo !== 'POST') {
             header('Allow: POST');
@@ -238,6 +248,14 @@ try {
             errorApi('METODO', 'Usa GET para abrir el editor de bocetos.', 405);
         }
         BocetoController::editor();
+    }
+
+    if ($ruta === '/diagnostico') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir el diagnóstico.', 405);
+        }
+        DiagnosticoController::index();
     }
 
     if ($ruta === '/biblioteca') {

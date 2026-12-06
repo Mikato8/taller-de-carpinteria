@@ -129,8 +129,47 @@ final class Asistente
         return ['aprendido' => true, 'mensaje' => 'Guardado como FAQ. La próxima búsqueda podrá encontrarlo.'];
     }
 
+    /**
+     * Evidencias para el diagnóstico y otros módulos.
+     * @return list<array<string,mixed>>
+     */
+    public static function evidencias(?int $usuarioId, string $consulta, int $limite = 4): array
+    {
+        $consulta = trim($consulta);
+        if (mb_strlen($consulta) < 2) {
+            return [];
+        }
+        return array_slice(self::buscar($usuarioId, $consulta, max(1, $limite * 2)), 0, max(1, $limite));
+    }
+
+    /**
+     * Evidencias con una fuente distinta por resultado (para diagnóstico).
+     * @return list<array<string,mixed>>
+     */
+    public static function evidenciasDiversas(?int $usuarioId, string $consulta, int $limite = 2, int $candidatos = 60): array
+    {
+        $consulta = trim($consulta);
+        if (mb_strlen($consulta) < 2) {
+            return [];
+        }
+        $salida = [];
+        $vistos = [];
+        foreach (self::buscar($usuarioId, $consulta, max($limite, $candidatos)) as $fila) {
+            $documento = (string) $fila['documento'];
+            if (isset($vistos[$documento])) {
+                continue;
+            }
+            $vistos[$documento] = true;
+            $salida[] = $fila;
+            if (count($salida) >= $limite) {
+                break;
+            }
+        }
+        return $salida;
+    }
+
     /** @return list<array<string,mixed>> */
-    private static function buscar(?int $usuarioId, string $pregunta): array
+    private static function buscar(?int $usuarioId, string $pregunta, int $limite = 6): array
     {
         $pdo = Database::pdo();
         $usuario = $usuarioId ?? 0;
@@ -150,7 +189,7 @@ final class Asistente
                        AND c.tsv @@ q.query
                        AND (c.usuario_id IS NULL OR c.usuario_id = ?)
                      ORDER BY rank DESC, c.id DESC
-                     LIMIT 6"
+                     LIMIT " . max(1, $limite)
                 );
                 $st->execute([$pregunta, $usuario]);
                 $filas = $st->fetchAll();
@@ -162,11 +201,11 @@ final class Asistente
             }
         }
 
-        return self::buscarPorPalabras($usuario, $pregunta, $driver);
+        return self::buscarPorPalabras($usuario, $pregunta, $driver, $limite);
     }
 
     /** @return list<array<string,mixed>> */
-    private static function buscarPorPalabras(int $usuario, string $pregunta, string $driver): array
+    private static function buscarPorPalabras(int $usuario, string $pregunta, string $driver, int $limite = 6): array
     {
         $tokens = self::tokens($pregunta);
         if ($tokens === []) {
@@ -187,9 +226,9 @@ final class Asistente
                 LEFT JOIN biblioteca_documentos d ON d.id = c.documento_id
                 WHERE c.activo = 1
                   AND (c.usuario_id IS NULL OR c.usuario_id = ?)
-                  AND (" . implode(' OR ', $condiciones) . ')
+                  AND (" . implode(' OR ', $condiciones) . ")
                 ORDER BY c.id DESC
-                LIMIT 6';
+                LIMIT " . max(1, $limite);
         $st = Database::pdo()->prepare($sql);
         $st->execute(array_merge([$usuario], $parametros));
 

@@ -26,6 +26,7 @@ $id = $boceto['id'] ?? 0;
             <span class="usuario"><?= e($usuario['nombre']) ?></span>
             <a class="boton secundario pequeno" href="/bocetos">Mis bocetos</a>
             <a class="boton secundario pequeno" href="/disenador">Diseñador</a>
+            <a class="boton secundario pequeno" href="/diagnostico">Diagnóstico</a>
             <a class="boton secundario pequeno" href="/biblioteca">Biblioteca</a>
             <form method="post" action="/salir" class="salir">
                 <?= csrfCampo() ?>

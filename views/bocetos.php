@@ -24,6 +24,7 @@
         <div class="cabecera-acciones">
             <span class="usuario"><?= e($usuario['nombre']) ?></span>
             <a class="boton secundario pequeno" href="/disenador">Diseñador</a>
+            <a class="boton secundario pequeno" href="/diagnostico">Diagnóstico</a>
             <a class="boton secundario pequeno" href="/biblioteca">Biblioteca</a>
             <a class="boton secundario pequeno" href="/mis-disenos">Mis diseños</a>
             <form method="post" action="/salir" class="salir">

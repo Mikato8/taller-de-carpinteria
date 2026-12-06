@@ -52,6 +52,8 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--dpi", type=int, default=300)
     parser.add_argument("--lang", default="spa")
+    parser.add_argument("--fuente", default="")
+    parser.add_argument("--titulo", default="")
     args = parser.parse_args()
 
     pdf = Path(args.pdf).expanduser().resolve()
@@ -75,6 +77,8 @@ def main() -> int:
     if not pendientes:
         return 0
 
+    fuente = args.fuente.strip()
+    titulo = args.titulo.strip() or fuente
     inicio = time.time()
     with out.open("a", encoding="utf-8") as salida, ProcessPoolExecutor(
         max_workers=max(1, args.workers), initializer=_init, initargs=(str(pdf), args.dpi, args.lang)
@@ -83,7 +87,11 @@ def main() -> int:
         listas = 0
         for futuro in as_completed(futuros):
             numero, texto = futuro.result()
-            salida.write(json.dumps({"pagina": numero, "texto": texto}, ensure_ascii=False) + "\n")
+            registro = {"pagina": numero, "texto": texto}
+            if fuente:
+                registro["fuente"] = fuente
+                registro["titulo"] = titulo
+            salida.write(json.dumps(registro, ensure_ascii=False) + "\n")
             salida.flush()
             listas += 1
             if listas % 10 == 0 or listas == len(pendientes):

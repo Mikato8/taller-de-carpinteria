@@ -1,0 +1,250 @@
+.diag-wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+}
+
+.diag-cab {
+    margin-bottom: 20px;
+}
+
+.diag-cab h1 {
+    margin: 4px 0 7px;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 2.7rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.diag-sub {
+    max-width: 820px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.diag-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.diag-panel {
+    padding: 18px;
+    border: 1px solid var(--linea);
+    background: var(--papel-2);
+}
+
+.diag-panel h2 {
+    margin: 0 0 12px;
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.diag-form {
+    display: grid;
+    gap: 11px;
+}
+
+.diag-form label {
+    display: grid;
+    gap: 4px;
+    color: var(--tinta-2);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.diag-form textarea,
+.diag-form select,
+.diag-form input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 9px;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    background: #fff;
+    color: var(--tinta);
+    font: inherit;
+    font-size: 0.84rem;
+}
+
+.diag-form textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.diag-fila {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.diag-medidas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.diag-check {
+    display: flex !important;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 7px !important;
+    font-weight: 500 !important;
+}
+
+.diag-estado {
+    min-height: 1.2em;
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    line-height: 1.4;
+}
+
+.diag-estado.error {
+    color: #9a2c1a;
+}
+
+.diag-resultado {
+    min-height: 200px;
+}
+
+.diag-resultado-cab {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--linea);
+    margin-bottom: 12px;
+}
+
+.diag-resultado-cab h2 {
+    margin-bottom: 8px;
+}
+
+.diag-entendido {
+    margin-bottom: 16px;
+}
+
+.diag-resultado h3 {
+    margin: 16px 0 6px;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.diag-idea {
+    margin: 0 0 4px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.diag-meta {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.64rem;
+}
+
+.diag-lista,
+.diag-checklist-lista,
+.diag-fuentes-lista {
+    margin: 0 0 8px 18px;
+    padding: 0;
+    color: var(--tinta-2);
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.diag-checklist-lista li {
+    margin-bottom: 4px;
+}
+
+.diag-riesgo {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border-left: 3px solid #9a2c1a;
+    background: #fbe9e4;
+}
+
+.diag-riesgo h3 {
+    margin: 0 0 4px;
+    color: #7a2315;
+    font-size: 0.92rem;
+    font-family: var(--sans, inherit);
+}
+
+.diag-riesgo p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.diag-categoria {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--linea);
+}
+
+.diag-categoria h3 {
+    margin: 0 0 4px;
+}
+
+.diag-reco {
+    margin: 0 0 8px;
+    color: var(--tinta-2);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.diag-evidencia {
+    margin: 7px 0;
+    padding: 8px 10px;
+    border-left: 2px solid var(--acento);
+    background: #fff;
+    color: var(--tinta-2);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.diag-evidencia cite {
+    display: block;
+    margin-top: 5px;
+    color: var(--acento);
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    font-style: normal;
+}
+
+.diag-feedback {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--linea);
+}
+
+.diag-feedback p {
+    margin: 0 0 7px;
+    font-size: 0.82rem;
+}
+
+.diag-feedback-botones {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 980px) {
+    .diag-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .diag-fila,
+    .diag-medidas {
+        grid-template-columns: 1fr;
+    }
+}

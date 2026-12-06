@@ -43,6 +43,20 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 
 `GET /api/v1/neon/estado` prueba Postgres, Functions, Auth, AI Gateway y Realtime. Detalle y pendientes en [docs/NEON.md](docs/NEON.md). AI Gateway lista 70 modelos pero **las completions requieren plan de pago** (`paid_plan_required`); Auth y Realtime solo están diagnosticados, no integrados al auth PHP.
 
+## Diagnóstico de proyecto
+
+`/diagnostico` recibe una idea, tipo de mueble, medidas, material y acabado. Cruza la descripción con **30 libros de carpintería y ebanistería**, el manual OCR y las reglas de taller; devuelve:
+
+- Lo que entendió y las preguntas que faltan.
+- Riesgos (volcado, fondo, claros, humedad, formaldehído, acabado).
+- Recomendaciones por categoría (estructura, materiales, cortes, acabados, herramientas, instalación, seguridad, medidas).
+- Evidencia citada con libro y página.
+- Checklist antes de comprar material.
+
+No usa un LLM: recupera pasajes reales y aplica reglas deterministas. `POST /api/v1/diagnostico`.
+
+Los libros se indexaron como referencia interna global (4,307 páginas; 8,446 fragmentos en total). Revisa sus licencias antes de abrir la app a terceros; si quieres, se pueden mover a una biblioteca privada.
+
 ## Bocetos sobre foto
 
 `/bocetos` y `/boceto` permiten subir una foto del espacio o de una idea, **calibrar una medida conocida** (por ejemplo, el ancho de una puerta) y trazar rectángulos y líneas que se convierten a milímetros. La escala queda guardada; también se guardan las medidas del espacio (ancho, alto y fondo).
@@ -87,7 +101,7 @@ php tests/run.php               # 24 pruebas del motor (no requiere BD)
 php -S 127.0.0.1:8099 -t public public/router.php
 ```
 
-Rutas: `/` portada, `/disenador`, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular`, `POST /api/v1/ajustar`, `POST /api/v1/pdf`, `GET /api/v1/neon/estado`, `GET/POST /api/v1/disenos`, las rutas de biblioteca (`/biblioteca`, `POST /api/v1/biblioteca/subir`, `POST /api/v1/ia/consultar`, `POST /api/v1/ia/feedback`) y los bocetos (`/bocetos`, `/boceto`, `POST /api/v1/bocetos/imagen`, `PUT /api/v1/bocetos/{id}`).
+Rutas: `/` portada, `/disenador`, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular`, `POST /api/v1/ajustar`, `POST /api/v1/pdf`, `GET /api/v1/neon/estado`, `GET/POST /api/v1/disenos`, `/diagnostico`, las rutas de biblioteca (`/biblioteca`, `POST /api/v1/biblioteca/subir`, `POST /api/v1/ia/consultar`, `POST /api/v1/ia/feedback`) y los bocetos (`/bocetos`, `/boceto`, `POST /api/v1/bocetos/imagen`, `PUT /api/v1/bocetos/{id}`).
 
 ```bash
 php -S 127.0.0.1:8099 -t public public/router.php
