@@ -47,7 +47,7 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 
 `/conocimiento` es la cara pública del corpus global: busca técnicas y medidas en 45,000+ fragmentos con cita de libro y página. `/conocimiento/dimensiones` muestra las medidas extraídas de forma estructurada (`corpus_dimensiones`), con filtro por tipo. Los planos de la biblioteca incluyen referencias de los libros.
 
-El asistente de `/biblioteca` también acepta una captura: OCR en el navegador con Tesseract.js, análisis de medidas/tipo y propuestas de planos. No se suben los PDFs ni las imágenes al servidor; el análisis es local en el navegador y el backend solo recibe el texto reconocido.
+El asistente de `/biblioteca` también acepta una captura: OCR en el navegador con Tesseract.js, análisis de medidas/tipo y propuestas de planos. La imagen se envía al backend para validarla y no se guarda; el OCR corre en el navegador y el backend recibe el texto reconocido para buscar en el corpus.
 
 ## Editor de planos paramétricos
 
