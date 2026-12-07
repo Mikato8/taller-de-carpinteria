@@ -646,3 +646,23 @@ CREATE TABLE IF NOT EXISTS planes (
     KEY idx_planes_publico (publico, clave),
     CONSTRAINT fk_planes_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Dimensiones extraídas del corpus global (MariaDB)
+CREATE TABLE IF NOT EXISTS corpus_dimensiones (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    corpus_id       BIGINT UNSIGNED NOT NULL,
+    fuente_nombre   VARCHAR(255) NOT NULL,
+    pagina          INT NULL,
+    unidad          VARCHAR(10) NOT NULL,
+    valor_original  DECIMAL(12,3) NOT NULL,
+    valor_mm        INT NOT NULL,
+    tipo            VARCHAR(20) NOT NULL DEFAULT 'otro',
+    contexto        TEXT NULL,
+    confianza       DECIMAL(3,2) NOT NULL DEFAULT 0.80,
+    hash            CHAR(64) NOT NULL,
+    creado_en       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    UNIQUE KEY uq_dimensiones_hash (hash),
+    KEY idx_dimensiones_tipo (tipo, valor_mm),
+    KEY idx_dimensiones_fuente (fuente_nombre, pagina),
+    CONSTRAINT fk_dimensiones_corpus FOREIGN KEY (corpus_id) REFERENCES corpus_ia (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

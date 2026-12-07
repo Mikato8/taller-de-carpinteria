@@ -14,6 +14,7 @@ use App\Controllers\BocetoController;
 use App\Controllers\DiagnosticoController;
 use App\Controllers\PlantillasController;
 use App\Controllers\PlanosController;
+use App\Controllers\ConocimientoController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
 use App\Support\Neon;
@@ -28,7 +29,7 @@ $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'");
 
 /** @param array<string,mixed> $payload */
 function responder(array $payload, int $codigo = 200): never
@@ -229,6 +230,14 @@ try {
         BibliotecaApiController::consultar();
     }
 
+    if ($ruta === '/api/v1/ia/imagen') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para analizar una imagen.', 405);
+        }
+        BibliotecaApiController::imagen();
+    }
+
     if ($ruta === '/api/v1/ia/feedback') {
         if ($metodo !== 'POST') {
             header('Allow: POST');
@@ -282,6 +291,22 @@ try {
         }
         header('Allow: GET, DELETE');
         errorApi('METODO', 'Usa GET o DELETE.', 405);
+    }
+
+    if ($ruta === '/conocimiento') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para buscar conocimiento.', 405);
+        }
+        ConocimientoController::index();
+    }
+
+    if ($ruta === '/conocimiento/dimensiones') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para ver dimensiones.', 405);
+        }
+        ConocimientoController::dimensiones();
     }
 
     if ($ruta === '/planes') {

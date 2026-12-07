@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Domain\Catalogo;
+use App\Domain\Conocimiento\Conocimiento;
 use App\Domain\Plantillas\Catalogo as Plantillas;
 use App\Repositories\PlanRepository;
 
@@ -60,6 +61,7 @@ final class PlantillasController
 
         $usuario = Auth::usuario();
         $materiales = Catalogo::materiales();
+        $referencias = Conocimiento::buscar($definicion['nombre'] . ' ' . ($definicion['categoria'] ?? ''), 3);
         $acabados = [
             'barniz-agua' => 'Barniz al agua',
             'barniz-solvente' => 'Barniz solvente',

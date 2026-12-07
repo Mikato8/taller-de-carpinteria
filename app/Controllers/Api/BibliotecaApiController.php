@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Domain\Biblioteca\Asistente;
 use App\Domain\Biblioteca\Biblioteca;
+use App\Domain\Conocimiento\AnalisisImagen;
 use InvalidArgumentException;
 use JsonException;
 use RuntimeException;
@@ -63,6 +64,42 @@ final class BibliotecaApiController
             $resultado = Asistente::consultar($usuario['id'], $pregunta);
         } catch (InvalidArgumentException $e) {
             errorApi('PREGUNTA', $e->getMessage(), 422);
+        }
+
+        responder(['ok' => true, 'datos' => $resultado]);
+    }
+
+    public static function imagen(): never
+    {
+        $usuario = self::usuario();
+        self::csrf();
+
+        $pregunta = mb_substr(trim((string) ($_POST['pregunta'] ?? '')), 0, 500);
+        $ocr = mb_substr(trim((string) ($_POST['texto_ocr'] ?? '')), 0, 6000);
+        $imagen = [];
+        $archivo = $_FILES['imagen'] ?? null;
+        if (is_array($archivo) && (int) ($archivo['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $bytes = (int) ($archivo['size'] ?? 0);
+            if ($bytes <= 0 || $bytes > 10 * 1024 * 1024) {
+                errorApi('IMAGEN', 'La imagen debe pesar entre 1 byte y 10 MB.', 422);
+            }
+            $info = @getimagesize((string) $archivo['tmp_name']);
+            if ($info === false) {
+                errorApi('IMAGEN', 'El archivo no es una imagen válida.', 422);
+            }
+            $imagen = [
+                'nombre' => mb_substr((string) ($archivo['name'] ?? 'captura'), 0, 160),
+                'ancho' => (int) $info[0],
+                'alto' => (int) $info[1],
+                'mime' => (string) ($info['mime'] ?? ''),
+                'bytes' => $bytes,
+            ];
+        }
+
+        try {
+            $resultado = AnalisisImagen::analizar($usuario['id'], $pregunta, $ocr, $imagen);
+        } catch (InvalidArgumentException $e) {
+            errorApi('IMAGEN', $e->getMessage(), 422);
         }
 
         responder(['ok' => true, 'datos' => $resultado]);

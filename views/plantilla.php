@@ -148,6 +148,20 @@ $dim = $definicion['dimensiones'];
                 </ul>
             </aside>
         </section>
+
+        <?php if (!empty($referencias)): ?>
+            <section class="referencias-libros">
+                <h2>Del conocimiento de los libros</h2>
+                <div class="referencias-grid">
+                    <?php foreach ($referencias as $r): ?>
+                        <article class="referencia-libro">
+                            <b><?= e($r['documento']) ?><?= $r['pagina'] !== null ? ' · p. ' . (int) $r['pagina'] : '' ?></b>
+                            <p><?= e(mb_substr($r['texto'], 0, 260)) ?><?= mb_strlen($r['texto']) > 260 ? '…' : '' ?></p>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endif; ?>
     </main>
 
     <footer class="pie">

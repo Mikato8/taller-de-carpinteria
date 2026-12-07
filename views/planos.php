@@ -19,6 +19,7 @@
         <a class="marca" href="/"><span class="marca-icono" aria-hidden="true"></span>TallerAbierto</a>
         <div class="cabecera-acciones">
             <a class="boton secundario pequeno" href="/plantillas">Plantillas</a>
+            <a class="boton secundario pequeno" href="/conocimiento">Conocimiento</a>
             <a class="boton secundario pequeno" href="/disenador">Diseñador</a>
             <?php if ($usuario !== null): ?><span class="usuario"><?= e($usuario['nombre']) ?></span><?php endif; ?>
         </div>

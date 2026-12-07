@@ -43,6 +43,12 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 
 `GET /api/v1/neon/estado` prueba Postgres, Functions, Auth, AI Gateway y Realtime. Detalle y pendientes en [docs/NEON.md](docs/NEON.md). AI Gateway lista 70 modelos pero **las completions requieren plan de pago** (`paid_plan_required`); Auth y Realtime solo están diagnosticados, no integrados al auth PHP.
 
+## Centro de conocimiento
+
+`/conocimiento` es la cara pública del corpus global: busca técnicas y medidas en 45,000+ fragmentos con cita de libro y página. `/conocimiento/dimensiones` muestra las medidas extraídas de forma estructurada (`corpus_dimensiones`), con filtro por tipo. Los planos de la biblioteca incluyen referencias de los libros.
+
+El asistente de `/biblioteca` también acepta una captura: OCR en el navegador con Tesseract.js, análisis de medidas/tipo y propuestas de planos. No se suben los PDFs ni las imágenes al servidor; el análisis es local en el navegador y el backend solo recibe el texto reconocido.
+
 ## Editor de planos paramétricos
 
 `/planes` lista los planos del usuario y `/planes/editor` es el editor:

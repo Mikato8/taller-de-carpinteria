@@ -35,6 +35,7 @@ $fmtBytes = static function (int $bytes): string {
             <a class="boton secundario pequeno" href="/bocetos">Bocetos</a>
             <a class="boton secundario pequeno" href="/disenador">Diseñador</a>
             <a class="boton secundario pequeno" href="/plantillas">Plantillas</a>
+            <a class="boton secundario pequeno" href="/conocimiento">Conocimiento</a>
             <a class="boton secundario pequeno" href="/diagnostico">Diagnóstico</a>
             <a class="boton secundario pequeno" href="/mis-disenos">Mis diseños</a>
             <form method="post" action="/salir" class="salir">
@@ -101,6 +102,23 @@ $fmtBytes = static function (int $bytes): string {
                 </form>
                 <p id="consulta-estado" class="biblio-estado" role="status"></p>
                 <div id="resultados" class="resultados" aria-live="polite"></div>
+
+                <div class="imagen-analisis">
+                    <h3>Analizar una captura</h3>
+                    <p class="biblio-sub">Sube una foto o captura de un plano, mueble o boceto. El navegador lee el texto de la imagen y el asistente busca medidas, referencias y propuestas en los libros.</p>
+                    <label class="imagen-label" for="imagen-captura">Imagen (PNG, JPG o WebP)
+                        <input id="imagen-captura" type="file" accept="image/png,image/jpeg,image/webp">
+                    </label>
+                    <div id="imagen-preview" class="imagen-preview" hidden>
+                        <img id="imagen-preview-img" alt="Captura seleccionada">
+                    </div>
+                    <label class="imagen-pregunta" for="imagen-pregunta">Pregunta o intención (opcional)
+                        <input id="imagen-pregunta" type="text" maxlength="500" placeholder="Ej. quiero una silla para niño con estas medidas">
+                    </label>
+                    <button type="button" id="analizar-imagen" class="boton">Analizar imagen</button>
+                    <p id="imagen-estado" class="biblio-estado" role="status"></p>
+                    <div id="imagen-resultado" class="imagen-resultado" aria-live="polite"></div>
+                </div>
             </section>
         </div>
     </main>
@@ -110,6 +128,8 @@ $fmtBytes = static function (int $bytes): string {
         <p>Milímetros y pesos mexicanos · no indexar</p>
     </footer>
 
+    <script src="/assets/tesseract/tesseract.min.js" defer></script>
     <script src="/assets/biblioteca.js?v=<?= e((string) config('version')) ?>" defer></script>
+    <script src="/assets/imagen-asistente.js?v=<?= e((string) config('version')) ?>" defer></script>
 </body>
 </html>

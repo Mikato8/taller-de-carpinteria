@@ -29,6 +29,7 @@
         <div class="cabecera-acciones">
             <?php if ($usuario !== null): ?><span class="usuario"><?= e($usuario['nombre']) ?></span><?php endif; ?>
             <a class="boton secundario pequeno" href="/disenador">Diseñador</a>
+            <a class="boton secundario pequeno" href="/conocimiento">Conocimiento</a>
             <a class="boton secundario pequeno" href="/planes">Mis planos</a>
             <?php if ($usuario === null): ?><a class="boton secundario pequeno" href="/entrar?volver=/plantillas">Entrar</a><?php endif; ?>
         </div>

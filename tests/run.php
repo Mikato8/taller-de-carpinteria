@@ -9,6 +9,7 @@ use App\Domain\Biblioteca\Extractor;
 use App\Domain\Biblioteca\Fragmentador;
 use App\Domain\Catalogo;
 use App\Domain\Corte\Guillotina;
+use App\Domain\Conocimiento\Dimensiones;
 use App\Domain\Costos\Calculadora;
 use App\Domain\Ensamble\Generador as Ensamble;
 use App\Domain\Exportacion\Svg;
@@ -409,6 +410,15 @@ prueba('Planos: motor paramétrico y despiece', function () {
     afirmar($paquete['costos']['costo_directo_mxn'] > 0, 'costo del plano');
     afirmar(count($paquete['ensamble']['pasos']) === 1, 'pasos del plano');
     afirmar(str_contains($paquete['planos']['alzado'], 'BANCO DE PRUEBA'), 'alzado del plano');
+});
+
+prueba('Conocimiento: extrae y clasifica medidas', function () {
+    $medidas = Dimensiones::extraer('Silla alta. Ancho 45 cm. Alto 80 cm. Fondo 40 cm. Asiento 45 cm.');
+    afirmar(count($medidas) === 4, 'conteo de medidas');
+    afirmar($medidas[0]['valor_mm'] === 450 && $medidas[0]['tipo'] === 'ancho', 'ancho');
+    afirmar($medidas[1]['valor_mm'] === 800 && $medidas[1]['tipo'] === 'alto', 'alto');
+    afirmar($medidas[2]['valor_mm'] === 400 && $medidas[2]['tipo'] === 'fondo', 'fondo');
+    afirmar($medidas[3]['tipo'] === 'otro', 'asiento no debe heredar fondo');
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";

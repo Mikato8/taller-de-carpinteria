@@ -27,6 +27,7 @@ $json = $definicion !== null ? json_encode($definicion, JSON_UNESCAPED_UNICODE) 
         <div class="cabecera-acciones">
             <a class="boton secundario pequeno" href="/planes">Mis planos</a>
             <a class="boton secundario pequeno" href="/plantillas">Plantillas</a>
+            <a class="boton secundario pequeno" href="/conocimiento">Conocimiento</a>
             <?php if ($plan !== null && !empty($plan['publico'])): ?>
                 <a class="boton secundario pequeno" href="/plano?clave=<?= e((string) $plan['clave']) ?>" target="_blank" rel="noopener">Ver público</a>
             <?php endif; ?>
