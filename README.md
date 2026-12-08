@@ -49,6 +49,10 @@ En `/conocimiento/dimensiones` puedes marcar medidas extraídas y pulsar **“Cr
 
 No es un mueble terminado: es un puente entre el OCR de los libros y el motor determinista. Las piezas conservan la cita del libro/página en sus notas.
 
+## Razonamiento de diseño
+
+`/razonar` interpreta una petición libre, descompone el mueble en componentes y genera un plan nuevo. No elige una plantilla cerrada: aplica reglas de uso, espacio y proporciones para cocina, juguete, mesa, silla, cama, ropero y mueble genérico. Devuelve la traza de razonamiento, piezas, resumen, pasos, citas y un botón para guardarlo como plano editable.
+
 ## Ensamble 3D
 
 La silla y la mesa Arquinube tienen posiciones de ensamble definidas (`config/ensamble.php`) y se muestran armadas en 3D. Las demás plantillas siguen usando el despiece automático hasta definir su geometría de unión.

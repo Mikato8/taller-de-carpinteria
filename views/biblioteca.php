@@ -36,6 +36,7 @@ $fmtBytes = static function (int $bytes): string {
             <a class="boton secundario pequeno" href="/disenador">Diseñador</a>
             <a class="boton secundario pequeno" href="/plantillas">Plantillas</a>
             <a class="boton secundario pequeno" href="/conocimiento">Conocimiento</a>
+            <a class="boton secundario pequeno" href="/razonar">Razonar</a>
             <a class="boton secundario pequeno" href="/diagnostico">Diagnóstico</a>
             <a class="boton secundario pequeno" href="/mis-disenos">Mis diseños</a>
             <form method="post" action="/salir" class="salir">

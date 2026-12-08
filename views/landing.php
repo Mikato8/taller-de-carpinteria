@@ -35,6 +35,7 @@ $tablas = $salud['ok'] ? (int) $salud['tablas'] : null;
                     <a class="boton" href="/disenador">Diseñar mi mueble</a>
                     <a class="boton secundario" href="/plantillas">Ver plantillas</a>
                     <a class="boton secundario" href="/conocimiento">Conocimiento</a>
+                    <a class="boton secundario" href="/razonar">Razonar un diseño</a>
                 </div>
             </div>
 

@@ -23,6 +23,7 @@ use App\Domain\Planos\Ensamble3D;
 use App\Domain\Planos\PlanEngine;
 use App\Domain\Planos\PlanSpec;
 use App\Domain\Planos\Ubicador;
+use App\Domain\Razonamiento\Disenador;
 use App\Domain\Reglas\Evaluador;
 use App\Domain\Spec;
 
@@ -484,6 +485,18 @@ prueba('Ensamble3D: posición de silla y mesa', function () use ($materiales) {
     $mesa = Ensamble3D::aplicar('mesa-arquinube', Mueble::generar($specMesa, $materiales));
     afirmar($mesa['aplicado'] === true, 'mesa con ensamble');
     afirmar($mesa['paneles'][0]['dim']['dy'] === 750, 'pata vertical de mesa');
+});
+
+prueba('Razonamiento: crea cocina y juguete desde una petición', function () {
+    $cocina = Disenador::razonar('Quiero una cocina lineal para una pared de 2.4 m');
+    afirmar($cocina['tipo'] === 'cocina', 'tipo cocina');
+    afirmar(count($cocina['paneles']) >= 5, 'componentes de cocina');
+    afirmar(str_contains($cocina['razonamiento'][0], 'cocina'), 'traza de razonamiento');
+
+    $juguete = Disenador::razonar('Un juguete de madera para un niño de 3 años');
+    afirmar($juguete['tipo'] === 'juguete', 'tipo juguete');
+    afirmar(count($juguete['paneles']) >= 3, 'componentes de juguete');
+    afirmar($juguete['definicion']['parametros'][0]['clave'] === 'edad', 'parámetro edad');
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";

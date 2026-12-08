@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers\Api;
+
+use App\Core\Auth;
+use App\Core\Csrf;
+use App\Domain\Razonamiento\Disenador;
+use App\Repositories\PlanRepository;
+use InvalidArgumentException;
+use JsonException;
+
+final class RazonamientoApiController
+{
+    public static function razonar(): never
+    {
+        $datos = self::cuerpo();
+        $peticion = trim((string) ($datos['peticion'] ?? ''));
+        try {
+            $resultado = Disenador::razonar($peticion);
+        } catch (InvalidArgumentException $e) {
+            errorApi('RAZONAMIENTO', $e->getMessage(), 422);
+        }
+        responder(['ok' => true, 'datos' => $resultado]);
+    }
+
+    public static function crear(): never
+    {
+        $usuario = Auth::usuario();
+        if ($usuario === null) {
+            errorApi('AUTH', 'Inicia sesión para guardar el plano.', 401);
+        }
+        if (!Csrf::valido($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+            errorApi('CSRF', 'La sesión expiró. Recarga la página.', 419);
+        }
+        $datos = self::cuerpo();
+        $definicion = $datos['definicion'] ?? null;
+        if (!is_array($definicion)) {
+            errorApi('PLANO', 'Falta la definición generada.', 422);
+        }
+        try {
+            $guardado = PlanRepository::guardar($usuario['id'], null, $definicion, false);
+        } catch (InvalidArgumentException $e) {
+            errorApi('PLANO', $e->getMessage(), 422);
+        }
+        responder(['ok' => true, 'datos' => ['id' => $guardado['id'], 'url' => '/planes/editor?id=' . $guardado['id']]]);
+    }
+
+    /** @return array<string,mixed> */
+    private static function cuerpo(): array
+    {
+        $cuerpo = (string) file_get_contents('php://input');
+        if (strlen($cuerpo) > 131072) {
+            errorApi('GRANDE', 'La petición es demasiado grande.', 413);
+        }
+        try {
+            $datos = json_decode($cuerpo, true, 32, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            errorApi('JSON', 'El cuerpo no es JSON válido.', 400);
+        }
+        if (!is_array($datos)) {
+            errorApi('JSON', 'El cuerpo debe ser un objeto JSON.', 400);
+        }
+        return $datos;
+    }
+}

@@ -7,6 +7,7 @@ use App\Controllers\Api\BibliotecaApiController;
 use App\Controllers\Api\BocetoApiController;
 use App\Controllers\Api\DiagnosticoApiController;
 use App\Controllers\Api\PlanosApiController;
+use App\Controllers\Api\RazonamientoApiController;
 use App\Controllers\Api\DisenoApiController;
 use App\Controllers\AuthController;
 use App\Controllers\BibliotecaController;
@@ -14,6 +15,7 @@ use App\Controllers\BocetoController;
 use App\Controllers\DiagnosticoController;
 use App\Controllers\PlantillasController;
 use App\Controllers\PlanosController;
+use App\Controllers\RazonamientoController;
 use App\Controllers\ConocimientoController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
@@ -384,6 +386,30 @@ try {
             errorApi('METODO', 'Usa GET para abrir el plano.', 405);
         }
         PlanosController::publico();
+    }
+
+    if ($ruta === '/api/v1/razonar') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para razonar un diseño.', 405);
+        }
+        RazonamientoApiController::razonar();
+    }
+
+    if ($ruta === '/api/v1/razonar/crear') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para guardar el plano.', 405);
+        }
+        RazonamientoApiController::crear();
+    }
+
+    if ($ruta === '/razonar') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir el razonador.', 405);
+        }
+        RazonamientoController::index();
     }
 
     if ($ruta === '/plantillas') {
