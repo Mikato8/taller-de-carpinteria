@@ -446,6 +446,14 @@ prueba('Piezas: agrupa nombre, cantidad y medidas', function () {
     afirmar($piezas[0]['largo_mm'] === 440 && $piezas[0]['ancho_mm'] === 35 && $piezas[0]['espesor_mm'] === 35, 'medidas de pieza');
 });
 
+prueba('Piezas: respeta cantidades de una lista por líneas', function () {
+    $texto = "cantidad\nnombre\nlargo\nancho\nespesor\n2\npatas piecera\n36\n4,5\n4,5\n2\n5\n2\n2\n14\npatas cabecera\n59\n4,5\n4,5\ntravesaños\n80,5\n9,5\n2,5";
+    $piezas = AgrupadorPiezas::extraer($texto);
+    afirmar($piezas[0]['cantidad'] === 2 && $piezas[0]['nombre'] === 'patas piecera', 'cantidad inicial');
+    afirmar($piezas[1]['cantidad'] === 2 && $piezas[1]['nombre'] === 'patas cabecera', 'segunda cantidad');
+    afirmar($piezas[2]['cantidad'] === 5, 'tercera cantidad');
+});
+
 prueba('Propuestas: consulta libre genera plan de trabajo', function () {
     $p = Propuestas::para('Juguetes para niños', []);
     afirmar($p['titulo'] === 'Juguetes de madera para niños', 'título de propuesta');
