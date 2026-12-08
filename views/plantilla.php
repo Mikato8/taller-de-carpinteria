@@ -117,13 +117,13 @@ $dim = $definicion['dimensiones'];
                     <div class="seccion-cab">
                         <h3>Vista 3D de piezas</h3>
                         <div class="visor-botones">
-                            <button type="button" class="chip-boton activo" id="v3d-armado">Armado</button>
+                            <button type="button" class="chip-boton activo" id="v3d-armado">Despiece</button>
                             <button type="button" class="chip-boton" id="v3d-explotado">Explotado</button>
                             <button type="button" class="chip-boton" id="v3d-frente">Frente</button>
                         </div>
                     </div>
                     <div id="visor3d" class="visor3d" aria-label="Vista 3D del despiece"></div>
-                    <p class="pista">Vista de despiece; no es el mueble ensamblado.</p>
+                    <p class="pista">Pasa el cursor o toca una pieza para ver su nombre y medidas. Es un despiece, no el mueble ensamblado.</p>
                 </div>
                 <div id="paneles"></div>
                 <div id="corte"></div>

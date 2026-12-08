@@ -27,6 +27,13 @@ export function crearVisor(contenedor) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     contenedor.append(renderer.domElement);
 
+    const tooltip = document.createElement('div');
+    tooltip.className = 'visor-tooltip';
+    tooltip.hidden = true;
+    contenedor.append(tooltip);
+    const raycaster = new THREE.Raycaster();
+    const puntero = new THREE.Vector2();
+
     const escena = new THREE.Scene();
     const camara = new THREE.PerspectiveCamera(35, 1, 0.05, 100);
 
@@ -136,6 +143,7 @@ export function crearVisor(contenedor) {
                     (q.z + dz / 2) / 1000
                 );
                 malla.add(new THREE.LineSegments(aristas, linea));
+                malla.userData.panel = panel;
                 malla.userData.eje = ejeBase.clone();
                 malla.userData.explode = panel.rol === 'puerta' ? 0.4 : (panel.rol === 'entrepano' ? 0.22 : 0.3);
                 grupo.add(malla);
@@ -221,6 +229,37 @@ export function crearVisor(contenedor) {
         aplicarCamara();
         render();
     }, { passive: false });
+
+    function mostrarTooltip(evento) {
+        if (mallas.length === 0) {
+            return;
+        }
+        const rect = renderer.domElement.getBoundingClientRect();
+        puntero.x = ((evento.clientX - rect.left) / rect.width) * 2 - 1;
+        puntero.y = -((evento.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(puntero, camara);
+        const impactos = raycaster.intersectObjects(mallas, false);
+        if (impactos.length === 0) {
+            tooltip.hidden = true;
+            return;
+        }
+        const panel = impactos[0].object.userData.panel || {};
+        const dim = panel.dim || { dx: 0, dy: 0, dz: 0 };
+        const nombre = panel.etiqueta || 'Pieza';
+        const largo = Math.round(dim.dx || panel.largo_mm || 0);
+        const ancho = Math.round(dim.dz || panel.ancho_mm || 0);
+        const espesor = Math.round(dim.dy || panel.espesor_mm || 0);
+        tooltip.textContent = `${nombre} · ${largo} × ${ancho} × ${espesor} mm`;
+        const x = Math.min(rect.width - 220, Math.max(8, evento.clientX - rect.left + 12));
+        const y = Math.max(8, evento.clientY - rect.top - 36);
+        tooltip.style.left = `${x}px`;
+        tooltip.style.top = `${y}px`;
+        tooltip.hidden = false;
+    }
+
+    renderer.domElement.addEventListener('pointermove', mostrarTooltip);
+    renderer.domElement.addEventListener('pointerdown', mostrarTooltip);
+    renderer.domElement.addEventListener('pointerleave', () => { tooltip.hidden = true; });
 
     if ('ResizeObserver' in window) {
         new ResizeObserver(() => {

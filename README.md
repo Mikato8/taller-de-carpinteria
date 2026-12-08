@@ -51,7 +51,7 @@ No es un mueble terminado: es un puente entre el OCR de los libros y el motor de
 
 ## Visor 3D de piezas
 
-Las piezas de plantillas y planes reciben posiciones automáticas (`Ubicador`) y se pueden ver en 3D desde el editor y las fichas de planos, con vistas armado, explotado y frente. Es una **vista de despiece**, no un mueble ensamblado: muestra las piezas, sus medidas y cómo se distribuyen antes de cortar. Three.js se sirve localmente.
+Las piezas de plantillas y planes reciben posiciones automáticas (`Ubicador`) y se pueden ver en 3D desde el editor y las fichas de planos, con vistas de despiece, explotado y frente. Pasa el cursor o toca una pieza para ver su nombre y medidas. Es una **vista de despiece**, no un mueble ensamblado: muestra las piezas, sus medidas y cómo se distribuyen antes de cortar. Three.js se sirve localmente.
 
 ## Propuestas de taller
 
