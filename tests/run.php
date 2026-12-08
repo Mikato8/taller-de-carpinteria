@@ -504,6 +504,10 @@ prueba('Razonamiento: crea cocina y juguete desde una petición', function () {
     afirmar($juguete['tipo'] === 'juguete', 'tipo juguete');
     afirmar(count($juguete['paneles']) >= 3, 'componentes de juguete');
     afirmar($juguete['definicion']['parametros'][0]['clave'] === 'edad', 'parámetro edad');
+    $corteJuguete = PlanEngine::calcular($juguete['definicion']);
+    afirmar($corteJuguete['corte']['resumen']['tableros'] === 1, 'juguete en un solo retazo');
+    afirmar($corteJuguete['corte']['resumen']['area_tableros_m2'] < 0.5, 'retazo pequeño');
+    afirmar($corteJuguete['corte']['tableros'][0]['tipo_stock'] === 'retazo', 'stock de retazo');
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";

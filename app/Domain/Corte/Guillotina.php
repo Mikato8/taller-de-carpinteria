@@ -70,6 +70,43 @@ final class Guillotina
                 return $ab <=> $aa ?: strcmp($a['id'], $b['id']);
             });
 
+            // Si todas las piezas caben en un formato menor, usar un retazo
+            // en vez de comprar una hoja completa.
+            $unico = self::intentarUnTablero($piezas, $sku, $largoTablero, $anchoTablero, $kerf, $orilla);
+            if ($unico !== null) {
+                $unico['tipo_stock'] = 'retazo';
+                $areaTablero = ($unico['largo_mm'] * $unico['ancho_mm']) / 1_000_000;
+                $areaPiezas = 0.0;
+                foreach ($unico['piezas'] as $p) {
+                    $areaPiezas += ($p['largo_mm'] * $p['ancho_mm']) / 1_000_000;
+                }
+                foreach ($unico['cortes'] as $c) {
+                    $metros += $c['largo_mm'] / 1000;
+                }
+                $cortesTotal += count($unico['cortes']);
+                $sobrantes = [];
+                foreach ($unico['libres'] as $libre) {
+                    $w = (int) round($libre['w']);
+                    $h = (int) round($libre['h']);
+                    if ($w >= 200 && $h >= 200) {
+                        $sobrantes[] = [
+                            'x_mm' => (int) round($libre['x']),
+                            'y_mm' => (int) round($libre['y']),
+                            'largo_mm' => $w,
+                            'ancho_mm' => $h,
+                            'area_m2' => round(($w * $h) / 1_000_000, 3),
+                        ];
+                    }
+                }
+                $unico['sobrantes'] = $sobrantes;
+                foreach ($sobrantes as $s) {
+                    $sobrantesTotal += $s['area_m2'];
+                }
+                $unico['desperdicio_pct'] = round($areaTablero > 0 ? max(0, (1 - $areaPiezas / $areaTablero) * 100) : 0, 1);
+                $tableros[] = $unico;
+                continue;
+            }
+
             /** @var list<array{indice:int,material_sku:string,largo_mm:int,ancho_mm:int,piezas:list<array>,cortes:list<array>,libres:list<array>}> $abiertos */
             $abiertos = [];
 
@@ -189,6 +226,84 @@ final class Guillotina
                 'algoritmo' => 'guillotine-2stage-v1',
             ],
         ];
+    }
+
+    /**
+     * Formatos de retazo derivados de la hoja completa, del más pequeño al mayor.
+     * @return list<array{largo_mm:int,ancho_mm:int}>
+     */
+    private static function formatos(int $largo, int $ancho, int $orilla): array
+    {
+        $candidatos = [
+            [(int) floor($largo / 8), (int) floor($ancho / 4)],
+            [(int) floor($largo / 4), (int) floor($ancho / 4)],
+            [(int) floor($largo / 8), (int) floor($ancho / 2)],
+            [(int) floor($largo / 4), (int) floor($ancho / 2)],
+            [(int) floor($largo / 2), (int) floor($ancho / 4)],
+            [(int) floor($largo / 2), (int) floor($ancho / 2)],
+            [(int) floor($largo / 2), $ancho],
+            [$largo, (int) floor($ancho / 2)],
+            [$largo, $ancho],
+        ];
+        $salida = [];
+        foreach ($candidatos as [$w, $h]) {
+            if ($w < 220 || $h < 220) {
+                continue;
+            }
+            if ($w > $largo || $h > $ancho) {
+                continue;
+            }
+            if ($w - 2 * $orilla < 100 || $h - 2 * $orilla < 100) {
+                continue;
+            }
+            $clave = $w . 'x' . $h;
+            $salida[$clave] = ['largo_mm' => $w, 'ancho_mm' => $h];
+        }
+        $salida = array_values($salida);
+        usort($salida, static fn (array $a, array $b): int => ($a['largo_mm'] * $a['ancho_mm']) <=> ($b['largo_mm'] * $b['ancho_mm']));
+        return $salida;
+    }
+
+    /**
+     * Intenta acomodar todas las piezas en un solo tablero de algún formato.
+     * @param list<array<string,mixed>> $piezas
+     * @return array<string,mixed>|null
+     */
+    private static function intentarUnTablero(array $piezas, string $sku, int $largo, int $ancho, float $kerf, int $orilla): ?array
+    {
+        foreach (self::formatos($largo, $ancho, $orilla) as $formato) {
+            $w = $formato['largo_mm'];
+            $h = $formato['ancho_mm'];
+            $utilW = $w - 2 * $orilla;
+            $utilH = $h - 2 * $orilla;
+            $tablero = [
+                'indice' => 0,
+                'material_sku' => $sku,
+                'largo_mm' => $w,
+                'ancho_mm' => $h,
+                'piezas' => [],
+                'cortes' => [],
+                'libres' => [[
+                    'x' => $orilla,
+                    'y' => $orilla,
+                    'w' => $utilW,
+                    'h' => $utilH,
+                ]],
+            ];
+            $colocada = true;
+            foreach ($piezas as $pieza) {
+                $hueco = self::buscarHueco($tablero, $pieza, $kerf);
+                if ($hueco === null) {
+                    $colocada = false;
+                    break;
+                }
+                self::colocar($tablero, $pieza, $hueco, $kerf);
+            }
+            if ($colocada) {
+                return $tablero;
+            }
+        }
+        return null;
     }
 
     /** @param array<string,mixed> $tablero */

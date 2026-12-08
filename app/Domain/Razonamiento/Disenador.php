@@ -219,7 +219,7 @@ final class Disenador
                 ['etiqueta' => 'cuerpo de locomotora', 'cantidad' => '1', 'largo' => (string) $largo, 'ancho' => (string) $ancho, 'espesor' => '18', 'material' => 'cuerpo'],
                 ['etiqueta' => 'vagón', 'cantidad' => '2', 'largo' => (string) ($largo - 20), 'ancho' => (string) $ancho, 'espesor' => '18', 'material' => 'cuerpo'],
                 ['etiqueta' => 'rueda', 'cantidad' => '8', 'largo' => '45', 'ancho' => '45', 'espesor' => '18', 'material' => 'cuerpo'],
-                ['etiqueta' => 'eje', 'cantidad' => '4', 'largo' => (string) ($ancho + 10), 'ancho' => '10', 'espesor' => '10', 'material' => 'cuerpo'],
+                ['etiqueta' => 'eje', 'cantidad' => '4', 'largo' => (string) ($ancho + 10), 'ancho' => '18', 'espesor' => '18', 'material' => 'cuerpo'],
             ],
             'bloques' => [
                 ['etiqueta' => 'cubo', 'cantidad' => (string) (6 + $edad), 'largo' => '50', 'ancho' => '50', 'espesor' => '50', 'material' => 'cuerpo'],
@@ -234,7 +234,7 @@ final class Disenador
                 ['etiqueta' => 'cuerpo de coche', 'cantidad' => '1', 'largo' => (string) $largo, 'ancho' => (string) $ancho, 'espesor' => '18', 'material' => 'cuerpo'],
                 ['etiqueta' => 'cabina', 'cantidad' => '1', 'largo' => (string) ($largo / 2), 'ancho' => '60', 'espesor' => '18', 'material' => 'cuerpo'],
                 ['etiqueta' => 'rueda', 'cantidad' => '4', 'largo' => '45', 'ancho' => '45', 'espesor' => '18', 'material' => 'cuerpo'],
-                ['etiqueta' => 'eje', 'cantidad' => '2', 'largo' => (string) ($ancho + 10), 'ancho' => '10', 'espesor' => '10', 'material' => 'cuerpo'],
+                ['etiqueta' => 'eje', 'cantidad' => '2', 'largo' => (string) ($ancho + 10), 'ancho' => '18', 'espesor' => '18', 'material' => 'cuerpo'],
             ],
         };
         foreach ($piezas as &$pieza) {
