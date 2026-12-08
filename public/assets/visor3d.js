@@ -271,10 +271,13 @@ export function crearVisor(contenedor) {
     medir();
     aplicarCamara();
 
-    function capturar() {
+    function capturar(formato = 'png') {
         try {
             tooltip.hidden = true;
             render();
+            if (formato === 'jpeg') {
+                return renderer.domElement.toDataURL('image/jpeg', 0.88);
+            }
             return renderer.domElement.toDataURL('image/png');
         } catch (error) {
             return null;

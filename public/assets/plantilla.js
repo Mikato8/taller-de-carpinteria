@@ -184,7 +184,7 @@
             const respuesta = await fetch('/api/v1/pdf', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ spec: ultimoSpec, nombre: `Plantilla ${nombre}` }),
+                body: JSON.stringify({ spec: ultimoSpec, nombre: `Plantilla ${nombre}`, imagen_3d: visor?.capturar?.('jpeg') || undefined }),
             });
             if (!respuesta.ok) {
                 const datos = await respuesta.json().catch(() => ({}));

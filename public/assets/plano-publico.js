@@ -122,7 +122,7 @@
             const r = await fetch('/api/v1/pdf', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ spec: ultimoSpec, nombre: body.dataset.nombre }),
+                body: JSON.stringify({ spec: ultimoSpec, nombre: body.dataset.nombre, imagen_3d: visor?.capturar?.('jpeg') || undefined }),
             });
             if (!r.ok) { $('preview-estado').textContent = 'No se pudo generar el PDF.'; return; }
             const blob = await r.blob();

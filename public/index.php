@@ -67,7 +67,7 @@ try {
         }
 
         $cuerpo = (string) file_get_contents('php://input');
-        if (strlen($cuerpo) > 65536) {
+        if (strlen($cuerpo) > 4 * 1024 * 1024) {
             errorApi('GRANDE', 'La especificación es demasiado grande.', 413);
         }
 
@@ -89,7 +89,7 @@ try {
             errorApi('METODO', 'Usa POST para ajustar al hueco.', 405);
         }
         $cuerpo = (string) file_get_contents('php://input');
-        if (strlen($cuerpo) > 65536) {
+        if (strlen($cuerpo) > 4 * 1024 * 1024) {
             errorApi('GRANDE', 'La especificación es demasiado grande.', 413);
         }
         try {
@@ -113,7 +113,7 @@ try {
             errorApi('METODO', 'Usa POST para generar el PDF.', 405);
         }
         $cuerpo = (string) file_get_contents('php://input');
-        if (strlen($cuerpo) > 65536) {
+        if (strlen($cuerpo) > 4 * 1024 * 1024) {
             errorApi('GRANDE', 'La especificación es demasiado grande.', 413);
         }
         try {
@@ -126,13 +126,42 @@ try {
         }
 
         $nombre = trim((string) ($entrada['nombre'] ?? 'Mueble')) ?: 'Mueble';
+        $imagen3d = null;
+        if (isset($entrada['imagen_3d']) && is_string($entrada['imagen_3d'])) {
+            $crudo = $entrada['imagen_3d'];
+            if (preg_match('#^data:image/(png|jpeg);base64,#', $crudo, $coincidencia) === 1) {
+                $coma = strpos($crudo, ',');
+                $binario = $coma !== false ? base64_decode(substr($crudo, $coma + 1), true) : false;
+                $mime = 'image/' . $coincidencia[1];
+                $valido = is_string($binario) && strlen($binario) <= 3 * 1024 * 1024;
+                if ($valido && $mime === 'image/png') {
+                    $valido = str_starts_with($binario, "\x89PNG\r\n\x1a\n");
+                } elseif ($valido && $mime === 'image/jpeg') {
+                    $valido = str_starts_with($binario, "\xFF\xD8\xFF");
+                }
+                if ($valido) {
+                    $temporal = tempnam(sys_get_temp_dir(), 'tallerabierto-3d-');
+                    if ($temporal !== false) {
+                        $rutaTemporal = $temporal . ($mime === 'image/png' ? '.png' : '.jpg');
+                        if (rename($temporal, $rutaTemporal) && file_put_contents($rutaTemporal, $binario) !== false) {
+                            $imagen3d = $rutaTemporal;
+                        } else {
+                            @unlink($temporal);
+                            @unlink($rutaTemporal);
+                        }
+                    }
+                }
+            }
+        }
         $datos = CalculoController::calcular($entrada['spec']);
 
         try {
-            $pdf = Pdf::generar($datos, $nombre);
+            $pdf = Pdf::generar($datos, $nombre, $imagen3d);
         } catch (RuntimeException $e) {
+            if ($imagen3d !== null) @unlink($imagen3d);
             errorApi('PDF', $e->getMessage(), 503);
         }
+        if ($imagen3d !== null) @unlink($imagen3d);
 
         $slug = preg_replace('/[^a-z0-9]+/', '-', strtolower($nombre)) ?: 'mueble';
         header('Content-Type: application/pdf');

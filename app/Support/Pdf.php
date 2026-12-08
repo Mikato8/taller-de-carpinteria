@@ -19,7 +19,7 @@ final class Pdf
     /**
      * @param array<string,mixed> $datos paquete de CalculoController
      */
-    public static function generar(array $datos, string $nombre): string
+    public static function generar(array $datos, string $nombre, ?string $imagen3d = null): string
     {
         $autoload = BASE_PATH . '/vendor/autoload.php';
         if (is_file($autoload)) {
@@ -29,10 +29,11 @@ final class Pdf
             throw new RuntimeException('El generador de PDF no está instalado en el servidor.');
         }
 
-        $html = self::html($datos, $nombre);
+        $html = self::html($datos, $nombre, $imagen3d);
 
         $options = new Options();
-        $options->set('isRemoteEnabled', false);
+        $options->set('isRemoteEnabled', true);
+        $options->set('chroot', $imagen3d !== null && is_file($imagen3d) ? dirname($imagen3d) : sys_get_temp_dir());
         $options->set('defaultFont', 'DejaVu Sans');
         $options->set('dpi', 110);
 
@@ -45,7 +46,7 @@ final class Pdf
     }
 
     /** @param array<string,mixed> $d */
-    private static function html(array $d, string $nombre): string
+    private static function html(array $d, string $nombre, ?string $imagen3d = null): string
     {
         $spec = $d['spec'];
         $c = $d['costos'];
@@ -116,6 +117,9 @@ CSS;
         }
 
         $html .= '<h2>Alzado</h2><div class="plano">' . self::img((string) $d['planos']['alzado']) . '</div>';
+        if ($imagen3d !== null && is_file($imagen3d)) {
+            $html .= '<h2>Vista 3D de piezas</h2><div class="plano"><img src="' . self::e($imagen3d) . '" alt="Vista 3D de piezas" style="width:100%;"></div>';
+        }
 
         $html .= '<div class="page-break"></div><h2>Despiece</h2>';
         $html .= '<table><thead><tr><th>Pieza</th><th>Rol</th><th>Material</th><th>L × A × E (mm)</th><th>Cant.</th><th>Veta</th><th>Canto (m)</th></tr></thead><tbody>';
