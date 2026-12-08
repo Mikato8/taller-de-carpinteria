@@ -18,7 +18,7 @@
         <a class="marca" href="/"><span class="marca-icono" aria-hidden="true"></span>TallerAbierto</a>
         <div class="cabecera-acciones">
             <a class="boton secundario pequeno" href="/razonar">Razonar</a>
-            <a class="boton secundario pequeno" href="/ia/proveedores">IA gratis</a>
+            <?php if (($usuario['rol'] ?? '') === 'admin'): ?><a class="boton secundario pequeno" href="/ia/proveedores">IA gratis</a><?php endif; ?>
             <a class="boton secundario pequeno" href="/conocimiento">Conocimiento</a>
             <?php if ($usuario !== null): ?><span class="usuario"><?= e($usuario['nombre']) ?></span><?php else: ?><a class="boton secundario pequeno" href="/entrar?volver=/ollama">Entrar</a><?php endif; ?>
         </div>

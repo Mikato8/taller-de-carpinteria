@@ -69,6 +69,9 @@ final class ProveedorIaApiController
         if ($usuario === null) {
             errorApi('AUTH', 'Inicia sesión para administrar proveedores.', 401);
         }
+        if (($usuario['rol'] ?? '') !== 'admin') {
+            errorApi('AUTH', 'Solo el administrador puede configurar proveedores de IA.', 403);
+        }
         if (!Csrf::valido($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
             errorApi('CSRF', 'La sesión expiró. Recarga la página.', 419);
         }

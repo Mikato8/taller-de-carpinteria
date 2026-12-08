@@ -48,6 +48,11 @@ final class Auth
         return (int) (self::usuario()['id'] ?? 0);
     }
 
+    public static function esAdmin(): bool
+    {
+        return (self::usuario()['rol'] ?? '') === 'admin';
+    }
+
     public static function intentar(string $correo, string $password): bool
     {
         $st = Database::pdo()->prepare(
