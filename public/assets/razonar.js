@@ -161,6 +161,15 @@
         principal.append(botones);
         cont.append(principal);
 
+        if (d.explicacion) {
+            const extra = bloque('Explicación del modelo local');
+            const p = document.createElement('p');
+            p.className = 'razonar-explicacion';
+            p.textContent = d.explicacion;
+            extra.append(p);
+            cont.append(extra);
+        }
+
         const pasosCaja = bloque('Pasos propuestos');
         const pasos = document.createElement('ol');
         pasos.className = 'razonar-pasos';

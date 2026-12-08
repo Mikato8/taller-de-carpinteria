@@ -49,6 +49,17 @@ En `/conocimiento/dimensiones` puedes marcar medidas extraídas y pulsar **“Cr
 
 No es un mueble terminado: es un puente entre el OCR de los libros y el motor determinista. Las piezas conservan la cita del libro/página en sus notas.
 
+### Modelo local opcional
+
+El razonador funciona sin modelo externo. Si existe un servidor local compatible con OpenAI (Ollama, LM Studio o llama.cpp), configura `LOCAL_LLM_URL`, `LOCAL_LLM_MODEL` y opcionalmente `LOCAL_LLM_TIMEOUT`; el modelo solo **explica y señala riesgos** después de que el plan ya fue calculado y validado. Nunca cambia medidas ni piezas, y si el servidor falla se ignora.
+
+Ejemplo con Ollama:
+
+```bash
+LOCAL_LLM_URL=http://127.0.0.1:11434/v1
+LOCAL_LLM_MODEL=llama3.2:3b
+```
+
 ## Razonamiento de diseño
 
 `/razonar` interpreta una petición libre, descompone el mueble en componentes y genera un plan nuevo. Si la petición es desconocida y el corpus no tiene evidencia suficiente, entra en **modo aprendizaje**: explica qué le falta, sugiere temas y permite registrar una solicitud de libro para ampliar el conocimiento. No elige una plantilla cerrada: aplica reglas de uso, espacio y proporciones para cocina, juguete, mesa, silla, cama, ropero y mueble genérico. Devuelve la traza de razonamiento, piezas, resumen, pasos, citas y un botón para guardarlo como plano editable.

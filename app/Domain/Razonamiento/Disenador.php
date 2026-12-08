@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Razonamiento;
 
 use App\Domain\Biblioteca\Asistente;
+
 use App\Domain\Planos\PlanEngine;
 use InvalidArgumentException;
 
@@ -90,6 +91,7 @@ final class Disenador
             'ancho_mm' => (int) $p['ancho_mm'],
             'espesor_mm' => (int) $p['espesor_mm'],
         ], $paquete['paneles']);
+        $resultado = ModeloLocal::enriquecer($resultado);
 
         return $resultado;
     }
