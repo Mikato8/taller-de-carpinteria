@@ -96,6 +96,15 @@ php -S 127.0.0.1:8080 -t public public/router.php</code></pre>
         </section>
 
         <section class="razonar-caja">
+            <h2>Licencia</h2>
+            <p class="razonar-sub">El código de TallerAbierto es <b>MIT</b>. Los planos, libros y componentes de terceros conservan sus licencias originales. Consulta el aviso completo en el repositorio.</p>
+            <div class="razonar-botones">
+                <a class="boton secundario" href="https://github.com/Mikato8/taller-de-carpinteria/blob/main/LICENSE" target="_blank" rel="noopener">Ver licencia MIT</a>
+                <a class="boton secundario" href="https://github.com/Mikato8/taller-de-carpinteria/blob/main/NOTICE.md" target="_blank" rel="noopener">Aviso de terceros</a>
+            </div>
+        </section>
+
+        <section class="razonar-caja">
             <h2>Verifica que funciona</h2>
             <pre class="ollama-code"><code>curl http://127.0.0.1:11434/api/tags</code></pre>
             <p class="razonar-sub">Luego abre <a href="/razonar">/razonar</a>, haz una petición y busca “Explicación del modelo local”.</p>
