@@ -91,9 +91,9 @@ $fmtBytes = static function (int $bytes): string {
             <section class="biblio-panel">
                 <div class="biblio-panel-cab">
                     <h2>Asistente local</h2>
-                    <span class="biblio-count">RAG · sin modelo externo</span>
+                    <span class="biblio-count">Conocimiento local</span>
                 </div>
-                <p class="biblio-sub">Pregunta por cortes, uniones, materiales, acabados, herramientas o normas. Te devolveré los fragmentos con su fuente y página; no inventa medidas.</p>
+                <p class="biblio-sub">Pregunta por un mueble, una técnica o medidas. Te daré una propuesta de trabajo con materiales, pasos y planos recomendados; las citas quedan como respaldo.</p>
 
                 <form id="consulta-form" class="consulta-form">
                     <label for="pregunta" class="sr-only">Pregunta</label>
@@ -124,7 +124,7 @@ $fmtBytes = static function (int $bytes): string {
     </main>
 
     <footer class="pie">
-        <p>TallerAbierto · Fase 3 · biblioteca local</p>
+        <p>TallerAbierto · conocimiento de carpintería</p>
         <p>Milímetros y pesos mexicanos · no indexar</p>
     </footer>
 

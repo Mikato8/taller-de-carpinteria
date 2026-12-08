@@ -200,6 +200,138 @@
         return articulo;
     }
 
+    function crearPropuesta(p) {
+        const card = document.createElement('article');
+        card.className = 'propuesta-card';
+
+        const eyebrow = document.createElement('p');
+        eyebrow.className = 'propuesta-eyebrow';
+        eyebrow.textContent = 'Propuesta de taller · ' + (p.categoria || 'Taller');
+        const titulo = document.createElement('h2');
+        titulo.textContent = p.titulo || 'Propuesta de trabajo';
+        const intro = document.createElement('p');
+        intro.className = 'propuesta-intro';
+        intro.textContent = p.intro || '';
+        card.append(eyebrow, titulo, intro);
+
+        if ((p.propuestas || []).length) {
+            const h = document.createElement('h3');
+            h.textContent = 'Qué puedes construir';
+            const grid = document.createElement('div');
+            grid.className = 'propuesta-opciones';
+            for (const op of p.propuestas) {
+                const item = document.createElement('div');
+                item.className = 'propuesta-opcion';
+                const b = document.createElement('b');
+                b.textContent = op.nombre;
+                const d = document.createElement('span');
+                d.textContent = op.descripcion;
+                const nivel = document.createElement('small');
+                nivel.textContent = op.dificultad || '';
+                item.append(b, d, nivel);
+                if (op.clave) {
+                    const a = document.createElement('a');
+                    a.href = '/plantilla?clave=' + encodeURIComponent(op.clave);
+                    a.textContent = 'Abrir plano →';
+                    a.target = '_blank';
+                    a.rel = 'noopener';
+                    item.append(a);
+                }
+                grid.append(item);
+            }
+            card.append(h, grid);
+        }
+
+        if ((p.materiales || []).length || (p.herramientas || []).length) {
+            const grid = document.createElement('div');
+            grid.className = 'propuesta-doble';
+            for (const [tituloLista, lista] of [['Materiales', p.materiales || []], ['Herramientas', p.herramientas || []]]) {
+                const bloque = document.createElement('div');
+                const h = document.createElement('h3');
+                h.textContent = tituloLista;
+                const ul = document.createElement('ul');
+                for (const item of lista) {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    ul.append(li);
+                }
+                bloque.append(h, ul);
+                grid.append(bloque);
+            }
+            card.append(grid);
+        }
+
+        if ((p.pasos || []).length) {
+            const h = document.createElement('h3');
+            h.textContent = 'Pasos propuestos';
+            const ol = document.createElement('ol');
+            ol.className = 'propuesta-pasos';
+            for (const paso of p.pasos) {
+                const li = document.createElement('li');
+                li.textContent = paso;
+                ol.append(li);
+            }
+            card.append(h, ol);
+        }
+
+        if ((p.plantillas || []).length) {
+            const h = document.createElement('h3');
+            h.textContent = 'Planos recomendados';
+            const grid = document.createElement('div');
+            grid.className = 'propuesta-planos';
+            for (const plan of p.plantillas) {
+                const a = document.createElement('a');
+                a.href = '/plantilla?clave=' + encodeURIComponent(plan.clave);
+                a.target = '_blank';
+                a.rel = 'noopener';
+                const b = document.createElement('b');
+                b.textContent = plan.nombre;
+                const s = document.createElement('span');
+                s.textContent = plan.dimensiones.ancho_mm + ' × ' + plan.dimensiones.alto_mm + ' × ' + plan.dimensiones.fondo_mm + ' mm';
+                a.append(b, s);
+                grid.append(a);
+            }
+            card.append(h, grid);
+        }
+
+        if ((p.seguridad || []).length) {
+            const aviso = document.createElement('div');
+            aviso.className = 'propuesta-seguridad';
+            const h = document.createElement('b');
+            h.textContent = 'Seguridad';
+            const ul = document.createElement('ul');
+            for (const item of p.seguridad) {
+                const li = document.createElement('li');
+                li.textContent = item;
+                ul.append(li);
+            }
+            aviso.append(h, ul);
+            card.append(aviso);
+        }
+
+        if ((p.medidas || []).length) {
+            const pista = document.createElement('p');
+            pista.className = 'propuesta-medidas';
+            pista.textContent = 'Medidas de referencia: ' + p.medidas.join(' · ');
+            card.append(pista);
+        }
+
+        const acciones = document.createElement('p');
+        acciones.className = 'propuesta-acciones';
+        const plan = document.createElement('a');
+        plan.className = 'boton secundario pequeno';
+        plan.href = '/plantillas';
+        plan.textContent = 'Ver biblioteca de planos';
+        const crear = document.createElement('a');
+        crear.className = 'boton pequeno';
+        crear.href = '/planes/editor';
+        crear.textContent = 'Crear mi plano';
+        acciones.append(plan, crear);
+        card.append(acciones);
+
+        return card;
+    }
+
     async function consultar(evento) {
         evento.preventDefault();
         const pregunta = $('pregunta').value.trim();
@@ -232,8 +364,20 @@
 
             const resultado = datos.datos;
             estado('consulta-estado', resultado.respuesta);
-            for (const fragmento of resultado.resultados) {
-                $('resultados').append(crearResultado(fragmento, resultado.evento_id));
+            const contenedor = $('resultados');
+            if (resultado.propuesta) {
+                contenedor.append(crearPropuesta(resultado.propuesta));
+            }
+            if ((resultado.resultados || []).length) {
+                const detalles = document.createElement('details');
+                detalles.className = 'resultados-fuentes';
+                const resumen = document.createElement('summary');
+                resumen.textContent = 'Ver fragmentos y fuentes (' + resultado.resultados.length + ')';
+                detalles.append(resumen);
+                for (const fragmento of resultado.resultados) {
+                    detalles.append(crearResultado(fragmento, resultado.evento_id));
+                }
+                contenedor.append(detalles);
             }
         } catch (error) {
             estado('consulta-estado', 'Error de red al consultar la biblioteca.', true);

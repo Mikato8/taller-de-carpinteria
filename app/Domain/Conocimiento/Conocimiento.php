@@ -80,6 +80,39 @@ final class Conocimiento
         return $st->fetchAll();
     }
 
+    /** @return list<array<string,mixed>> */
+    public static function piezas(string $consulta = '', int $limite = 150): array
+    {
+        $pdo = Database::pdo();
+        $driver = (string) $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
+        $like = $driver === 'pgsql' ? 'ILIKE' : 'LIKE';
+        $sql = 'SELECT id, fuente_nombre, pagina, nombre, cantidad, largo_mm, ancho_mm, espesor_mm, confianza, contexto
+                FROM corpus_piezas';
+        $params = [];
+        if ($consulta !== '') {
+            $sql .= ' WHERE nombre ' . $like . ' ? OR fuente_nombre ' . $like . ' ? OR contexto ' . $like . ' ?';
+            $params = ['%' . $consulta . '%', '%' . $consulta . '%', '%' . $consulta . '%'];
+        }
+        $sql .= ' ORDER BY id DESC LIMIT ' . max(1, min(250, $limite));
+        $st = $pdo->prepare($sql);
+        $st->execute($params);
+        return $st->fetchAll();
+    }
+
+    /** @param list<int> $ids @return list<array<string,mixed>> */
+    public static function piezasPorIds(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        if ($ids === []) return [];
+        $marcadores = implode(',', array_fill(0, count($ids), '?'));
+        $st = Database::pdo()->prepare(
+            "SELECT id, fuente_nombre, pagina, nombre, cantidad, largo_mm, ancho_mm, espesor_mm, confianza, contexto
+             FROM corpus_piezas WHERE id IN ({$marcadores}) ORDER BY id"
+        );
+        $st->execute($ids);
+        return $st->fetchAll();
+    }
+
     /** @return array{dimensiones:int,fuentes:int,numericas:int,planos:int,corpus:int} */
     public static function estadisticas(): array
     {

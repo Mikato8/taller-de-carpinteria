@@ -66,6 +66,32 @@ final class PlanosController
         redirect('/planes/editor?id=' . $guardado['id']);
     }
 
+    public static function desdePiezas(): never
+    {
+        $usuario = Auth::usuario();
+        if ($usuario === null) {
+            redirect('/entrar?volver=' . urlencode('/conocimiento/piezas'));
+        }
+        if (!Csrf::valido($_POST['_csrf'] ?? null)) {
+            http_response_code(419);
+            require BASE_PATH . '/views/error.php';
+            exit;
+        }
+
+        $ids = array_map('intval', (array) ($_POST['pieza'] ?? []));
+        $filas = Conocimiento::piezasPorIds($ids);
+        try {
+            if ($filas === []) {
+                throw new \InvalidArgumentException('Selecciona al menos una pieza para crear el borrador.');
+            }
+            $definicion = PlanSpec::desdePiezas($filas);
+            $guardado = PlanRepository::guardar($usuario['id'], null, $definicion, false);
+        } catch (\Throwable $e) {
+            redirect('/conocimiento/piezas?error=' . urlencode($e->getMessage()));
+        }
+        redirect('/planes/editor?id=' . $guardado['id']);
+    }
+
     public static function publico(): never
     {
         $clave = preg_replace('/[^a-z0-9-]/', '', strtolower((string) ($_GET['clave'] ?? ''))) ?? '';

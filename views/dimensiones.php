@@ -22,6 +22,7 @@
         <a class="marca" href="/"><span class="marca-icono" aria-hidden="true"></span>TallerAbierto</a>
         <div class="cabecera-acciones">
             <a class="boton secundario pequeno" href="/conocimiento">Conocimiento</a>
+            <a class="boton secundario pequeno" href="/conocimiento/piezas">Piezas</a>
             <a class="boton secundario pequeno" href="/plantillas">Planos</a>
             <?php if ($usuario !== null): ?><span class="usuario"><?= e($usuario['nombre']) ?></span><?php endif; ?>
         </div>
@@ -58,6 +59,7 @@
             <p class="conocimiento-error"><?= e((string) $_GET['error']) ?></p>
         <?php endif; ?>
 
+        <p class="conocimiento-aviso">También puedes revisar las <a href="/conocimiento/piezas">piezas ya agrupadas</a>.</p>
         <p class="conocimiento-conteo"><?= count($filas) ?> medidas visibles<?= $q !== '' ? ' para «' . e($q) . '»' : '' ?>. Marca las que quieras convertir en piezas.</p>
 
         <form method="post" action="/planes/desde-dimensiones" class="dimensiones-form">

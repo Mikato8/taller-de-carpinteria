@@ -19,6 +19,16 @@ final class ConocimientoController
         exit;
     }
 
+    public static function piezas(): never
+    {
+        $q = trim((string) ($_GET['q'] ?? ''));
+        $filas = Conocimiento::piezas($q, 200);
+        $estadisticas = Conocimiento::estadisticas();
+        $usuario = Auth::usuario();
+        require BASE_PATH . '/views/piezas.php';
+        exit;
+    }
+
     public static function dimensiones(): never
     {
         $q = trim((string) ($_GET['q'] ?? ''));

@@ -301,6 +301,14 @@ try {
         ConocimientoController::index();
     }
 
+    if ($ruta === '/conocimiento/piezas') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para ver piezas.', 405);
+        }
+        ConocimientoController::piezas();
+    }
+
     if ($ruta === '/conocimiento/dimensiones') {
         if ($metodo !== 'GET') {
             header('Allow: GET');
@@ -331,6 +339,14 @@ try {
             errorApi('METODO', 'Usa POST para crear el borrador.', 405);
         }
         PlanosController::desdeDimensiones();
+    }
+
+    if ($ruta === '/planes/desde-piezas') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para crear el borrador.', 405);
+        }
+        PlanosController::desdePiezas();
     }
 
     if ($ruta === '/plano') {

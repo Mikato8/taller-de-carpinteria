@@ -58,6 +58,7 @@
                     <a href="/conocimiento?q=barniz%20al%20agua">Barniz al agua</a>
                     <a href="/conocimiento?q=melamina%20cocina">Melamina para cocina</a>
                     <a href="/conocimiento?q=torno%20de%20madera">Torno de madera</a>
+                    <a href="/conocimiento/piezas">Piezas agrupadas</a>
                 </div>
                 <p class="conocimiento-aviso">También puedes ver las <a href="/conocimiento/dimensiones">medidas extraídas de los libros</a> para llevarlas a un plano.</p>
             </section>

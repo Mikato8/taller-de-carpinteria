@@ -14,7 +14,7 @@ use InvalidArgumentException;
 final class Asistente
 {
     /**
-     * @return array{evento_id:int,respuesta:string,resultados:list<array<string,mixed>>,aprendido:bool}
+     * @return array{evento_id:int,respuesta:string,resultados:list<array<string,mixed>>,propuesta:array<string,mixed>,aprendido:bool}
      */
     public static function consultar(?int $usuarioId, string $pregunta): array
     {
@@ -28,9 +28,10 @@ final class Asistente
 
         $inicio = hrtime(true);
         $resultados = self::buscar($usuarioId, $pregunta);
+        $propuesta = Propuestas::para($pregunta, $resultados);
         $respuesta = $resultados === []
-            ? 'No encontré nada en la biblioteca. Sube el manual o prueba con otras palabras.'
-            : 'Encontré ' . count($resultados) . ' fragmentos. Revisa la fuente y la página; si la respuesta no está, corrige o sube el manual.';
+            ? 'No encontré fragmentos en la biblioteca, pero te dejo una propuesta de trabajo y puedes subir el manual que falte.'
+            : (string) $propuesta['respuesta'];
 
         $pdo = Database::pdo();
         $fragmentos = array_map(
@@ -64,6 +65,7 @@ final class Asistente
             'evento_id' => $eventoId,
             'respuesta' => $respuesta,
             'resultados' => $resultados,
+            'propuesta' => $propuesta,
             'aprendido' => false,
         ];
     }

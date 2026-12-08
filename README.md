@@ -49,6 +49,12 @@ En `/conocimiento/dimensiones` puedes marcar medidas extraídas y pulsar **“Cr
 
 No es un mueble terminado: es un puente entre el OCR de los libros y el motor determinista. Las piezas conservan la cita del libro/página en sus notas.
 
+## Propuestas de taller
+
+El asistente de `/biblioteca` ya no responde con fragmentos crudos: detecta el tema (juguetes, silla, mesa, cama, almacenaje, uniones, acabados, medidas o herramientas), arma una **propuesta local** con qué construir, materiales, herramientas, pasos, seguridad, medidas de referencia y planos recomendados. Las citas de los libros quedan en un desplegable de respaldo.
+
+También se agruparon listas de despiece en `corpus_piezas`: nombre, cantidad y tres medidas. En `/conocimiento/piezas` puedes seleccionarlas y crear un borrador editable con cantidades reales.
+
 ## Centro de conocimiento
 
 `/conocimiento` es la cara pública del corpus global: busca técnicas y medidas en 45,000+ fragmentos con cita de libro y página. `/conocimiento/dimensiones` muestra las medidas extraídas de forma estructurada (`corpus_dimensiones`), con filtro por tipo. Los planos de la biblioteca incluyen referencias de los libros.

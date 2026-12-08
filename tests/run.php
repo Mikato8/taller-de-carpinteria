@@ -6,9 +6,11 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Domain\Ajustador;
 use App\Domain\Biblioteca\Extractor;
+use App\Domain\Biblioteca\Propuestas;
 use App\Domain\Biblioteca\Fragmentador;
 use App\Domain\Catalogo;
 use App\Domain\Corte\Guillotina;
+use App\Domain\Conocimiento\AgrupadorPiezas;
 use App\Domain\Conocimiento\Dimensiones;
 use App\Domain\Costos\Calculadora;
 use App\Domain\Ensamble\Generador as Ensamble;
@@ -434,6 +436,21 @@ prueba('PlanSpec: convierte medidas en borrador editable', function () {
     afirmar(count($paquete['paneles']) === 3, 'paneles del borrador');
     afirmar($paquete['corte']['resumen']['tableros'] > 0, 'corte del borrador');
     afirmar($paquete['costos']['costo_directo_mxn'] > 0, 'costo del borrador');
+});
+
+prueba('Piezas: agrupa nombre, cantidad y medidas', function () {
+    $piezas = AgrupadorPiezas::extraer('2 patas delanteras 44 3,5 3,5');
+    afirmar(count($piezas) === 1, 'una pieza');
+    afirmar($piezas[0]['nombre'] === 'patas delanteras', 'nombre de pieza');
+    afirmar($piezas[0]['largo_mm'] === 440 && $piezas[0]['ancho_mm'] === 35 && $piezas[0]['espesor_mm'] === 35, 'medidas de pieza');
+});
+
+prueba('Propuestas: consulta libre genera plan de trabajo', function () {
+    $p = Propuestas::para('Juguetes para niños', []);
+    afirmar($p['titulo'] === 'Juguetes de madera para niños', 'título de propuesta');
+    afirmar(count($p['propuestas']) >= 3, 'opciones de propuesta');
+    afirmar(count($p['pasos']) >= 4, 'pasos de propuesta');
+    afirmar($p['seguridad'] !== [], 'seguridad de propuesta');
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";
