@@ -110,7 +110,7 @@
                     <tr><td>LLM7.io</td><td>https://api.llm7.io/v1</td><td>Sin clave para modelos gratuitos</td></tr>
                     <tr><td>OVHcloud AI Endpoints</td><td>https://oai.endpoints.kepler.ai.cloud.ovh.net/v1</td><td>Nivel anónimo, 2 RPM</td></tr>
                     <tr><td>NVIDIA NIM</td><td>https://integrate.api.nvidia.com/v1</td><td>Preset incluido; modelos limitados o saturados</td></tr>
-                    <tr><td>Cohere</td><td>https://api.cohere.ai/compatibility/v1</td><td>Clave Trial, 1,000 llamadas/mes</td></tr>
+                    <tr><td>Cohere</td><td>https://api.cohere.ai/compatibility/v1</td><td>Preset incluido; Trial 1,000 llamadas/mes</td></tr>
                     <tr><td>Groq</td><td>https://api.groq.com/openai/v1</td><td>Nivel gratuito</td></tr>
                 </tbody>
             </table>

@@ -32,6 +32,12 @@ final class ProveedorIA
                 'clave' => 'https://openrouter.ai/keys',
                 'nota' => 'Usa solo modelos con sufijo :free. Revisa límites diarios.',
             ],
+            'cohere' => [
+                'nombre' => 'Cohere',
+                'modelo' => 'command-a-03-2025',
+                'clave' => 'https://dashboard.cohere.com/api-keys',
+                'nota' => 'Clave Trial: 1,000 llamadas al mes y 20 RPM. Uso no comercial.',
+            ],
             'nvidia' => [
                 'nombre' => 'NVIDIA NIM',
                 'modelo' => 'minimaxai/minimax-m3.1-flash',
@@ -162,7 +168,7 @@ final class ProveedorIA
         }
 
         $headers = ['Content-Type: application/json'];
-        if ($proveedor === 'nvidia') {
+        if ($proveedor === 'nvidia' || $proveedor === 'cohere') {
             $headers[] = 'Authorization: Bearer ' . $clave;
             $payload = [
                 'model' => $modelo,
@@ -174,7 +180,10 @@ final class ProveedorIA
                     ['role' => 'user', 'content' => $prompt],
                 ],
             ];
-            return self::enviar('https://integrate.api.nvidia.com/v1/chat/completions', $headers, $payload, false, 70);
+            $url = $proveedor === 'nvidia'
+                ? 'https://integrate.api.nvidia.com/v1/chat/completions'
+                : 'https://api.cohere.ai/compatibility/v1/chat/completions';
+            return self::enviar($url, $headers, $payload, false, $proveedor === 'nvidia' ? 70 : 60);
         }
         if ($proveedor === 'custom') {
             $base = rtrim((string) $baseUrl, '/');
