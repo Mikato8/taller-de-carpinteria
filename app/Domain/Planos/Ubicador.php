@@ -16,12 +16,14 @@ final class Ubicador
     public static function asignar(array $paneles): array
     {
         $hayPosiciones = false;
-        foreach ($paneles as $panel) {
+        $numero = 1;
+        foreach ($paneles as &$panel) {
+            $panel['numero'] = $numero++;
             if (($panel['posiciones'] ?? []) !== []) {
                 $hayPosiciones = true;
-                break;
             }
         }
+        unset($panel);
         if ($hayPosiciones) {
             return $paneles;
         }

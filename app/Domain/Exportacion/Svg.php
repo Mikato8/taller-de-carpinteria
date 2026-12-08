@@ -259,6 +259,39 @@ final class Svg
      * Mapa de corte de un tablero.
      * @param array<string,mixed> $tablero
      */
+    /**
+     * Ficha técnica de una pieza con su diagrama y medidas.
+     * @param array<string,mixed> $pieza
+     */
+    public static function pieza(array $pieza): string
+    {
+        $largo = max(1, (int) ($pieza['largo_mm'] ?? 1));
+        $ancho = max(1, (int) ($pieza['ancho_mm'] ?? 1));
+        $espesor = max(1, (int) ($pieza['espesor_mm'] ?? 1));
+        $numero = isset($pieza['numero']) ? (int) $pieza['numero'] : 0;
+        $nombre = (string) ($pieza['etiqueta'] ?? 'Pieza');
+        $margen = 62;
+        $escala = min((500 - 2 * $margen) / $largo, (250 - 2 * $margen) / $ancho);
+        $w = $largo * $escala;
+        $h = $ancho * $escala;
+        $x = 250 - $w / 2;
+        $y = 120 - $h / 2;
+        $svg = [];
+        $svg[] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 250" width="500" height="250" role="img" aria-label="Pieza">';
+        $svg[] = '<rect width="500" height="250" fill="#fffaf2"/>';
+        $svg[] = sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#f3e2cc" stroke="#241a12" stroke-width="2"/>', $x, $y, $w, $h);
+        $svg[] = '<g stroke="#b45309" stroke-width="1" fill="#b45309" font-family="ui-monospace, monospace" font-size="12">';
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x, $y + $h + 22, $x + $w, $y + $h + 22);
+        $svg[] = sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" stroke="none">%d mm</text>', $x + $w / 2, $y + $h + 38, $largo);
+        $svg[] = sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', $x - 26, $y, $x - 26, $y + $h);
+        $svg[] = sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" transform="rotate(-90 %.1f %.1f)" stroke="none">%d mm</text>', $x - 38, $y + $h / 2, $x - 38, $y + $h / 2, $ancho);
+        $svg[] = '</g>';
+        $svg[] = '<text x="20" y="26" font-family="ui-monospace, monospace" font-size="13" fill="#241a12">#' . $numero . ' · ' . self::esc(mb_strimwidth($nombre, 0, 38, '…')) . '</text>';
+        $svg[] = '<text x="20" y="44" font-family="ui-monospace, monospace" font-size="10" fill="#6f5b4a">' . $largo . ' × ' . $ancho . ' × ' . $espesor . ' mm · canto ' . number_format(((int) ($pieza['cantos_mm'] ?? 0) * (int) ($pieza['cantidad'] ?? 1)) / 1000, 2) . ' m</text>';
+        $svg[] = '</svg>';
+        return implode("\n", $svg);
+    }
+
     public static function corte(array $tablero): string
     {
         $largo = (int) $tablero['largo_mm'];
@@ -290,7 +323,8 @@ final class Svg
                 $fill
             );
             if ($pw > 64 && $ph > 30) {
-                $label = self::esc(mb_strimwidth((string) $pieza['etiqueta'], 0, 18, '…'));
+                $prefijo = isset($pieza['numero']) ? '#' . (int) $pieza['numero'] . ' ' : '';
+                $label = self::esc(mb_strimwidth($prefijo . (string) $pieza['etiqueta'], 0, 22, '…'));
                 $svg[] = sprintf(
                     '<text x="%.1f" y="%.1f" font-family="ui-monospace, monospace" font-size="9" fill="#241a12" text-anchor="middle">%s</text>',
                     $px + $pw / 2,

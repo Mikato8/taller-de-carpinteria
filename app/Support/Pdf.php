@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Domain\Catalogo;
+use App\Domain\Exportacion\Svg;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use RuntimeException;
@@ -90,6 +91,12 @@ th { font-size: 7.2pt; text-transform: uppercase; letter-spacing: 0.4pt; color: 
 .aviso b { display: block; margin-bottom: 0.6mm; }
 .disclaimer { margin-top: 5mm; padding-top: 2mm; border-top: 0.5pt solid #ddd2c2; color: #6f5b4a; font-size: 7.2pt; line-height: 1.35; }
 .pie-doc { position: fixed; bottom: -12mm; left: 0; right: 0; color: #8a7561; font-size: 7pt; text-align: center; }
+.ficha { width: 100%; border: 0.5pt solid #ddd2c2; margin-bottom: 4mm; page-break-inside: avoid; }
+.ficha td { vertical-align: top; padding: 2mm; }
+.ficha .ficha-img { width: 58%; text-align: center; }
+.ficha .ficha-img img { width: 100%; max-width: 96mm; }
+.ficha .ficha-datos { width: 42%; font-size: 8.2pt; line-height: 1.45; }
+.ficha .ficha-datos b { font-size: 10pt; }
 CSS;
 
         $html = '<html><head><meta charset="utf-8"><style>' . $estilo . '</style></head><body>';
@@ -122,9 +129,10 @@ CSS;
         }
 
         $html .= '<div class="page-break"></div><h2>Despiece</h2>';
-        $html .= '<table><thead><tr><th>Pieza</th><th>Rol</th><th>Material</th><th>L × A × E (mm)</th><th>Cant.</th><th>Veta</th><th>Canto (m)</th></tr></thead><tbody>';
-        foreach ($d['paneles'] as $p) {
-            $html .= '<tr><td><b>' . self::e((string) $p['etiqueta']) . '</b></td>'
+        $html .= '<table><thead><tr><th>#</th><th>Pieza</th><th>Rol</th><th>Material</th><th>L × A × E (mm)</th><th>Cant.</th><th>Veta</th><th>Canto (m)</th></tr></thead><tbody>';
+        foreach ($d['paneles'] as $indice => $p) {
+            $numero = isset($p['numero']) ? (int) $p['numero'] : $indice + 1;
+            $html .= '<tr><td class="num">' . $numero . '</td><td><b>' . self::e((string) $p['etiqueta']) . '</b></td>'
                 . '<td>' . self::e((string) $p['rol']) . '</td>'
                 . '<td>' . self::e((string) $p['material_sku']) . '</td>'
                 . '<td class="num">' . (int) $p['largo_mm'] . ' × ' . (int) $p['ancho_mm'] . ' × ' . (int) $p['espesor_mm'] . '</td>'
@@ -133,6 +141,18 @@ CSS;
                 . '<td class="num">' . number_format(((int) $p['cantos_mm'] * (int) $p['cantidad']) / 1000, 2) . '</td></tr>';
         }
         $html .= '</tbody></table>';
+
+        $html .= '<div class="page-break"></div><h2>Fichas de pieza</h2>';
+        foreach ($d['paneles'] as $indice => $p) {
+            $numero = isset($p['numero']) ? (int) $p['numero'] : $indice + 1;
+            $html .= '<table class="ficha"><tr><td class="ficha-img">' . self::img(Svg::pieza($p)) . '</td><td class="ficha-datos">'
+                . '<b>#' . $numero . ' · ' . self::e((string) $p['etiqueta']) . '</b><br>'
+                . 'Largo × ancho × espesor: ' . (int) $p['largo_mm'] . ' × ' . (int) $p['ancho_mm'] . ' × ' . (int) $p['espesor_mm'] . ' mm<br>'
+                . 'Cantidad: ' . (int) $p['cantidad'] . ' · Material: ' . self::e((string) $p['material_sku']) . '<br>'
+                . 'Veta: ' . self::e((string) $p['veta']) . ' · Canto: ' . number_format(((int) $p['cantos_mm'] * (int) $p['cantidad']) / 1000, 2) . ' m'
+                . (!empty($p['notas']) ? '<br><i>' . self::e((string) $p['notas']) . '</i>' : '')
+                . '</td></tr></table>';
+        }
 
         $html .= '<h2>Resumen de corte</h2><table><tbody>'
             . '<tr><td>Tableros</td><td class="num">' . (int) $r['tableros'] . '</td></tr>'

@@ -246,10 +246,11 @@ export function crearVisor(contenedor) {
         const panel = impactos[0].object.userData.panel || {};
         const dim = panel.dim || { dx: 0, dy: 0, dz: 0 };
         const nombre = panel.etiqueta || 'Pieza';
+        const numero = panel.numero ? '#' + panel.numero + ' · ' : '';
         const largo = Math.round(dim.dx || panel.largo_mm || 0);
         const ancho = Math.round(dim.dz || panel.ancho_mm || 0);
         const espesor = Math.round(dim.dy || panel.espesor_mm || 0);
-        tooltip.textContent = `${nombre} · ${largo} × ${ancho} × ${espesor} mm`;
+        tooltip.textContent = `${numero}${nombre} · ${largo} × ${ancho} × ${espesor} mm`;
         const x = Math.min(rect.width - 220, Math.max(8, evento.clientX - rect.left + 12));
         const y = Math.max(8, evento.clientY - rect.top - 36);
         tooltip.style.left = `${x}px`;
