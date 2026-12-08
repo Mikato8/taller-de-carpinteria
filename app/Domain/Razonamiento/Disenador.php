@@ -35,7 +35,7 @@ final class Disenador
         }
 
         if (!$conocido && count($evidencias) < 2) {
-            return [
+            $aprendizaje = [
                 'modo' => 'aprendizaje',
                 'titulo' => 'Necesito aprender sobre «' . $brief['objeto'] . '»',
                 'tipo' => $brief['tipo'],
@@ -55,6 +55,10 @@ final class Disenador
                 ],
                 'citas' => [],
             ];
+            if ($usuarioId !== null) {
+                $aprendizaje = \App\Domain\IA\ModeloExterno::orientar($usuarioId, $aprendizaje);
+            }
+            return $aprendizaje;
         }
 
         $resultado = match ($brief['tipo']) {
@@ -92,6 +96,9 @@ final class Disenador
             'espesor_mm' => (int) $p['espesor_mm'],
         ], $paquete['paneles']);
         $resultado = ModeloLocal::enriquecer($resultado);
+        if ($usuarioId !== null) {
+            $resultado = \App\Domain\IA\ModeloExterno::enriquecer($usuarioId, $resultado);
+        }
 
         return $resultado;
     }

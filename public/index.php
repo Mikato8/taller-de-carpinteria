@@ -8,6 +8,7 @@ use App\Controllers\Api\BocetoApiController;
 use App\Controllers\Api\DiagnosticoApiController;
 use App\Controllers\Api\PlanosApiController;
 use App\Controllers\Api\RazonamientoApiController;
+use App\Controllers\Api\ProveedorIaApiController;
 use App\Controllers\Api\DisenoApiController;
 use App\Controllers\AuthController;
 use App\Controllers\BibliotecaController;
@@ -17,6 +18,7 @@ use App\Controllers\PlantillasController;
 use App\Controllers\PlanosController;
 use App\Controllers\RazonamientoController;
 use App\Controllers\OllamaController;
+use App\Controllers\ProveedorIaController;
 use App\Controllers\ConocimientoController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
@@ -411,6 +413,46 @@ try {
             errorApi('METODO', 'Usa POST para solicitar conocimiento.', 405);
         }
         RazonamientoApiController::solicitar();
+    }
+
+    if ($ruta === '/ia/proveedores') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir proveedores.', 405);
+        }
+        ProveedorIaController::index();
+    }
+
+    if ($ruta === '/api/v1/ia/proveedores') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para guardar un proveedor.', 405);
+        }
+        ProveedorIaApiController::guardar();
+    }
+
+    if (preg_match('#^/api/v1/ia/proveedores/([0-9]+)/probar$#', $ruta, $m) === 1) {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para probar el proveedor.', 405);
+        }
+        ProveedorIaApiController::probar((int) $m[1]);
+    }
+
+    if (preg_match('#^/api/v1/ia/proveedores/([0-9]+)/activar$#', $ruta, $m) === 1) {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para activar el proveedor.', 405);
+        }
+        ProveedorIaApiController::activar((int) $m[1]);
+    }
+
+    if (preg_match('#^/api/v1/ia/proveedores/([0-9]+)$#', $ruta, $m) === 1) {
+        if ($metodo !== 'DELETE') {
+            header('Allow: DELETE');
+            errorApi('METODO', 'Usa DELETE para eliminar el proveedor.', 405);
+        }
+        ProveedorIaApiController::eliminar((int) $m[1]);
     }
 
     if ($ruta === '/ollama') {

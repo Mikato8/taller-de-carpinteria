@@ -21,6 +21,7 @@
             <a class="boton secundario pequeno" href="/plantillas">Planos</a>
             <a class="boton secundario pequeno" href="/conocimiento">Conocimiento</a>
             <a class="boton secundario pequeno" href="/ollama">Ollama local</a>
+            <a class="boton secundario pequeno" href="/ia/proveedores">IA gratis</a>
             <a class="boton secundario pequeno" href="/biblioteca">Asistente</a>
             <?php if ($usuario !== null): ?><span class="usuario"><?= e($usuario['nombre']) ?></span><?php else: ?><a class="boton secundario pequeno" href="/entrar?volver=/razonar">Entrar</a><?php endif; ?>
         </div>

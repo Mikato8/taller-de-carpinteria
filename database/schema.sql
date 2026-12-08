@@ -699,3 +699,18 @@ CREATE TABLE IF NOT EXISTS solicitudes_conocimiento (
     creado_en   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     CONSTRAINT fk_solicitudes_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Claves de proveedores de IA gratuitos (MariaDB)
+CREATE TABLE IF NOT EXISTS proveedores_ia (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id      BIGINT UNSIGNED NOT NULL,
+    proveedor       VARCHAR(30) NOT NULL,
+    etiqueta        VARCHAR(120) NOT NULL,
+    modelo          VARCHAR(120) NOT NULL,
+    clave_cifrada   TEXT NOT NULL,
+    clave_ultimos   VARCHAR(8) NOT NULL,
+    activo          TINYINT NOT NULL DEFAULT 0,
+    creado_en       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    actualizado_en  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    CONSTRAINT fk_proveedores_ia_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

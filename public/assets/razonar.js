@@ -80,6 +80,24 @@
         }
         caja.append(hTemas, ul);
 
+        if (d.orientacion_externa) {
+            const extra = document.createElement('div');
+            extra.className = 'razonar-orientacion-externa';
+            const titulo = document.createElement('h3');
+            titulo.textContent = 'Refuerzo externo' + (d.proveedor_externo ? ': ' + d.proveedor_externo : '');
+            const texto = document.createElement('p');
+            texto.className = 'razonar-explicacion';
+            texto.textContent = d.orientacion_externa;
+            extra.append(titulo, texto);
+            caja.append(extra);
+        }
+        if (d.externo_error) {
+            const error = document.createElement('p');
+            error.className = 'razonar-aviso';
+            error.textContent = d.externo_error;
+            caja.append(error);
+        }
+
         const acciones = document.createElement('div');
         acciones.className = 'razonar-botones';
         const botonSolicitar = document.createElement('button');
@@ -162,12 +180,29 @@
         cont.append(principal);
 
         if (d.explicacion) {
-            const extra = bloque('Explicación del modelo local');
+            const titulo = d.proveedor_externo && !d.modelo_local
+                ? 'Razonamiento externo: ' + d.proveedor_externo
+                : 'Explicación del modelo local';
+            const extra = bloque(titulo);
             const p = document.createElement('p');
             p.className = 'razonar-explicacion';
             p.textContent = d.explicacion;
             extra.append(p);
             cont.append(extra);
+        }
+        if (d.explicacion_externa && d.explicacion_externa !== d.explicacion) {
+            const extra = bloque('Refuerzo externo: ' + (d.proveedor_externo || 'proveedor'));
+            const p = document.createElement('p');
+            p.className = 'razonar-explicacion';
+            p.textContent = d.explicacion_externa;
+            extra.append(p);
+            cont.append(extra);
+        }
+        if (d.externo_error) {
+            const error = document.createElement('p');
+            error.className = 'razonar-aviso';
+            error.textContent = d.externo_error;
+            cont.append(error);
         }
 
         const pasosCaja = bloque('Pasos propuestos');

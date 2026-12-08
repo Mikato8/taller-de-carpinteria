@@ -60,6 +60,10 @@ LOCAL_LLM_URL=http://127.0.0.1:11434/v1
 LOCAL_LLM_MODEL=llama3.2:3b
 ```
 
+## IA gratis por API key
+
+`/ia/proveedores` permite guardar claves cifradas de proveedores con nivel gratuito (Gemini, Groq y OpenRouter). Se usan **solo para reforzar el razonamiento**: supuestos, riesgos y comprobaciones; nunca cambian medidas, piezas ni costos. Requiere `APP_KEY` válida en el entorno.
+
 ## Guía descargable de Ollama
 
 La página `/ollama` explica cómo instalar Ollama y conectar un modelo local. El repositorio es público y también ofrece un **paquete de código** y un kit descargable: `public/descargas/tallerabierto-ollama.zip`, `setup-ollama.sh` y `.env` de ejemplo. También está en [`docs/OLLAMA.md`](docs/OLLAMA.md). En producción Hostinger no puede alcanzar `127.0.0.1`; hace falta un endpoint alcanzable.

@@ -487,6 +487,12 @@ prueba('Ensamble3D: posición de silla y mesa', function () use ($materiales) {
     afirmar($mesa['paneles'][0]['dim']['dy'] === 750, 'pata vertical de mesa');
 });
 
+prueba('Proveedores IA: cifrado de claves', function () {
+    $cifrada = App\Domain\IA\Crypto::cifrar('clave-de-prueba-123456');
+    afirmar(str_starts_with($cifrada, 'v1:'), 'clave cifrada');
+    afirmar(App\Domain\IA\Crypto::descifrar($cifrada) === 'clave-de-prueba-123456', 'clave descifrada');
+});
+
 prueba('Razonamiento: petición desconocida pide aprendizaje', function () {
     $r = Disenador::razonar('Quiero un zorblax de madera para el jardín');
     afirmar(($r['modo'] ?? '') === 'aprendizaje', 'modo aprendizaje');
