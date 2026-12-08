@@ -218,5 +218,15 @@
     $('v3d-armado')?.addEventListener('click', () => visor?.setExplotado(false));
     $('v3d-explotado')?.addEventListener('click', () => visor?.setExplotado(true));
     $('v3d-frente')?.addEventListener('click', () => visor?.vistaFrente());
+    $('v3d-captura')?.addEventListener('click', () => {
+        const imagen = visor?.capturar?.();
+        if (!imagen) {
+            return;
+        }
+        const enlace = document.createElement('a');
+        enlace.href = imagen;
+        enlace.download = 'tallerabierto-vista-3d.png';
+        enlace.click();
+    });
     formulario.requestSubmit();
 })();

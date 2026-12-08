@@ -16,7 +16,7 @@ export function crearVisor(contenedor) {
 
     let renderer;
     try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     } catch (error) {
         contenedor.innerHTML = '<p class="visor-error">Tu navegador no pudo iniciar WebGL. El plano 2D sigue disponible.</p>';
         return null;
@@ -271,9 +271,20 @@ export function crearVisor(contenedor) {
     medir();
     aplicarCamara();
 
+    function capturar() {
+        try {
+            tooltip.hidden = true;
+            render();
+            return renderer.domElement.toDataURL('image/png');
+        } catch (error) {
+            return null;
+        }
+    }
+
     return {
         actualizar,
         setExplotado,
         vistaFrente,
+        capturar,
     };
 }

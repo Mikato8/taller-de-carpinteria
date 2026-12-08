@@ -98,6 +98,7 @@ $json = $definicion !== null ? json_encode($definicion, JSON_UNESCAPED_UNICODE) 
                             <button type="button" class="chip-boton activo" id="v3d-armado">Despiece</button>
                             <button type="button" class="chip-boton" id="v3d-explotado">Explotado</button>
                             <button type="button" class="chip-boton" id="v3d-frente">Frente</button>
+                            <button type="button" class="chip-boton" id="v3d-captura">Imagen</button>
                         </div>
                     </div>
                     <div id="visor3d" class="visor3d" aria-label="Vista 3D del despiece"></div>
