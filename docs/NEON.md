@@ -7,7 +7,7 @@ Provisionado con `npx neon@latest deploy` desde `neon.ts`.
 
 | Servicio | Estado | Evidencia / límite |
 |---|---|---|
-| **Postgres** | ✅ En uso | `pgsql`, 25 tablas; auth, guardado, versiones y PDF probados en producción |
+| **Postgres** | ✅ En uso | `pgsql`, 31 tablas; auth, guardado, versiones y PDF probados en producción |
 | **Functions** | ✅ Desplegada | `hello` responde `200 Hello from Neon Functions` |
 | **Auth** | ⚠️ Solo diagnóstico | JWKS responde `200` con 1 llave; **no** está integrado al auth PHP |
 | **AI Gateway** | ❌ Completions bloqueadas | `/v1/models` responde `200` con 70 modelos, pero `/v1/chat/completions` da `403 paid_plan_required` |

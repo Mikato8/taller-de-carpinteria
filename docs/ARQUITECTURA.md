@@ -1300,7 +1300,7 @@ gantt
 | Repositorio | `taller-de-carpinteria` creado, rama `main`, `.gitignore`, README |
 | Esqueleto | `app/Core` adaptado de *Soldadura MX*, autoload PSR-4, bootstrap, router |
 | Despliegue | `bin/deploy.sh` por `rsync` con la llave `hostinger_ed25519`, `.env` fuera de `public_html` |
-| Esquema | `database/schema.sql` aplicado con `bin/migrate.php` (25 tablas, ya validado) |
+| Esquema | `database/schema.sql` aplicado con `bin/migrate.php` (31 tablas, ya validado) |
 | Auth | registro, login, logout, sesión, CSRF, roles |
 | Salud | `GET /api/salud` con versión, estado de BD y hora |
 | Errores | manejador global, log a `storage/logs`, página 500 sin filtrar trazas |
@@ -1388,7 +1388,7 @@ gantt
 | Secuencia de ensamble | ✅ | 9 pasos, 153 min, herramienta, fijación y seguridad |
 | Visor 3D | ✅ | three.js local (MIT), armado, explosionado y vista frontal; sin build |
 | Orden de corte y sobrantes | ✅ | 34 cortes con guía de tope y 6.295 m² de sobrantes reutilizables; export CSV |
-| Neon Postgres | ✅ | 25 tablas, auth/guardado/PDF probados en producción; driver `pgsql` |
+| Neon Postgres | ✅ | 31 tablas, auth/guardado/PDF probados en producción; driver `pgsql` |
 | Ajuste al hueco (magicResizer) | ✅ | ancho/alto/módulos/puertas; 1600×2100 → 1596 mm y 3 módulos |
 | PDF descargable | ✅ | 11 páginas: portada, alzado, despiece, ensamble, costos y mapas de corte (dompdf) |
 | Librero y escritorio | ✅ | motores propios, UI por tipo y 24 pruebas |
@@ -1498,7 +1498,7 @@ Se revisaron las fichas públicas de Fabivo, PolyBoard/OptiCut, CutYield, CutOpt
 |---|---|---|---|---|---|
 | **R-01** | El repo `Mikato8/taller-de-carpinteria` devuelve 404: no hay historial ni CI | Alta | Medio | Crear repo privado y dar acceso; mientras, `git bundle` y despliegue manual; el `deploy.sh` no depende de GitHub | No se puede clonar ni abrir un PR |
 | **R-02** | `max_execution_time` web desconocido (CLI reporta 0) | Media | Alto | Endpoint `/api/salud?probe=1` que mide 5 s y reporta; operaciones < 5 s; PDFs por partes; medir antes de la fase 1 | Un PDF de 40 páginas muere a los 120 s |
-| **R-03** | MariaDB no es MySQL: `JSON_TABLE`, índices funcionales, `utf8mb4_0900` no existen | Alta | Medio | Esquema probado (25 tablas, 22 checks); prohibido SQL específico de MySQL 8; `JSON` solo con `JSON_EXTRACT`/`JSON_UNQUOTE` | Error 1064 en producción pero no en local |
+| **R-03** | MariaDB no es MySQL: `JSON_TABLE`, índices funcionales, `utf8mb4_0900` no existen | Alta | Medio | Esquema probado (31 tablas, 22 checks); prohibido SQL específico de MySQL 8; `JSON` solo con `JSON_EXTRACT`/`JSON_UNQUOTE` | Error 1064 en producción pero no en local |
 | **R-04** | `sql_mode` sin `STRICT_TRANS_TABLES`: MySQL trunca en silencio | Alta | Alto | `SET SESSION sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION'` al conectar + validación PHP de longitudes | Un nombre de 200 caracteres se guarda cortado |
 | **R-05** | Sin Node en el servidor: el build no se puede regenerar allí | Baja | Bajo | Build en la Mac; `public/app/` versionado; script `bin/build-front.sh` | Se sube código fuente en vez del bundle |
 | **R-06** | La IA en móvil no carga (WebGPU, RAM) o tarda 30 s | Alta | Medio | Descarga explícita, indicador de progreso, `navigator.gpu` check, fallback extractivo siempre disponible | Usuario ve pantalla en blanco en el asistente |
@@ -1561,7 +1561,7 @@ tallerabierto/
 ├── config/
 │   └── app.php                  # timezone, debug, límites, versión del kernel
 ├── database/
-│   ├── schema.sql               # 25 tablas (validado en MariaDB 11.8)
+│   ├── schema.sql               # 31 tablas (validado en MariaDB 11.8)
 │   └── seed/
 │       ├── materiales.php
 │       ├── herrajes.php
@@ -1787,7 +1787,7 @@ Rutas HTML (no API): `GET/POST /entrar`, `GET/POST /registro`, `POST /salir`, `G
 | 5. Riesgos y mitigaciones | Capítulo 12 | 17 riesgos con probabilidad, impacto, mitigación y señal de alarma |
 | 6. Carpetas y endpoints | Capítulos 13 y 14 | Árbol real, reglas de despliegue, API REST y ejemplo de request/response |
 | Extra: marco normativo | Sección 6.3 | Estado real de las 12 claves del brief, correcciones, normas adicionales y proceso de vigencia |
-| Extra: modelo de datos | Capítulos 7 y 8 + `database/schema.sql` | 25 tablas, ER, `DesignSpec`, contratos y pruebas |
+| Extra: modelo de datos | Capítulos 7 y 8 + `database/schema.sql` | 31 tablas, ER, `DesignSpec`, contratos y pruebas |
 
 ---
 
@@ -1855,7 +1855,7 @@ Rutas HTML (no API): `GET/POST /entrar`, `GET/POST /registro`, `POST /salir`, `G
 3. Crear `.env.produccion` con la base `u771496034_carpinteria` y la URL del subdominio.
 4. Copiar `app/Core` de *Soldadura MX* (Router, Request, Response, View, Auth, Csrf, Session, Database, Env, Config, Logger) y adaptar el namespace a `App`.
 5. Implementar `app/bootstrap.php`, `public/index.php`, `routes/web.php` y `GET /api/salud`.
-6. Ejecutar `bin/migrate.php` en el servidor y verificar las 25 tablas.
+6. Ejecutar `bin/migrate.php` en el servidor y verificar las 31 tablas.
 7. Sembrar 12 materiales, 20 herrajes, 8 uniones y las normas verificadas de la sección 6.3.
 8. Implementar el kernel y la plantilla `closet` con sus 8 pruebas.
 9. Implementar el optimizador de guillotina y el cálculo de costos con las pruebas de regresión.
@@ -1874,7 +1874,7 @@ No se afirma nada del entorno que no se haya ejecutado:
 | Base de datos | PDO contra `localhost` desde el servidor | MariaDB **11.8.9**, `utf8mb4_unicode_ci`, 0 tablas al inicio |
 | MySQL remoto | PDO desde la Mac | **Denegado** para la IP pública (correcto) |
 | Dialecto MariaDB | 13 pruebas de DDL/DML | JSON + `JSON_VALID`, `CHECK`, `UUID()`, columnas generadas, FK, `IF NOT EXISTS`, FULLTEXT: **13/13** |
-| Esquema completo | `tests/validar_esquema.php` en el servidor | **31 sentencias, 25 tablas, 0 errores, 22/22 pruebas**, base dejada vacía |
+| Esquema completo | `tests/validar_esquema.php` en el servidor | **82 sentencias, 31 tablas, 0 errores**, base dejada vacía |
 | Script de migración | `php bin/migrate.php --dry-run` en el servidor | **31 sentencias listas**, sin ejecutar |
 | Normas | Fichas PLATIICA y DOF consultadas el 2026-12-06 | NOM-117-SCFI-2005 y NOM-017-STPS-2024 vigentes; NOM-017-2008 cancelada |
 | Librerías | npm, Packagist, PyPI, Hugging Face y API de GitHub | Versiones y licencias de la sección 11 |

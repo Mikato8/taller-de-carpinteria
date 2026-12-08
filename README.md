@@ -2,7 +2,7 @@
 
 Software web para diseñar muebles de madera, calcular su costo y aprender a fabricarlos, pensado para el mercado mexicano (milímetros, MXN, NOM/NMX).
 
-> **Estado:** Fase 2 en curso. Cálculo, cuentas, diseños versionados, visor 3D, orden de corte con guía, sobrantes, CSV, ajuste al hueco, **PDF de 11 páginas**, tres tipos (**clóset, librero y escritorio**), **Postgres en Neon**, una **biblioteca RAG local** con citas y feedback, y **bocetos sobre foto con calibración y trazos en mm**. Faltan panel de precios, cocina/vanitorio, etiquetas y los servicios generativos de Neon (AI Gateway sigue apagado).
+> **Estado:** Fase 3. Diseñador paramétrico, plantillas, editor de planos, razonamiento local de diseño, biblioteca de conocimiento con **45,000+ medidas**, piezas agrupadas, asistente con propuestas y capturas, **visor 3D con ensamble para silla y mesa**, PDF con fichas de pieza e imagen 3D, y **modelo local opcional con Ollama**. Producción: 31 tablas y 41 pruebas.
 
 - Sitio: <https://ample-lightsalmon-jay-80.hostingersite.com>
 - Diseñador: <https://ample-lightsalmon-jay-80.hostingersite.com/disenador>
@@ -180,13 +180,13 @@ El importador es idempotente por página/fragmento y guarda la fuente y la pági
 composer install                # dompdf para el PDF
 cp .env.example .env            # ajusta DB_*
 php bin/migrate.php --dry-run   # valida el SQL sin tocar la base
-php bin/migrate.php             # crea las 25 tablas (idempotente)
+php bin/migrate.php             # crea las 31 tablas (idempotente)
 php bin/seed.php                # catálogo de materiales y herrajes
-php tests/run.php               # 24 pruebas del motor (no requiere BD)
+php tests/run.php               # 41 pruebas del motor
 php -S 127.0.0.1:8099 -t public public/router.php
 ```
 
-Rutas: `/` portada, `/disenador`, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/api/v1/catalogo`, `POST /api/v1/calcular`, `POST /api/v1/ajustar`, `POST /api/v1/pdf`, `GET /api/v1/neon/estado`, `GET/POST /api/v1/disenos`, `/diagnostico`, las rutas de biblioteca (`/biblioteca`, `POST /api/v1/biblioteca/subir`, `POST /api/v1/ia/consultar`, `POST /api/v1/ia/feedback`) y los bocetos (`/bocetos`, `/boceto`, `POST /api/v1/bocetos/imagen`, `PUT /api/v1/bocetos/{id}`).
+Rutas: `/`, `/disenador`, `/mis-disenos`, `/entrar`, `/registro`, `/api/salud`, `/plantillas`, `/plantilla`, `/planes`, `/planes/editor`, `/plano`, `/conocimiento`, `/conocimiento/dimensiones`, `/conocimiento/piezas`, `/razonar`, `/ollama`, `/diagnostico`, `/biblioteca`, `/bocetos`, `/boceto`; API de cálculo, PDF, planes, razonamiento, biblioteca, conocimiento y bocetos.
 
 ```bash
 php -S 127.0.0.1:8099 -t public public/router.php
@@ -205,12 +205,11 @@ El script sincroniza por `rsync`, sube el `.env` fuera de `public_html`, aplica 
 ## Estructura
 
 ```text
-app/        núcleo, controladores, dominio (Kernel, Corte, Costos, Reglas, IA), repositorios
-bin/        migración, semillas, despliegue, respaldos, corpus de IA
-database/   schema.sql (25 tablas) y semillas
-disenador/  fuente del SPA (no se sube al hosting)
-docs/       arquitectura, normas, despliegue, IA
-public/     document root: index.php, assets, app/ (build), uploads/
+app/        núcleo, controladores, dominio (Kernel, Corte, Costos, Reglas, Planos, Conocimiento, Razonamiento, Biblioteca), repositorios
+bin/        migración, semillas, despliegue, respaldos, corpus, extracción de dimensiones y piezas
+database/   schema.pgsql.sql (31 tablas, PostgreSQL/Neon) y schema.sql (respaldo MariaDB)
+docs/       arquitectura, normas, despliegue, Ollama e IA
+public/     document root: index.php, assets, descargas, uploads/
 tests/      runner propio y casos del motor
 views/      plantillas PHP
 ```
@@ -223,4 +222,6 @@ views/      plantillas PHP
 
 ## Licencia
 
-Propendiente; definir antes de publicar el repositorio.
+Código bajo **MIT**: consulta [`LICENSE`](LICENSE). Copyright (c) 2026 Armando García (Mikato8).
+
+Los planos, libros, marcas y componentes de terceros conservan sus propias licencias; revisa [`NOTICE.md`](NOTICE.md). Los datos de usuarios, `.env`, bases de datos y modelos no se incluyen.
