@@ -32,6 +32,12 @@ final class ProveedorIA
                 'clave' => 'https://openrouter.ai/keys',
                 'nota' => 'Usa solo modelos con sufijo :free. Revisa límites diarios.',
             ],
+            'nvidia' => [
+                'nombre' => 'NVIDIA NIM',
+                'modelo' => 'minimaxai/minimax-m3.1-flash',
+                'clave' => 'https://build.nvidia.com',
+                'nota' => 'Acceso de prototipo de NVIDIA Developer. Algunos modelos pueden estar saturados o retirados.',
+            ],
             'custom' => [
                 'nombre' => 'Personalizado (OpenAI compatible)',
                 'modelo' => '',
@@ -156,6 +162,20 @@ final class ProveedorIA
         }
 
         $headers = ['Content-Type: application/json'];
+        if ($proveedor === 'nvidia') {
+            $headers[] = 'Authorization: Bearer ' . $clave;
+            $payload = [
+                'model' => $modelo,
+                'temperature' => 0.2,
+                'max_tokens' => 700,
+                'stream' => false,
+                'messages' => [
+                    ['role' => 'system', 'content' => 'Eres un maestro carpintero. No alteres medidas ni planes ya calculados.'],
+                    ['role' => 'user', 'content' => $prompt],
+                ],
+            ];
+            return self::enviar('https://integrate.api.nvidia.com/v1/chat/completions', $headers, $payload, false, 70);
+        }
         if ($proveedor === 'custom') {
             $base = rtrim((string) $baseUrl, '/');
             $url = $base . '/chat/completions';
@@ -204,7 +224,7 @@ final class ProveedorIA
     }
 
     /** @param list<string> $headers @param array<string,mixed> $payload */
-    private static function enviar(string $url, array $headers, array $payload, bool $esGemini): string
+    private static function enviar(string $url, array $headers, array $payload, bool $esGemini, int $timeout = 25): string
     {
         $ch = curl_init($url);
         curl_setopt_array($ch, [
@@ -212,7 +232,7 @@ final class ProveedorIA
             CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
             CURLOPT_HTTPHEADER => $headers,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 25,
+            CURLOPT_TIMEOUT => $timeout,
             CURLOPT_CONNECTTIMEOUT => 5,
         ]);
         $respuesta = curl_exec($ch);
