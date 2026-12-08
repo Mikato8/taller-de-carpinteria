@@ -37,6 +37,14 @@
         <form id="razonar-form" class="razonar-form">
             <label for="peticion">¿Qué quieres crear?</label>
             <textarea id="peticion" rows="3" maxlength="800" placeholder="Ej. Quiero una cocina lineal para una pared de 2.4 m, con alacenas y cubierta. O un juguete para un niño de 3 años." required></textarea>
+            <div class="razonar-adjunto">
+                <label for="razonar-imagen" class="razonar-adjunto-label">Adjuntar captura, plano o foto (opcional)
+                    <input id="razonar-imagen" type="file" accept="image/png,image/jpeg,image/webp">
+                </label>
+                <span class="razonar-adjunto-pista">PNG, JPG o WebP. Si la captura tiene medidas o texto, lo leo para razonar.</span>
+                <div id="razonar-preview" class="razonar-preview" hidden><img id="razonar-preview-img" alt="Captura adjunta"></div>
+                <p id="razonar-ocr-estado" class="razonar-estado" role="status"></p>
+            </div>
             <div class="razonar-acciones">
                 <button type="submit" class="boton">Razonar y proponer</button>
                 <span>La propuesta es una base editable, no una verdad absoluta.</span>
@@ -59,6 +67,7 @@
         <p>Verifica medidas, estabilidad y seguridad antes de fabricar.</p>
     </footer>
 
+    <script src="/assets/tesseract/tesseract.min.js" defer></script>
     <script src="/assets/razonar.js?v=<?= e((string) config('version')) ?>" defer></script>
 </body>
 </html>

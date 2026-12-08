@@ -17,14 +17,30 @@ use InvalidArgumentException;
 final class Disenador
 {
     /** @return array<string,mixed> */
-    public static function razonar(string $peticion, ?int $usuarioId = null): array
+    public static function razonar(string $peticion, ?int $usuarioId = null, array $respuestas = [], bool $omitirPreguntas = false, string $contextoImagen = ''): array
     {
         $peticion = trim($peticion);
         if (mb_strlen($peticion) < 8) {
             throw new InvalidArgumentException('Describe qué quieres crear, para quién y con qué medidas o espacio.');
         }
 
-        $brief = self::interpretar($peticion);
+        $brief = self::interpretar(trim($peticion . "\n" . $contextoImagen));
+        $brief = self::aplicarRespuestas($brief, $respuestas);
+        if (!$omitirPreguntas && $respuestas === []) {
+            $preguntas = self::preguntasPendientes($brief);
+            if ($preguntas !== []) {
+                return [
+                    'modo' => 'preguntas',
+                    'titulo' => 'Antes de proponer, necesito entender el uso',
+                    'tipo' => $brief['tipo'],
+                    'brief' => $brief,
+                    'peticion' => $peticion,
+                    'contexto_imagen' => $contextoImagen !== '',
+                    'mensaje' => 'Con estos datos puedo elegir piezas, escala y proceso; sin ellos solo saldría una propuesta genérica.',
+                    'preguntas' => $preguntas,
+                ];
+            }
+        }
         $conocido = in_array($brief['tipo'], ['cocina', 'juguete', 'mesa', 'silla', 'cama', 'ropero'], true);
         $consulta = $conocido ? mb_substr($peticion, 0, 480) : (string) ($brief['objeto'] ?? $peticion);
         try {
@@ -74,6 +90,7 @@ final class Disenador
         $resultado['modo'] = 'diseno';
         $resultado['brief'] = $brief;
         $resultado['peticion'] = $peticion;
+        $resultado['contexto_imagen'] = $contextoImagen !== '';
         $resultado['citas'] = array_map(static fn (array $r): array => [
             'documento' => (string) ($r['documento'] ?? 'Fuente'),
             'pagina' => $r['pagina'] ?? null,
@@ -95,6 +112,7 @@ final class Disenador
             'ancho_mm' => (int) $p['ancho_mm'],
             'espesor_mm' => (int) $p['espesor_mm'],
         ], $paquete['paneles']);
+        $resultado['paneles_3d'] = $paquete['paneles'];
         $resultado = ModeloLocal::enriquecer($resultado);
         if ($usuarioId !== null) {
             $resultado = \App\Domain\IA\ModeloExterno::enriquecer($usuarioId, $resultado);
@@ -138,8 +156,10 @@ final class Disenador
             default => (int) round($medida),
         };
         $edad = 3;
+        $edadDetectada = false;
         if (preg_match('/(\d{1,2})\s*años?/u', $texto, $m) === 1) {
             $edad = max(1, min(12, (int) $m[1]));
+            $edadDetectada = true;
         }
         $presupuesto = 0;
         if (preg_match('/(?:\$|presupuesto[^0-9]{0,12})(\d[\d.,]*)/u', $texto, $m) === 1) {
@@ -158,9 +178,104 @@ final class Disenador
             'medida_mm' => $medidaMm,
             'medida_texto' => trim($medida . ' ' . $unidad),
             'edad' => $edad,
+            'edad_detectada' => $edadDetectada,
+            'subtipo' => $tipo === 'juguete' ? self::subtipoJuguete($texto) : '',
+            'tamano' => 'mediano',
             'presupuesto' => $presupuesto,
             'texto' => $peticion,
         ];
+    }
+
+    /**
+     * @param array<string,mixed> $brief
+     * @param array<string,mixed> $respuestas
+     * @return array<string,mixed>
+     */
+    private static function aplicarRespuestas(array $brief, array $respuestas): array
+    {
+        if (isset($respuestas['edad']) && is_numeric($respuestas['edad'])) {
+            $brief['edad'] = max(1, min(12, (int) $respuestas['edad']));
+            $brief['edad_detectada'] = true;
+        }
+        if (!empty($respuestas['tipo_juguete'])) {
+            $brief['subtipo'] = mb_strtolower(trim((string) $respuestas['tipo_juguete']));
+        }
+        if (!empty($respuestas['tamano'])) {
+            $brief['tamano'] = (string) $respuestas['tamano'];
+        }
+        if (isset($respuestas['pared']) && is_numeric($respuestas['pared'])) {
+            $brief['medida_mm'] = max(1200, min(6000, (int) $respuestas['pared']));
+        }
+        return $brief;
+    }
+
+    /** @param array<string,mixed> $brief @return list<array<string,mixed>> */
+    private static function preguntasPendientes(array $brief): array
+    {
+        if ($brief['tipo'] === 'juguete' && ($brief['subtipo'] ?? '') === '' && empty($brief['edad_detectada'])) {
+            return [
+                [
+                    'clave' => 'tipo_juguete',
+                    'pregunta' => '¿Qué juguete quieres construir?',
+                    'ayuda' => 'El tipo cambia las piezas, las uniones y el proceso.',
+                    'opciones' => [
+                        ['valor' => 'coche', 'etiqueta' => 'Coche / carro'],
+                        ['valor' => 'tren', 'etiqueta' => 'Tren con vagones'],
+                        ['valor' => 'cocina', 'etiqueta' => 'Cocina de juguete'],
+                        ['valor' => 'bloques', 'etiqueta' => 'Bloques y listones'],
+                        ['valor' => 'caballito', 'etiqueta' => 'Caballito mecedor'],
+                    ],
+                ],
+                [
+                    'clave' => 'edad',
+                    'pregunta' => '¿Para qué edad es?',
+                    'ayuda' => 'La edad define tamaño, piezas pequeñas y acabado.',
+                    'opciones' => [
+                        ['valor' => '2', 'etiqueta' => '1 a 2 años'],
+                        ['valor' => '4', 'etiqueta' => '3 a 5 años'],
+                        ['valor' => '7', 'etiqueta' => '6 a 9 años'],
+                    ],
+                ],
+                [
+                    'clave' => 'tamano',
+                    'pregunta' => '¿Qué tamaño prefieres?',
+                    'opciones' => [
+                        ['valor' => 'pequeno', 'etiqueta' => 'Pequeño, para una mano'],
+                        ['valor' => 'mediano', 'etiqueta' => 'Mediano, para jugar sentado'],
+                        ['valor' => 'grande', 'etiqueta' => 'Grande, para empujar'],
+                    ],
+                ],
+            ];
+        }
+        if ($brief['tipo'] === 'cocina' && (int) ($brief['medida_mm'] ?? 0) <= 0) {
+            return [
+                [
+                    'clave' => 'pared',
+                    'pregunta' => '¿Cuánto mide la pared disponible?',
+                    'ayuda' => 'Sin el ancho no puedo repartir módulos ni alacenas.',
+                    'opciones' => [
+                        ['valor' => '1800', 'etiqueta' => '1.8 m'],
+                        ['valor' => '2400', 'etiqueta' => '2.4 m'],
+                        ['valor' => '3000', 'etiqueta' => '3.0 m'],
+                        ['valor' => '3600', 'etiqueta' => '3.6 m'],
+                    ],
+                ],
+            ];
+        }
+        return [];
+    }
+
+    private static function subtipoJuguete(string $texto): string
+    {
+        $texto = mb_strtolower($texto);
+        foreach (['tren' => ['tren'], 'bloques' => ['bloques', 'cubos'], 'cocina' => ['cocina'], 'caballito' => ['caballito', 'mecedor']] as $clave => $palabras) {
+            foreach ($palabras as $palabra) {
+                if (mb_strpos($texto, $palabra) !== false) {
+                    return $clave;
+                }
+            }
+        }
+        return mb_strpos($texto, 'coche') !== false || mb_strpos($texto, 'carro') !== false ? 'coche' : '';
     }
 
     /** @param array<string,mixed> $brief @return array<string,mixed> */
@@ -211,16 +326,18 @@ final class Disenador
     /** @param array<string,mixed> $brief @return array<string,mixed> */
     private static function juguete(array $brief): array
     {
-        $texto = mb_strtolower((string) $brief['texto']);
-        $subtipo = 'coche';
-        foreach (['tren' => ['tren'], 'bloques' => ['bloques', 'cubos'], 'cocina' => ['cocina'], 'caballito' => ['caballito']] as $clave => $palabras) {
-            foreach ($palabras as $palabra) {
-                if (mb_strpos($texto, $palabra) !== false) { $subtipo = $clave; break 2; }
-            }
+        $subtipo = (string) ($brief['subtipo'] ?? '');
+        if ($subtipo === '') {
+            $subtipo = self::subtipoJuguete((string) $brief['texto']) ?: 'coche';
         }
         $edad = (int) $brief['edad'];
-        $largo = 160 + $edad * 20;
-        $ancho = 80 + $edad * 5;
+        $factor = match ((string) ($brief['tamano'] ?? 'mediano')) {
+            'pequeno' => 0.8,
+            'grande' => 1.25,
+            default => 1.0,
+        };
+        $largo = (int) round((160 + $edad * 20) * $factor);
+        $ancho = (int) round((80 + $edad * 5) * $factor);
         $piezas = match ($subtipo) {
             'tren' => [
                 ['etiqueta' => 'cuerpo de locomotora', 'cantidad' => '1', 'largo' => (string) $largo, 'ancho' => (string) $ancho, 'espesor' => '18', 'material' => 'cuerpo'],
@@ -242,6 +359,7 @@ final class Disenador
                 ['etiqueta' => 'cabina', 'cantidad' => '1', 'largo' => (string) ($largo / 2), 'ancho' => '60', 'espesor' => '18', 'material' => 'cuerpo'],
                 ['etiqueta' => 'rueda', 'cantidad' => '4', 'largo' => '45', 'ancho' => '45', 'espesor' => '18', 'material' => 'cuerpo'],
                 ['etiqueta' => 'eje', 'cantidad' => '2', 'largo' => (string) ($ancho + 10), 'ancho' => '18', 'espesor' => '18', 'material' => 'cuerpo'],
+                ['etiqueta' => 'parachoques', 'cantidad' => '2', 'largo' => '18', 'ancho' => (string) $ancho, 'espesor' => '18', 'material' => 'cuerpo'],
             ],
         };
         foreach ($piezas as &$pieza) {
@@ -256,7 +374,8 @@ final class Disenador
                 'Interpreté un juguete para ' . $edad . ' años, variante «' . $subtipo . '».',
                 'Escalé las piezas según la edad para que sean manejables y seguras.',
                 'Propuse cantos redondeados, piezas grandes y acabado apto para niños.',
-                'No usé una plantilla cerrada: generé cuerpo, ruedas, ejes o bloques según el caso.',
+                'No usé una plantilla cerrada: generé cuerpo, cabina, parachoques, ruedas y ejes.',
+                'Para un coche, la carrocería va sobre los ejes; las ruedas deben girar y los cantos quedar redondeados.',
             ],
             'definicion' => [
                 'clave' => 'juguete-razonado-' . substr(hash('sha256', $brief['texto'] . microtime(true)), 0, 6),
@@ -269,11 +388,23 @@ final class Disenador
                 ],
                 'piezas' => $piezas,
                 'pasos' => [
-                    ['titulo' => 'Ajustar a la edad', 'descripcion' => 'Confirma tamaño y piezas; a menor edad, piezas más grandes.', 'minutos' => 15],
-                    ['titulo' => 'Cortar y lijar', 'descripcion' => 'Corta y redondea cantos; elimina astillas.', 'minutos' => 30],
-                    ['titulo' => 'Perforar y armar', 'descripcion' => 'Perfora ejes y uniones; prueba el movimiento antes de encolar.', 'minutos' => 30],
-                    ['titulo' => 'Acabado seguro', 'descripcion' => 'Aplica pintura o barniz apto para niños y deja secar.', 'minutos' => 20],
+                    ['titulo' => 'Marcar y cortar la carrocería', 'descripcion' => 'Marca cuerpo, cabina y parachoques; corta con margen y ajusta a la medida.', 'minutos' => 25],
+                    ['titulo' => 'Lijar y redondear', 'descripcion' => 'Lija caras y cantos; redondea esquinas para que el juguete sea seguro.', 'minutos' => 20],
+                    ['titulo' => 'Preparar ruedas y ejes', 'descripcion' => 'Corta las cuatro ruedas, perfora el centro y corta los ejes al ancho del cuerpo.', 'minutos' => 25],
+                    ['titulo' => 'Armar cuerpo y cabina', 'descripcion' => 'Fija cabina y parachoques al cuerpo; verifica escuadra antes de encolar.', 'minutos' => 25],
+                    ['titulo' => 'Montar ejes y ruedas', 'descripcion' => 'Pasa los ejes, coloca las ruedas sin apretar y comprueba que giren.', 'minutos' => 20],
+                    ['titulo' => 'Acabado y prueba', 'descripcion' => 'Lija, aplica acabado apto para niños, deja secar y prueba el juego con supervisión.', 'minutos' => 20],
                 ],
+                'ensamble' => $subtipo === 'coche' ? ['piezas' => [
+                    'cuerpo de coche' => ['dim' => [$largo, 18, $ancho], 'pos' => [[0, 45, 0]]],
+                    'cabina' => ['dim' => [(int) round($largo / 2), 50, max(30, $ancho - 10)], 'pos' => [[(int) round($largo / 4), 63, 5]]],
+                    'rueda' => ['dim' => [18, 45, 45], 'pos' => [
+                        [20, 0, -15], [20, 0, $ancho - 30],
+                        [max(20, $largo - 38), 0, -15], [max(20, $largo - 38), 0, $ancho - 30],
+                    ]],
+                    'eje' => ['dim' => [18, 18, $ancho + 40], 'pos' => [[20, 18, -20], [max(20, $largo - 38), 18, -20]]],
+                    'parachoques' => ['dim' => [18, 18, $ancho], 'pos' => [[0, 30, 0], [max(0, $largo - 18), 30, 0]]],
+                ]] : [],
             ],
         ];
     }

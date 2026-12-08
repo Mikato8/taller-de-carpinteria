@@ -6,6 +6,7 @@
     let ultimoSpec = null;
     let ultimoPaquete = null;
     let visor = null;
+    let ensambleCargado = null;
 
     const mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -106,6 +107,7 @@
     }
 
     function llenar(def) {
+        ensambleCargado = def?.ensamble?.piezas ? def.ensamble : null;
         $('nombre').value = def.nombre || '';
         $('clave').value = def.clave || '';
         $('categoria').value = def.categoria || 'Taller';
@@ -149,6 +151,7 @@
             descripcion: $('descripcion').value.trim(),
             advertencia: $('advertencia').value.trim(),
             parametros, piezas, pasos,
+            ...(ensambleCargado ? { ensamble: ensambleCargado } : {}),
         };
     }
 
@@ -183,6 +186,14 @@
 
         $('preview-alzado').innerHTML = d.planos.alzado;
         document.getElementById('visor3d-placeholder')?.remove();
+        const pistaVisor = document.getElementById('visor-pista');
+        if (pistaVisor) {
+            pistaVisor.textContent = d.spec?.ensamble_3d
+                ? 'Vista de ensamble 3D: pasa el cursor o toca una pieza para ver su nombre y medidas.'
+                : 'Vista de despiece: pasa el cursor o toca una pieza para ver su nombre y medidas.';
+        }
+        const botonArmado = document.getElementById('v3d-armado');
+        if (botonArmado && d.spec?.ensamble_3d) botonArmado.textContent = 'Armado';
         ultimoPaquete = d;
         if (visor) {
             visor.actualizar(d);

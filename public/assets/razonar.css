@@ -273,3 +273,57 @@
 .ollama-code code {
     font: inherit;
 }
+
+.razonar-adjunto {
+    display: grid;
+    gap: 4px;
+    padding: 8px 0;
+    border-top: 1px solid var(--linea);
+    border-bottom: 1px solid var(--linea);
+}
+
+.razonar-adjunto-label {
+    display: inline-block;
+    color: var(--tinta-2);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.razonar-adjunto-label input {
+    display: block;
+    margin-top: 5px;
+    max-width: 100%;
+    font: inherit;
+    font-size: 0.7rem;
+}
+
+.razonar-adjunto-pista {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.58rem;
+}
+
+.razonar-preview {
+    max-width: 240px;
+    padding: 4px;
+    border: 1px solid var(--linea);
+    background: #fff;
+}
+
+.razonar-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 160px;
+    object-fit: contain;
+}
+
+.visor-razonar {
+    position: relative;
+    height: 340px;
+    max-width: 980px;
+    margin: 8px auto;
+    background: #fffaf2;
+    border: 1px solid var(--linea);
+    overflow: hidden;
+}

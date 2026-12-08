@@ -97,7 +97,7 @@ $json = $definicion !== null ? json_encode($definicion, JSON_UNESCAPED_UNICODE) 
                 <div id="visor3d" class="visor3d" aria-label="Vista 3D del despiece">
                     <p id="visor3d-placeholder" class="visor-placeholder">Calculando vista 3D…</p>
                 </div>
-                <p class="pista">Pasa el cursor o toca una pieza para ver su nombre y medidas. Es un despiece, no el mueble ensamblado.</p>
+                <p id="visor-pista" class="pista">Pasa el cursor o toca una pieza para ver su nombre y medidas.</p>
             </section>
 
             <section class="planos-panel planos-preview">

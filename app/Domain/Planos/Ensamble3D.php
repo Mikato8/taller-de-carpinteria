@@ -21,10 +21,26 @@ final class Ensamble3D
             return ['paneles' => $paneles, 'aplicado' => false];
         }
 
+        return self::aplicarReglas($definicion['piezas'] ?? [], $paneles);
+    }
+
+    /** @param array<string,mixed> $definicion @param list<array<string,mixed>> $paneles */
+    public static function aplicarDefinicion(array $definicion, array $paneles): array
+    {
+        return self::aplicarReglas($definicion['ensamble']['piezas'] ?? [], $paneles);
+    }
+
+    /**
+     * @param array<string,mixed> $reglas
+     * @param list<array<string,mixed>> $paneles
+     * @return array{paneles:list<array<string,mixed>>,aplicado:bool}
+     */
+    public static function aplicarReglas(array $reglas, array $paneles): array
+    {
         $aplicado = false;
         foreach ($paneles as &$panel) {
             $etiqueta = (string) ($panel['etiqueta'] ?? '');
-            $regla = $definicion['piezas'][$etiqueta] ?? null;
+            $regla = $reglas[$etiqueta] ?? null;
             if (!is_array($regla)) {
                 continue;
             }

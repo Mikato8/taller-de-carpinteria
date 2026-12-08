@@ -19,8 +19,11 @@ final class RazonamientoApiController
         $datos = self::cuerpo();
         $peticion = trim((string) ($datos['peticion'] ?? ''));
         $usuario = Auth::usuario();
+        $respuestas = is_array($datos['respuestas'] ?? null) ? $datos['respuestas'] : [];
+        $omitir = (bool) ($datos['omitir_preguntas'] ?? false);
+        $contextoImagen = mb_substr(trim((string) ($datos['texto_ocr'] ?? '')), 0, 6000);
         try {
-            $resultado = Disenador::razonar($peticion, $usuario['id'] ?? null);
+            $resultado = Disenador::razonar($peticion, $usuario['id'] ?? null, $respuestas, $omitir, $contextoImagen);
         } catch (InvalidArgumentException $e) {
             errorApi('RAZONAMIENTO', $e->getMessage(), 422);
         }

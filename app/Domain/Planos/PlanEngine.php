@@ -127,6 +127,27 @@ final class PlanEngine
             }
         }
 
+        $ensamble = [];
+        foreach ((array) ($definicion['ensamble']['piezas'] ?? []) as $etiqueta => $regla) {
+            if (!is_string($etiqueta) || !is_array($regla)) {
+                continue;
+            }
+            $dim = array_values((array) ($regla['dim'] ?? []));
+            $pos = array_values((array) ($regla['pos'] ?? []));
+            if (count($dim) !== 3 || !is_numeric($dim[0]) || !is_numeric($dim[1]) || !is_numeric($dim[2])) {
+                continue;
+            }
+            $posiciones = [];
+            foreach (array_slice($pos, 0, 200) as $p) {
+                if (is_array($p) && count($p) >= 3 && is_numeric($p[0]) && is_numeric($p[1]) && is_numeric($p[2])) {
+                    $posiciones[] = [(int) $p[0], (int) $p[1], (int) $p[2]];
+                }
+            }
+            if ($posiciones !== []) {
+                $ensamble[$etiqueta] = ['dim' => [(int) $dim[0], (int) $dim[1], (int) $dim[2]], 'pos' => $posiciones];
+            }
+        }
+
         return [
             'clave' => $clave,
             'nombre' => $nombre,
@@ -137,6 +158,7 @@ final class PlanEngine
             'piezas' => $piezas,
             'pasos' => $pasos,
             'herrajes' => $herrajes,
+            'ensamble' => ['piezas' => $ensamble],
         ];
     }
 
@@ -191,6 +213,9 @@ final class PlanEngine
             throw new InvalidArgumentException('El plano no generó ninguna pieza con las medidas dadas.');
         }
         $paneles = Ubicador::asignar($paneles);
+        if (($plan['ensamble']['piezas'] ?? []) !== []) {
+            $paneles = Ensamble3D::aplicarDefinicion($plan, $paneles)['paneles'];
+        }
 
         $ancho = (int) ($parametros['ancho'] ?? max(array_column($paneles, 'largo_mm')));
         $alto = (int) ($parametros['alto'] ?? max(array_column($paneles, 'ancho_mm')));
@@ -222,6 +247,7 @@ final class PlanEngine
             ],
             'plan_herrajes' => $plan['herrajes'],
             'plan_pasos' => $plan['pasos'],
+            'ensamble_3d' => ($plan['ensamble']['piezas'] ?? []) !== [],
         ];
 
         $planCorte = Guillotina::optimizar($paneles, \App\Domain\Catalogo::materiales());

@@ -2,6 +2,10 @@
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const $ = (id) => document.getElementById(id);
     let ultimo = null;
+    let archivoImagen = null;
+    let textoOcr = '';
+    let ocrIntentado = false;
+    const estadoOcr = (texto) => { const el = $('razonar-ocr-estado'); if (el) el.textContent = texto; };
 
     const estado = (texto, error = false) => {
         const el = $('razonar-estado');
@@ -55,6 +59,132 @@
             estado(datos.datos.mensaje);
         } catch (e) {
             estado('Error de red al registrar la solicitud.', true);
+        }
+    }
+
+    function renderizarPreguntas(d) {
+        const cont = $('razonar-resultado');
+        limpiar(cont);
+        const caja = bloque(d.titulo || 'Antes de proponer');
+        const mensaje = document.createElement('p');
+        mensaje.className = 'razonar-sub';
+        mensaje.textContent = d.mensaje || '';
+        caja.append(mensaje);
+
+        const form = document.createElement('form');
+        form.className = 'razonar-preguntas';
+        for (const pregunta of d.preguntas || []) {
+            const grupo = document.createElement('div');
+            grupo.className = 'razonar-pregunta';
+            const label = document.createElement('label');
+            label.textContent = pregunta.pregunta || pregunta.clave;
+            label.htmlFor = 'pregunta-' + pregunta.clave;
+            const select = document.createElement('select');
+            select.id = 'pregunta-' + pregunta.clave;
+            select.name = pregunta.clave;
+            select.required = true;
+            for (const opcion of pregunta.opciones || []) {
+                const opt = document.createElement('option');
+                opt.value = opcion.valor;
+                opt.textContent = opcion.etiqueta || opcion.valor;
+                select.append(opt);
+            }
+            grupo.append(label, select);
+            if (pregunta.ayuda) {
+                const ayuda = document.createElement('p');
+                ayuda.className = 'proveedor-ayuda';
+                ayuda.textContent = pregunta.ayuda;
+                grupo.append(ayuda);
+            }
+            form.append(grupo);
+        }
+
+        const acciones = document.createElement('div');
+        acciones.className = 'razonar-botones';
+        const generar = document.createElement('button');
+        generar.type = 'submit';
+        generar.className = 'boton';
+        generar.textContent = 'Generar propuesta con estos datos';
+        const rapida = document.createElement('button');
+        rapida.type = 'button';
+        rapida.className = 'boton secundario';
+        rapida.textContent = 'Propuesta rápida sin preguntas';
+        acciones.append(generar, rapida);
+        form.append(acciones);
+        caja.append(form);
+        cont.append(caja);
+
+        form.addEventListener('submit', (evento) => {
+            evento.preventDefault();
+            const respuestas = {};
+            for (const pregunta of d.preguntas || []) {
+                const select = document.getElementById('pregunta-' + pregunta.clave);
+                if (select) respuestas[pregunta.clave] = select.value;
+            }
+            enviar(d.peticion || $('peticion').value.trim(), respuestas, false);
+        });
+        rapida.addEventListener('click', () => enviar(d.peticion || $('peticion').value.trim(), {}, true));
+    }
+
+    async function prepararImagen() {
+        if (!archivoImagen || ocrIntentado) return textoOcr;
+        ocrIntentado = true;
+        if (!window.Tesseract) {
+            estadoOcr('La imagen se adjuntó, pero el OCR no está disponible.');
+            return '';
+        }
+        estadoOcr('Leyendo texto de la imagen…');
+        try {
+            const worker = await Tesseract.createWorker('spa', 1, {
+                workerPath: '/assets/tesseract/worker.min.js',
+                corePath: '/assets/tesseract/tesseract-core-simd.wasm.js',
+                langPath: '/assets/tesseract/lang',
+                logger: (m) => {
+                    if (m.status === 'recognizing text') {
+                        estadoOcr('Leyendo texto… ' + Math.round((m.progress || 0) * 100) + '%');
+                    }
+                },
+            });
+            await worker.setParameters({ tessedit_pageseg_mode: '1' });
+            const resultado = await worker.recognize(archivoImagen);
+            await worker.terminate();
+            textoOcr = (resultado?.data?.text || '').trim().slice(0, 6000);
+            estadoOcr(textoOcr.length >= 10
+                ? 'Texto de la imagen leído. Se usará como contexto.'
+                : 'No encontré texto claro; usaré tu descripción y la imagen como referencia.');
+        } catch (e) {
+            estadoOcr('No pude leer la imagen; seguiré con tu descripción.');
+        }
+        return textoOcr;
+    }
+
+    async function enviar(peticion, respuestas = {}, omitir = false) {
+        if (archivoImagen && !ocrIntentado) {
+            await prepararImagen();
+        }
+        estado(omitir ? 'Generando propuesta rápida…' : 'Interpretando respuestas y generando piezas…');
+        $('razonar-resultado').replaceChildren();
+        try {
+            const r = await fetch('/api/v1/razonar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify({ peticion, respuestas, omitir_preguntas: omitir, texto_ocr: textoOcr }),
+            });
+            const datos = await r.json().catch(() => ({}));
+            if (!r.ok || !datos.ok) {
+                estado(datos?.error?.mensaje || 'No se pudo razonar la petición.', true);
+                return;
+            }
+            if (datos.datos.modo === 'preguntas') {
+                estado('Necesito 2 o 3 datos para no inventar.');
+            } else if (datos.datos.modo === 'aprendizaje') {
+                estado('No tengo conocimiento suficiente; necesito un libro o manual.');
+            } else {
+                estado('Propuesta generada. Abre el plano 3D editable para ver el ensamble y el proceso.');
+            }
+            renderizar(datos.datos);
+        } catch (e) {
+            estado('Error de red al razonar.', true);
         }
     }
 
@@ -120,6 +250,10 @@
     }
 
     function renderizar(d) {
+        if (d.modo === 'preguntas') {
+            renderizarPreguntas(d);
+            return;
+        }
         if (d.modo === 'aprendizaje') {
             renderizarAprendizaje(d);
             return;
@@ -164,19 +298,42 @@
         principal.append(hP);
         principal.append(tabla(['Pieza', 'Cant.', 'Largo', 'Ancho', 'Espesor'], d.paneles.map((p) => [p.etiqueta, String(p.cantidad), p.largo_mm + ' mm', p.ancho_mm + ' mm', p.espesor_mm + ' mm'])));
 
+        if ((d.paneles_3d || []).length) {
+            const visorCaja = bloque('Vista 3D del ensamble');
+            const visor = document.createElement('div');
+            visor.id = 'visor-razonar';
+            visor.className = 'visor-razonar';
+            visor.setAttribute('aria-label', 'Vista 3D del ensamble propuesto');
+            visorCaja.append(visor);
+            const pista = document.createElement('p');
+            pista.className = 'razonar-aviso';
+            pista.textContent = 'Así se vería armado. Pasa el cursor o toca una pieza para verla.';
+            visorCaja.append(pista);
+            cont.append(visorCaja);
+            import('./visor3d.js').then((modulo) => {
+                const v = modulo.crearVisor(visor);
+                if (v) v.actualizar({ paneles: d.paneles_3d, spec: d.spec || { ensamble_3d: true } });
+            }).catch(() => {
+                pista.textContent = 'La vista 3D no cargó en este navegador; el plano y los pasos siguen disponibles.';
+            });
+        }
+
         const botones = document.createElement('div');
         botones.className = 'razonar-botones';
         const crear = document.createElement('button');
         crear.type = 'button';
         crear.className = 'boton';
-        crear.textContent = 'Crear plano editable';
+        crear.textContent = 'Abrir plano 3D editable';
         crear.addEventListener('click', () => guardar(d.definicion));
         const planes = document.createElement('a');
         planes.className = 'boton secundario';
         planes.href = '/plantillas';
         planes.textContent = 'Ver otros planos';
         botones.append(crear, planes);
-        principal.append(botones);
+        const notaPlano = document.createElement('p');
+        notaPlano.className = 'razonar-aviso';
+        notaPlano.textContent = 'En el editor verás el ensamble 3D (no solo una fila de tablas), podrás ajustar medidas y revisar los pasos de fabricación.';
+        principal.append(botones, notaPlano);
         cont.append(principal);
 
         if (d.explicacion) {
@@ -244,24 +401,7 @@
             estado('Describe un poco más: uso, personas o medidas.', true);
             return;
         }
-        estado('Interpretando y generando componentes…');
-        $('razonar-resultado').replaceChildren();
-        try {
-            const r = await fetch('/api/v1/razonar', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                body: JSON.stringify({ peticion }),
-            });
-            const datos = await r.json().catch(() => ({}));
-            if (!r.ok || !datos.ok) {
-                estado(datos?.error?.mensaje || 'No se pudo razonar la petición.', true);
-                return;
-            }
-            estado('Propuesta generada. Revísala y crea el plano si te sirve.');
-            renderizar(datos.datos);
-        } catch (e) {
-            estado('Error de red al razonar.', true);
-        }
+        await enviar(peticion);
     }
 
     async function guardar(definicion) {
@@ -286,6 +426,27 @@
             estado('Error de red al guardar.', true);
         }
     }
+
+    $('razonar-imagen')?.addEventListener('change', (evento) => {
+        const file = evento.target.files?.[0];
+        if (!file) return;
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+            estadoOcr('Usa PNG, JPG o WebP.', true);
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            estadoOcr('La imagen supera 10 MB.', true);
+            return;
+        }
+        archivoImagen = file;
+        textoOcr = '';
+        ocrIntentado = false;
+        const preview = $('razonar-preview');
+        const img = $('razonar-preview-img');
+        img.src = URL.createObjectURL(file);
+        preview.hidden = false;
+        estadoOcr('Imagen lista. Se leerá al razonar.');
+    });
 
     $('razonar-form').addEventListener('submit', razonar);
     document.querySelectorAll('.ejemplo').forEach((boton) => {

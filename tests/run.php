@@ -495,6 +495,21 @@ prueba('Proveedores IA: cifrado de claves', function () {
     afirmar(App\Domain\IA\Crypto::descifrar($vacia) === '', 'clave vacía para proveedor sin auth');
 });
 
+prueba('Razonamiento: pregunta antes de inventar un juguete', function () {
+    $r = Disenador::razonar('Quiero hacer juguetes de madera para niños');
+    afirmar(($r['modo'] ?? '') === 'preguntas', 'modo preguntas');
+    afirmar(count($r['preguntas']) >= 2, 'preguntas de juguete');
+
+    $completo = Disenador::razonar('Quiero hacer juguetes de madera para niños', null, [
+        'tipo_juguete' => 'coche', 'edad' => 4, 'tamano' => 'mediano',
+    ]);
+    afirmar(($completo['modo'] ?? '') === 'diseno', 'modo diseño después de respuestas');
+    afirmar(isset($completo['definicion']['ensamble']['piezas']['rueda']), 'coche con ensamble');
+    $paquete = PlanEngine::calcular($completo['definicion']);
+    afirmar(count($paquete['paneles']) >= 5, 'coche con partes');
+    afirmar($paquete['spec']['ensamble_3d'] === true, 'marca de ensamble 3D');
+});
+
 prueba('Razonamiento: petición desconocida pide aprendizaje', function () {
     $r = Disenador::razonar('Quiero un zorblax de madera para el jardín');
     afirmar(($r['modo'] ?? '') === 'aprendizaje', 'modo aprendizaje');
