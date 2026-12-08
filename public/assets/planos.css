@@ -125,7 +125,7 @@
 
 .planos-editor-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     align-items: start;
 }
@@ -449,4 +449,39 @@ button.quitar:hover { color: #9a2c1a; border-color: #9a2c1a; }
 @media (max-width: 620px) {
     .planos-campos { grid-template-columns: 1fr; }
     .preview-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Tablas fluidas: evitar campos cortados en el editor */
+.planos-tabla {
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.planos-tabla th,
+.planos-tabla td {
+    padding: 3px;
+}
+
+.planos-tabla input,
+.planos-tabla select {
+    min-width: 0;
+    width: 100%;
+    padding: 5px 6px;
+    font-size: 0.68rem;
+}
+
+.planos-tabla select.z-material {
+    min-width: 0;
+}
+
+/* En pantallas medianas, primero el formulario completo y después el resultado */
+@media (max-width: 1500px) {
+    .planos-editor-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .planos-preview {
+        margin-top: 4px;
+    }
 }

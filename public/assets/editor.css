@@ -798,13 +798,26 @@ body.editor .pie {
 }
 
 .visor-seccion-ancha {
-    margin-top: 18px;
-    padding: 16px;
+    margin: 0;
+    padding: 14px;
     border: 1px solid var(--linea);
     background: var(--papel-2);
 }
 
 .visor-seccion-ancha .visor3d {
-    height: 460px;
+    height: 330px;
+    max-width: 980px;
+    margin: 0 auto;
     background: #fffaf2;
+}
+
+.visor-placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.7rem;
 }

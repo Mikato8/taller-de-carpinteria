@@ -15,6 +15,7 @@ $json = $definicion !== null ? json_encode($definicion, JSON_UNESCAPED_UNICODE) 
     <title><?= e((string) ($plan['nombre'] ?? 'Nuevo plano')) ?> — Editor — TallerAbierto</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/estilos.css?v=<?= e((string) config('version')) ?>">
+    <link rel="stylesheet" href="/assets/visor-imagen.css?v=<?= e((string) config('version')) ?>">
     <link rel="stylesheet" href="/assets/editor.css?v=<?= e((string) config('version')) ?>">
     <link rel="stylesheet" href="/assets/planos.css?v=<?= e((string) config('version')) ?>">
 </head>
@@ -83,6 +84,22 @@ $json = $definicion !== null ? json_encode($definicion, JSON_UNESCAPED_UNICODE) 
                 <button type="button" class="boton secundario pequeno" id="guardar-abajo">Guardar plano</button>
             </section>
 
+            <section class="visor-seccion visor-seccion-ancha">
+                <div class="seccion-cab">
+                    <h3>Vista 3D de piezas</h3>
+                    <div class="visor-botones">
+                        <button type="button" class="chip-boton activo" id="v3d-armado">Despiece</button>
+                        <button type="button" class="chip-boton" id="v3d-explotado">Explotado</button>
+                        <button type="button" class="chip-boton" id="v3d-frente">Frente</button>
+                        <button type="button" class="chip-boton" id="v3d-captura">Imagen</button>
+                    </div>
+                </div>
+                <div id="visor3d" class="visor3d" aria-label="Vista 3D del despiece">
+                    <p id="visor3d-placeholder" class="visor-placeholder">Calculando vista 3D…</p>
+                </div>
+                <p class="pista">Pasa el cursor o toca una pieza para ver su nombre y medidas. Es un despiece, no el mueble ensamblado.</p>
+            </section>
+
             <section class="planos-panel planos-preview">
                 <div class="planos-preview-cab">
                     <h2>Vista previa</h2>
@@ -97,20 +114,6 @@ $json = $definicion !== null ? json_encode($definicion, JSON_UNESCAPED_UNICODE) 
                 <div id="preview-costos"></div>
             </section>
         </div>
-
-        <section class="visor-seccion visor-seccion-ancha">
-            <div class="seccion-cab">
-                <h3>Vista 3D de piezas</h3>
-                <div class="visor-botones">
-                    <button type="button" class="chip-boton activo" id="v3d-armado">Despiece</button>
-                    <button type="button" class="chip-boton" id="v3d-explotado">Explotado</button>
-                    <button type="button" class="chip-boton" id="v3d-frente">Frente</button>
-                    <button type="button" class="chip-boton" id="v3d-captura">Imagen</button>
-                </div>
-            </div>
-            <div id="visor3d" class="visor3d" aria-label="Vista 3D del despiece"></div>
-            <p class="pista">Pasa el cursor o toca una pieza para ver su nombre y medidas. Es un despiece, no el mueble ensamblado.</p>
-        </section>
     </main>
 
     <footer class="pie">
@@ -118,6 +121,7 @@ $json = $definicion !== null ? json_encode($definicion, JSON_UNESCAPED_UNICODE) 
         <p>Verifica siempre medidas y seguridad en el taller.</p>
     </footer>
 
+    <script src="/assets/visor-imagen.js?v=<?= e((string) config('version')) ?>" defer></script>
     <script src="/assets/planos-editor.js?v=<?= e((string) config('version')) ?>" defer></script>
 </body>
 </html>

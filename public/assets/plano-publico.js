@@ -154,6 +154,10 @@
         if (!imagen) {
             return;
         }
+        if (window.VisorImagen?.mostrar) {
+            window.VisorImagen.mostrar(imagen);
+            return;
+        }
         const enlace = document.createElement('a');
         enlace.href = imagen;
         enlace.download = 'tallerabierto-vista-3d.png';

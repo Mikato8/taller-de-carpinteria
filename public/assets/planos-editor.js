@@ -182,6 +182,7 @@
             });
 
         $('preview-alzado').innerHTML = d.planos.alzado;
+        document.getElementById('visor3d-placeholder')?.remove();
         ultimoPaquete = d;
         if (visor) {
             visor.actualizar(d);
@@ -331,6 +332,10 @@
     $('v3d-captura')?.addEventListener('click', () => {
         const imagen = visor?.capturar?.();
         if (!imagen) {
+            return;
+        }
+        if (window.VisorImagen?.mostrar) {
+            window.VisorImagen.mostrar(imagen);
             return;
         }
         const enlace = document.createElement('a');

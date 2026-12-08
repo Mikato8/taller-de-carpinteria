@@ -16,6 +16,7 @@ $dim = $definicion['dimensiones'];
     <title><?= e((string) $definicion['nombre']) ?> — Plantilla — TallerAbierto</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/estilos.css?v=<?= e((string) config('version')) ?>">
+    <link rel="stylesheet" href="/assets/visor-imagen.css?v=<?= e((string) config('version')) ?>">
     <link rel="stylesheet" href="/assets/editor.css?v=<?= e((string) config('version')) ?>">
     <link rel="stylesheet" href="/assets/plantilla.css?v=<?= e((string) config('version')) ?>">
 </head>
@@ -182,6 +183,7 @@ $dim = $definicion['dimensiones'];
         <p>Plan completo: piezas, cortes, costos y pasos · verifica en obra</p>
     </footer>
 
+    <script src="/assets/visor-imagen.js?v=<?= e((string) config('version')) ?>" defer></script>
     <script src="/assets/plantilla.js?v=<?= e((string) config('version')) ?>" defer></script>
 </body>
 </html>

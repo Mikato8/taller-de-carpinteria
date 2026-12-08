@@ -1,0 +1,63 @@
+body.visor-imagen-abierto {
+    overflow: hidden;
+}
+
+.visor-imagen-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(36, 26, 18, 0.72);
+}
+
+.visor-imagen-panel {
+    width: min(980px, 100%);
+    max-height: 94vh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--linea, #d8c8b6);
+    background: var(--papel-2, #fbf7f1);
+    box-shadow: 0 22px 70px rgba(0, 0, 0, 0.35);
+}
+
+.visor-imagen-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.visor-imagen-cab h2 {
+    margin: 0;
+    font-family: var(--serif, Georgia, serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.visor-imagen-img {
+    display: block;
+    width: 100%;
+    max-height: 64vh;
+    object-fit: contain;
+    background: #fffaf2;
+}
+
+.visor-imagen-acciones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.visor-imagen-cerrar {
+    padding: 5px 9px;
+    border: 1px solid var(--linea, #d8c8b6);
+    background: transparent;
+    color: var(--tinta-2, #4a3a2c);
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+}

@@ -13,6 +13,7 @@ $json = json_encode($plan['definicion'], JSON_UNESCAPED_UNICODE);
     <title><?= e((string) $plan['nombre']) ?> — Plano — TallerAbierto</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/estilos.css?v=<?= e((string) config('version')) ?>">
+    <link rel="stylesheet" href="/assets/visor-imagen.css?v=<?= e((string) config('version')) ?>">
     <link rel="stylesheet" href="/assets/editor.css?v=<?= e((string) config('version')) ?>">
     <link rel="stylesheet" href="/assets/planos.css?v=<?= e((string) config('version')) ?>">
 </head>
@@ -85,6 +86,7 @@ $json = json_encode($plan['definicion'], JSON_UNESCAPED_UNICODE);
         <p>Los cálculos son estimaciones; confirma materiales y cortes.</p>
     </footer>
 
+    <script src="/assets/visor-imagen.js?v=<?= e((string) config('version')) ?>" defer></script>
     <script src="/assets/plano-publico.js?v=<?= e((string) config('version')) ?>" defer></script>
 </body>
 </html>
