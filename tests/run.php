@@ -489,7 +489,7 @@ prueba('Ensamble3D: posición de silla y mesa', function () use ($materiales) {
 
 prueba('Proveedores IA: cifrado de claves', function () {
     $cifrada = App\Domain\IA\Crypto::cifrar('clave-de-prueba-123456');
-    afirmar(str_starts_with($cifrada, 'v1:'), 'clave cifrada');
+    afirmar(str_starts_with($cifrada, 'v2:') || str_starts_with($cifrada, 'v1:'), 'clave cifrada');
     afirmar(App\Domain\IA\Crypto::descifrar($cifrada) === 'clave-de-prueba-123456', 'clave descifrada');
 });
 

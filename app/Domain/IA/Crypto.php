@@ -26,7 +26,7 @@ final class Crypto
         if (function_exists('openssl_encrypt')) {
             $iv = random_bytes(12);
             $tag = '';
-            $cifrado = openssl_encrypt($texto, 'aes-256-gcm', $clave, OPENSSL_RAW_DATA, $iv, $tag, '', 'tallerabierto');
+            $cifrado = openssl_encrypt($texto, 'aes-256-gcm', $clave, OPENSSL_RAW_DATA, $iv, $tag, 'tallerabierto');
             if ($cifrado === false || strlen($tag) !== 16) {
                 throw new RuntimeException('No se pudo cifrar la clave con OpenSSL.');
             }
