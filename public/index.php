@@ -404,6 +404,14 @@ try {
         RazonamientoApiController::crear();
     }
 
+    if ($ruta === '/api/v1/razonar/solicitar') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para solicitar conocimiento.', 405);
+        }
+        RazonamientoApiController::solicitar();
+    }
+
     if ($ruta === '/razonar') {
         if ($metodo !== 'GET') {
             header('Allow: GET');

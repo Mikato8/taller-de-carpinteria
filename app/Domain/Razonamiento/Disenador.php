@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Razonamiento;
 
-use App\Domain\Conocimiento\Conocimiento;
+use App\Domain\Biblioteca\Asistente;
 use App\Domain\Planos\PlanEngine;
 use InvalidArgumentException;
 
@@ -16,7 +16,7 @@ use InvalidArgumentException;
 final class Disenador
 {
     /** @return array<string,mixed> */
-    public static function razonar(string $peticion): array
+    public static function razonar(string $peticion, ?int $usuarioId = null): array
     {
         $peticion = trim($peticion);
         if (mb_strlen($peticion) < 8) {
@@ -24,6 +24,38 @@ final class Disenador
         }
 
         $brief = self::interpretar($peticion);
+        $conocido = in_array($brief['tipo'], ['cocina', 'juguete', 'mesa', 'silla', 'cama', 'ropero'], true);
+        $consulta = $conocido ? mb_substr($peticion, 0, 480) : (string) ($brief['objeto'] ?? $peticion);
+        try {
+            $paquete = Asistente::consultar($usuarioId, $consulta);
+            $evidencias = $paquete['resultados'] ?? [];
+        } catch (\Throwable $e) {
+            $evidencias = [];
+        }
+
+        if (!$conocido && count($evidencias) < 2) {
+            return [
+                'modo' => 'aprendizaje',
+                'titulo' => 'Necesito aprender sobre «' . $brief['objeto'] . '»',
+                'tipo' => $brief['tipo'],
+                'brief' => $brief,
+                'peticion' => $peticion,
+                'mensaje' => 'Todavía no tengo suficiente conocimiento para crear un plano confiable de «' . $brief['objeto'] . '». Puedo registrar la solicitud de un libro o manual y, si subes uno, usarlo para razonar.',
+                'temas' => [
+                    'Planos o medidas de ' . $brief['objeto'],
+                    'Uniones y estructura típica de ' . $brief['objeto'],
+                    'Materiales y acabados para ' . $brief['objeto'],
+                    'Seguridad y normativa aplicable a ' . $brief['objeto'],
+                ],
+                'sugerencias' => [
+                    'Sube un PDF o manual a tu biblioteca y vuelve a razonar.',
+                    'Indica medidas, uso y personas para acotar la búsqueda.',
+                    'También puedo generar un concepto estructural básico si aceptas revisarlo por completo.',
+                ],
+                'citas' => [],
+            ];
+        }
+
         $resultado = match ($brief['tipo']) {
             'cocina' => self::cocina($brief),
             'juguete' => self::juguete($brief),
@@ -31,15 +63,17 @@ final class Disenador
             'silla' => self::silla($brief),
             'cama' => self::cama($brief),
             'ropero' => self::ropero($brief),
-            default => self::generico($brief),
+            default => self::general($brief, $evidencias),
         };
 
+        $resultado['modo'] = 'diseno';
         $resultado['brief'] = $brief;
         $resultado['peticion'] = $peticion;
-        $resultado['citas'] = Conocimiento::buscar(
-            $brief['tipo'] . ' ' . ($brief['medida_texto'] ?? 'medidas materiales'),
-            4
-        );
+        $resultado['citas'] = array_map(static fn (array $r): array => [
+            'documento' => (string) ($r['documento'] ?? 'Fuente'),
+            'pagina' => $r['pagina'] ?? null,
+            'texto' => mb_substr((string) ($r['texto'] ?? ''), 0, 300),
+        ], array_slice($evidencias, 0, 4));
 
         $paquete = PlanEngine::calcular($resultado['definicion']);
         $resultado['resumen'] = [
@@ -66,10 +100,10 @@ final class Disenador
     public static function interpretar(string $peticion): array
     {
         $texto = mb_strtolower($peticion);
-        $tipo = 'mueble';
+        $tipo = 'otro';
         foreach ([
             'cocina' => ['cocina', 'alacena', 'despensa', 'barra de cocina'],
-            'juguete' => ['juguete', 'coche', 'carro', 'tren', 'bloques', 'caballito', 'niño', 'niña'],
+            'juguete' => ['juguete', 'coche', 'carro', 'tren', 'bloques', 'caballito'],
             'silla' => ['silla', 'sillón', 'sillon', 'asiento', 'banqueta'],
             'mesa' => ['mesa', 'escritorio', 'comedor'],
             'cama' => ['cama', 'litera', 'cabecera'],
@@ -102,9 +136,16 @@ final class Disenador
         if (preg_match('/(?:\$|presupuesto[^0-9]{0,12})(\d[\d.,]*)/u', $texto, $m) === 1) {
             $presupuesto = (float) str_replace([',', '.'], '', $m[1]);
         }
+        $objeto = 'mueble de madera';
+        if (preg_match('/\b(?:un|una|unos|unas)\s+([a-záéíóúüñ][a-záéíóúüñ\s]{2,50})/u', $texto, $m) === 1) {
+            $objeto = trim(preg_replace('/\s+(?:de|para|con|en)\s+.*$/u', '', $m[1]) ?? $m[1]);
+            $objeto = trim(preg_replace('/^(?:mueble|objeto|cosa)\s+/u', '', $objeto) ?? $objeto);
+            if ($objeto === '') $objeto = 'mueble de madera';
+        }
 
         return [
             'tipo' => $tipo,
+            'objeto' => mb_substr($objeto, 0, 80),
             'medida_mm' => $medidaMm,
             'medida_texto' => trim($medida . ' ' . $unidad),
             'edad' => $edad,
@@ -286,6 +327,55 @@ final class Disenador
             ['etiqueta' => 'entrepaño', 'cantidad' => '3', 'largo' => 'ancho - 36', 'ancho' => 'fondo - 20', 'espesor' => '18', 'material' => 'cuerpo'],
             ['etiqueta' => 'puerta', 'cantidad' => '2', 'largo' => 'round(alto / 2) - 4', 'ancho' => 'round(ancho / 2) - 4', 'espesor' => '18', 'material' => 'cuerpo'],
         ], 'Ropero generado por reglas: costados, techo, piso, entrepaños y puertas.');
+    }
+
+    /**
+     * Concepto estructural para objetos fuera de las familias conocidas,
+     * usando como base la evidencia recuperada del corpus.
+     * @param array<string,mixed> $brief
+     * @param list<array<string,mixed>> $evidencias
+     * @return array<string,mixed>
+     */
+    private static function general(array $brief, array $evidencias): array
+    {
+        $ancho = $brief['medida_mm'] > 0 ? max(300, min(3000, $brief['medida_mm'])) : 800;
+        $nombre = 'Concepto estructural de ' . ($brief['objeto'] ?? 'mueble');
+        $piezas = [
+            ['etiqueta' => 'base', 'cantidad' => '1', 'largo' => 'ancho', 'ancho' => 'fondo', 'espesor' => '18', 'material' => 'cuerpo', 'cantos' => '0'],
+            ['etiqueta' => 'costado', 'cantidad' => '2', 'largo' => 'alto', 'ancho' => 'fondo', 'espesor' => '18', 'material' => 'cuerpo', 'cantos' => '0'],
+            ['etiqueta' => 'tapa', 'cantidad' => '1', 'largo' => 'ancho', 'ancho' => 'fondo', 'espesor' => '18', 'material' => 'cuerpo', 'cantos' => '0'],
+            ['etiqueta' => 'fondo', 'cantidad' => '1', 'largo' => 'ancho - 36', 'ancho' => 'alto - 36', 'espesor' => '5', 'material' => 'fondo', 'cantos' => '0'],
+            ['etiqueta' => 'entrepaño', 'cantidad' => '2', 'largo' => 'ancho - 36', 'ancho' => 'fondo - 20', 'espesor' => '18', 'material' => 'cuerpo', 'cantos' => '0'],
+        ];
+
+        return [
+            'titulo' => $nombre,
+            'tipo' => $brief['tipo'],
+            'razonamiento' => [
+                'No había una familia específica para «' . ($brief['objeto'] ?? 'el objeto') . '», pero encontré ' . count($evidencias) . ' referencias en el corpus.',
+                'Usé una descomposición estructural mínima: base, costados, tapa, fondo y entrepaños.',
+                'Apliqué reglas generales de proporción y espesores; el resultado es un concepto, no un diseño verificado.',
+                'Las citas muestran de dónde salió el contexto; si el objeto requiere otra estructura, súbelo como libro y el razonador podrá especializarse.',
+            ],
+            'definicion' => [
+                'clave' => 'concepto-' . substr(hash('sha256', $brief['texto'] . microtime(true)), 0, 6),
+                'nombre' => $nombre,
+                'categoria' => 'Concepto',
+                'descripcion' => 'Concepto estructural generado por razonamiento general a partir de la petición y las referencias disponibles.',
+                'advertencia' => 'Concepto estructural básico. No es un diseño verificado del objeto solicitado; revisa estructura, seguridad y uso antes de fabricar.',
+                'parametros' => [
+                    ['clave' => 'ancho', 'etiqueta' => 'Ancho (mm)', 'min' => 300, 'max' => 3000, 'default' => $ancho, 'paso' => 50],
+                    ['clave' => 'alto', 'etiqueta' => 'Alto (mm)', 'min' => 300, 'max' => 2500, 'default' => 800, 'paso' => 50],
+                    ['clave' => 'fondo', 'etiqueta' => 'Fondo (mm)', 'min' => 200, 'max' => 1000, 'default' => 400, 'paso' => 50],
+                ],
+                'piezas' => $piezas,
+                'pasos' => [
+                    ['titulo' => 'Revisar el concepto', 'descripcion' => 'Confirma que la estructura básica tenga sentido para el objeto solicitado.', 'minutos' => 20],
+                    ['titulo' => 'Ajustar medidas', 'descripcion' => 'Cambia ancho, alto y fondo según el uso real.', 'minutos' => 15],
+                    ['titulo' => 'Validar y fabricar', 'descripcion' => 'Revisa estabilidad, uniones y seguridad antes de cortar.', 'minutos' => 30],
+                ],
+            ],
+        ];
     }
 
     /** @param array<string,mixed> $brief @return array<string,mixed> */

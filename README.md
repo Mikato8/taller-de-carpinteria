@@ -51,7 +51,7 @@ No es un mueble terminado: es un puente entre el OCR de los libros y el motor de
 
 ## Razonamiento de diseño
 
-`/razonar` interpreta una petición libre, descompone el mueble en componentes y genera un plan nuevo. No elige una plantilla cerrada: aplica reglas de uso, espacio y proporciones para cocina, juguete, mesa, silla, cama, ropero y mueble genérico. Devuelve la traza de razonamiento, piezas, resumen, pasos, citas y un botón para guardarlo como plano editable.
+`/razonar` interpreta una petición libre, descompone el mueble en componentes y genera un plan nuevo. Si la petición es desconocida y el corpus no tiene evidencia suficiente, entra en **modo aprendizaje**: explica qué le falta, sugiere temas y permite registrar una solicitud de libro para ampliar el conocimiento. No elige una plantilla cerrada: aplica reglas de uso, espacio y proporciones para cocina, juguete, mesa, silla, cama, ropero y mueble genérico. Devuelve la traza de razonamiento, piezas, resumen, pasos, citas y un botón para guardarlo como plano editable.
 
 ## Ensamble 3D
 

@@ -228,3 +228,24 @@
 @media (max-width: 720px) {
     .razonar-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.razonar-aprendizaje {
+    border-left: 3px solid var(--acento);
+    background: #fffaf2;
+}
+
+.razonar-aprendizaje .razonar-sub {
+    margin-bottom: 8px;
+}
+
+.razonar-aviso {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.63rem;
+    line-height: 1.5;
+}
+
+.razonar-pasos {
+    margin: 0 0 4px;
+}

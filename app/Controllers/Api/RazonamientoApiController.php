@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Api;
 
 use App\Core\Auth;
+use App\Core\Database;
 use App\Core\Csrf;
 use App\Domain\Razonamiento\Disenador;
 use App\Repositories\PlanRepository;
@@ -17,12 +18,39 @@ final class RazonamientoApiController
     {
         $datos = self::cuerpo();
         $peticion = trim((string) ($datos['peticion'] ?? ''));
+        $usuario = Auth::usuario();
         try {
-            $resultado = Disenador::razonar($peticion);
+            $resultado = Disenador::razonar($peticion, $usuario['id'] ?? null);
         } catch (InvalidArgumentException $e) {
             errorApi('RAZONAMIENTO', $e->getMessage(), 422);
         }
         responder(['ok' => true, 'datos' => $resultado]);
+    }
+
+    public static function solicitar(): never
+    {
+        if (!Csrf::valido($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+            errorApi('CSRF', 'La sesión expiró. Recarga la página.', 419);
+        }
+        $datos = self::cuerpo();
+        $peticion = trim((string) ($datos['peticion'] ?? ''));
+        $objeto = trim((string) ($datos['objeto'] ?? ''));
+        $temas = is_array($datos['temas'] ?? null) ? array_values(array_filter(array_map('strval', $datos['temas']))) : [];
+        if (mb_strlen($peticion) < 5) {
+            errorApi('SOLICITUD', 'Falta la petición original.', 422);
+        }
+        $usuario = Auth::usuario();
+        $pdo = Database::pdo();
+        $pdo->prepare(
+            'INSERT INTO solicitudes_conocimiento (usuario_id, peticion, objeto, temas_json)
+             VALUES (?, ?, ?, ?)'
+        )->execute([
+            $usuario['id'] ?? null,
+            mb_substr($peticion, 0, 2000),
+            mb_substr($objeto, 0, 160),
+            json_encode(array_slice($temas, 0, 10), JSON_UNESCAPED_UNICODE),
+        ]);
+        responder(['ok' => true, 'datos' => ['id' => Database::ultimoId($pdo), 'mensaje' => 'Solicitud registrada. Cuando subas o se agregue un libro sobre el tema, el razonador podrá usarlo.']], 201);
     }
 
     public static function crear(): never

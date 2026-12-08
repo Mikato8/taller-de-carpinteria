@@ -487,6 +487,13 @@ prueba('Ensamble3D: posición de silla y mesa', function () use ($materiales) {
     afirmar($mesa['paneles'][0]['dim']['dy'] === 750, 'pata vertical de mesa');
 });
 
+prueba('Razonamiento: petición desconocida pide aprendizaje', function () {
+    $r = Disenador::razonar('Quiero un zorblax de madera para el jardín');
+    afirmar(($r['modo'] ?? '') === 'aprendizaje', 'modo aprendizaje');
+    afirmar($r['temas'] !== [], 'temas faltantes');
+    afirmar($r['citas'] === [], 'sin citas inventadas');
+});
+
 prueba('Razonamiento: crea cocina y juguete desde una petición', function () {
     $cocina = Disenador::razonar('Quiero una cocina lineal para una pared de 2.4 m');
     afirmar($cocina['tipo'] === 'cocina', 'tipo cocina');

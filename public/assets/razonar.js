@@ -39,7 +39,73 @@
         return caja;
     }
 
+    async function solicitarLibro(d) {
+        estado('Registrando solicitud de conocimiento…');
+        try {
+            const r = await fetch('/api/v1/razonar/solicitar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrf },
+                body: JSON.stringify({ peticion: d.peticion || '', objeto: d.brief?.objeto || '', temas: d.temas || [] }),
+            });
+            const datos = await r.json().catch(() => ({}));
+            if (!r.ok || !datos.ok) {
+                estado(datos?.error?.mensaje || 'No se pudo registrar la solicitud.', true);
+                return;
+            }
+            estado(datos.datos.mensaje);
+        } catch (e) {
+            estado('Error de red al registrar la solicitud.', true);
+        }
+    }
+
+    function renderizarAprendizaje(d) {
+        const cont = $('razonar-resultado');
+        limpiar(cont);
+        const caja = bloque(d.titulo || 'Necesito aprender');
+        caja.classList.add('razonar-aprendizaje');
+
+        const mensaje = document.createElement('p');
+        mensaje.className = 'razonar-sub';
+        mensaje.textContent = d.mensaje || '';
+        caja.append(mensaje);
+
+        const hTemas = document.createElement('h3');
+        hTemas.textContent = 'Lo que necesitaría aprender';
+        const ul = document.createElement('ul');
+        ul.className = 'razonar-pasos';
+        for (const tema of d.temas || []) {
+            const li = document.createElement('li');
+            li.textContent = tema;
+            ul.append(li);
+        }
+        caja.append(hTemas, ul);
+
+        const acciones = document.createElement('div');
+        acciones.className = 'razonar-botones';
+        const botonSolicitar = document.createElement('button');
+        botonSolicitar.type = 'button';
+        botonSolicitar.className = 'boton';
+        botonSolicitar.textContent = 'Solicitar que se agregue un libro';
+        botonSolicitar.addEventListener('click', () => solicitarLibro(d));
+        const subir = document.createElement('a');
+        subir.className = 'boton secundario';
+        subir.href = '/biblioteca';
+        subir.textContent = 'Subir un libro o manual';
+        acciones.append(botonSolicitar, subir);
+        caja.append(acciones);
+
+        const nota = document.createElement('p');
+        nota.className = 'razonar-aviso';
+        nota.textContent = 'Cuando el libro esté en tu biblioteca o en el conocimiento compartido, vuelve a pedir el diseño y el razonador usará ese contenido.';
+        caja.append(nota);
+        cont.append(caja);
+    }
+
     function renderizar(d) {
+        if (d.modo === 'aprendizaje') {
+            renderizarAprendizaje(d);
+            return;
+        }
         const cont = $('razonar-resultado');
         limpiar(cont);
 

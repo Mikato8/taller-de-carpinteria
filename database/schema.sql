@@ -687,3 +687,15 @@ CREATE TABLE IF NOT EXISTS corpus_piezas (
     KEY idx_piezas_nombre (nombre),
     CONSTRAINT fk_piezas_corpus FOREIGN KEY (corpus_id) REFERENCES corpus_ia (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Solicitudes para ampliar el conocimiento (MariaDB)
+CREATE TABLE IF NOT EXISTS solicitudes_conocimiento (
+    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id  BIGINT UNSIGNED NULL,
+    peticion    TEXT NOT NULL,
+    objeto      VARCHAR(160) NULL,
+    temas_json  JSON NULL,
+    estado      VARCHAR(20) NOT NULL DEFAULT 'pendiente',
+    creado_en   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    CONSTRAINT fk_solicitudes_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
