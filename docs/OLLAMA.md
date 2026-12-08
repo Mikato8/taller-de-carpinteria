@@ -69,7 +69,7 @@ petición
 
 ## Paquete público
 
-El repositorio de GitHub es privado. La página `/ollama` ofrece un ZIP público con el código y otro con el kit de configuración. No incluyen `.env`, bases de datos, PDFs subidos ni modelos.
+El repositorio de GitHub es público. La página `/ollama` ofrece además un ZIP con el código y otro con el kit de configuración. No incluyen `.env`, bases de datos, PDFs subidos ni modelos.
 
 Para instalar dependencias PHP:
 

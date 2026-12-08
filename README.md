@@ -62,7 +62,7 @@ LOCAL_LLM_MODEL=llama3.2:3b
 
 ## Guía descargable de Ollama
 
-La página `/ollama` explica cómo instalar Ollama y conectar un modelo local. Como el repositorio es privado, también ofrece un **paquete público de código** y un kit descargable: `public/descargas/tallerabierto-ollama.zip`, `setup-ollama.sh` y `.env` de ejemplo. También está en [`docs/OLLAMA.md`](docs/OLLAMA.md). En producción Hostinger no puede alcanzar `127.0.0.1`; hace falta un endpoint alcanzable.
+La página `/ollama` explica cómo instalar Ollama y conectar un modelo local. El repositorio es público y también ofrece un **paquete de código** y un kit descargable: `public/descargas/tallerabierto-ollama.zip`, `setup-ollama.sh` y `.env` de ejemplo. También está en [`docs/OLLAMA.md`](docs/OLLAMA.md). En producción Hostinger no puede alcanzar `127.0.0.1`; hace falta un endpoint alcanzable.
 
 ## Razonamiento de diseño
 
