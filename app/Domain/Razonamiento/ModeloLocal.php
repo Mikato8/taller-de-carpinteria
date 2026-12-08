@@ -56,17 +56,32 @@ final class ModeloLocal
             . 'Razonamiento local: ' . implode(' ', array_slice((array) ($resultado['razonamiento'] ?? []), 0, 8)) . "\n\n"
             . 'Responde en máximo 140 palabras, sin tablas y sin afirmar certificaciones.';
 
-        $payload = json_encode([
-            'model' => $c['modelo'],
-            'temperature' => 0.2,
-            'max_tokens' => 320,
-            'messages' => [
-                ['role' => 'system', 'content' => 'Responde solo con la explicación solicitada. No alteres medidas ni planes.'],
-                ['role' => 'user', 'content' => $prompt],
-            ],
-        ], JSON_UNESCAPED_UNICODE);
+        $esOllama = (getenv('LOCAL_LLM_API') ?: (str_contains($c['url'], '11434') ? 'ollama' : 'openai')) === 'ollama';
+        $mensajes = [
+            ['role' => 'system', 'content' => 'Responde solo con la explicación solicitada. No alteres medidas ni planes.'],
+            ['role' => 'user', 'content' => $prompt],
+        ];
+        if ($esOllama) {
+            $base = preg_replace('#/v1/?$#', '', $c['url']);
+            $payload = json_encode([
+                'model' => $c['modelo'],
+                'stream' => false,
+                'think' => false,
+                'options' => ['temperature' => 0.2, 'num_predict' => 320],
+                'messages' => $mensajes,
+            ], JSON_UNESCAPED_UNICODE);
+            $url = rtrim((string) $base, '/') . '/api/chat';
+        } else {
+            $payload = json_encode([
+                'model' => $c['modelo'],
+                'temperature' => 0.2,
+                'max_tokens' => 320,
+                'messages' => $mensajes,
+            ], JSON_UNESCAPED_UNICODE);
+            $url = $c['url'] . '/chat/completions';
+        }
 
-        $ch = curl_init($c['url'] . '/chat/completions');
+        $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => $payload,
@@ -77,14 +92,15 @@ final class ModeloLocal
         ]);
         $respuesta = curl_exec($ch);
         $codigo = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
         if (!is_string($respuesta) || $codigo < 200 || $codigo >= 300) {
             $resultado['explicacion'] = null;
             $resultado['modelo_local'] = false;
             return $resultado;
         }
         $datos = json_decode($respuesta, true);
-        $texto = trim((string) ($datos['choices'][0]['message']['content'] ?? ''));
+        $texto = trim((string) ($esOllama
+            ? ($datos['message']['content'] ?? '')
+            : ($datos['choices'][0]['message']['content'] ?? '')));
         $resultado['explicacion'] = $texto !== '' ? mb_substr($texto, 0, 2400) : null;
         $resultado['modelo_local'] = $resultado['explicacion'] !== null;
         return $resultado;
