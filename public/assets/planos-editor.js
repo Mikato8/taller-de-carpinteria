@@ -283,15 +283,24 @@
         }
     }
 
+    function calcularAlAbrir() {
+        window.setTimeout(() => {
+            if (!document.getElementById('preview-kpis')?.childElementCount) {
+                probar();
+            }
+        }, 250);
+    }
+
     function cargarExistente() {
-        if (!planId) { llenar(predeterminado); return; }
+        if (!planId) { llenar(predeterminado); calcularAlAbrir(); return; }
         fetch(`/api/v1/planes/${planId}`, { headers: { Accept: 'application/json' } })
             .then((r) => r.json())
             .then((datos) => {
                 if (!datos.ok) { estado(datos?.error?.mensaje || 'No se pudo cargar el plano.', true); return; }
                 $('publico').checked = !!datos.datos.publico;
                 llenar(datos.datos.definicion);
-                estado('Plano cargado.');
+                estado('Plano cargado. Calculando vista previa…');
+                calcularAlAbrir();
             })
             .catch(() => estado('Error de red al cargar.', true));
     }

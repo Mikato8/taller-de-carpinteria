@@ -68,6 +68,8 @@ La página `/ollama` explica cómo instalar Ollama y conectar un modelo local. E
 
 `/razonar` interpreta una petición libre, descompone el mueble en componentes y genera un plan nuevo. Si la petición es desconocida y el corpus no tiene evidencia suficiente, entra en **modo aprendizaje**: explica qué le falta, sugiere temas y permite registrar una solicitud de libro para ampliar el conocimiento. No elige una plantilla cerrada: aplica reglas de uso, espacio y proporciones para cocina, juguete, mesa, silla, cama, ropero y mueble genérico. Devuelve la traza de razonamiento, piezas, resumen, pasos, citas y un botón para guardarlo como plano editable.
 
+El editor de planos calcula automáticamente al abrir y muestra el 3D en una sección de ancho completo; el visor ajusta la cámara a las piezas reales.
+
 ## Ensamble 3D
 
 La silla y la mesa Arquinube tienen posiciones de ensamble definidas (`config/ensamble.php`) y se muestran armadas en 3D. Las demás plantillas siguen usando el despiece automático hasta definir su geometría de unión.

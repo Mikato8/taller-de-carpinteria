@@ -171,7 +171,7 @@ export function crearVisor(contenedor) {
             malla.userData.eje.multiplyScalar(signo);
         });
 
-        radio = Math.max(maxX - minX, maxY - minY, maxZ - minZ) / 1000 * 1.85;
+        radio = Math.max(0.7, Math.max(maxX - minX, maxY - minY, maxZ - minZ) / 1000 * 1.15);
         const estabaExplotado = explotado;
         explotado = false;
         aplicarCamara();
