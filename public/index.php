@@ -325,6 +325,14 @@ try {
         PlanosController::editor();
     }
 
+    if ($ruta === '/planes/desde-dimensiones') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para crear el borrador.', 405);
+        }
+        PlanosController::desdeDimensiones();
+    }
+
     if ($ruta === '/plano') {
         if ($metodo !== 'GET') {
             header('Allow: GET');

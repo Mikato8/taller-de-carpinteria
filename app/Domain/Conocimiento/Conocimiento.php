@@ -61,6 +61,25 @@ final class Conocimiento
         return $st->fetchAll();
     }
 
+    /**
+     * @param list<int> $ids
+     * @return list<array<string,mixed>>
+     */
+    public static function dimensionesPorIds(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        if ($ids === []) {
+            return [];
+        }
+        $marcadores = implode(',', array_fill(0, count($ids), '?'));
+        $st = Database::pdo()->prepare(
+            "SELECT id, fuente_nombre, pagina, unidad, valor_original, valor_mm, tipo, contexto, confianza
+             FROM corpus_dimensiones WHERE id IN ({$marcadores}) ORDER BY id"
+        );
+        $st->execute($ids);
+        return $st->fetchAll();
+    }
+
     /** @return array{dimensiones:int,fuentes:int,numericas:int,planos:int,corpus:int} */
     public static function estadisticas(): array
     {

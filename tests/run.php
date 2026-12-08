@@ -18,6 +18,7 @@ use App\Domain\Kernel\Mueble;
 use App\Domain\Metricas;
 use App\Domain\Planos\Formula;
 use App\Domain\Planos\PlanEngine;
+use App\Domain\Planos\PlanSpec;
 use App\Domain\Reglas\Evaluador;
 use App\Domain\Spec;
 
@@ -419,6 +420,20 @@ prueba('Conocimiento: extrae y clasifica medidas', function () {
     afirmar($medidas[1]['valor_mm'] === 800 && $medidas[1]['tipo'] === 'alto', 'alto');
     afirmar($medidas[2]['valor_mm'] === 400 && $medidas[2]['tipo'] === 'fondo', 'fondo');
     afirmar($medidas[3]['tipo'] === 'otro', 'asiento no debe heredar fondo');
+});
+
+prueba('PlanSpec: convierte medidas en borrador editable', function () {
+    $filas = [
+        ['id' => 1, 'fuente_nombre' => 'Libro de prueba', 'pagina' => 10, 'valor_mm' => 450, 'tipo' => 'ancho', 'contexto' => 'Ancho 45 cm'],
+        ['id' => 2, 'fuente_nombre' => 'Libro de prueba', 'pagina' => 10, 'valor_mm' => 800, 'tipo' => 'alto', 'contexto' => 'Alto 80 cm'],
+        ['id' => 3, 'fuente_nombre' => 'Libro de prueba', 'pagina' => 10, 'valor_mm' => 400, 'tipo' => 'fondo', 'contexto' => 'Fondo 40 cm'],
+    ];
+    $definicion = PlanSpec::desdeDimensiones($filas);
+    afirmar(count($definicion['piezas']) === 3, 'piezas del borrador');
+    $paquete = PlanEngine::calcular($definicion);
+    afirmar(count($paquete['paneles']) === 3, 'paneles del borrador');
+    afirmar($paquete['corte']['resumen']['tableros'] > 0, 'corte del borrador');
+    afirmar($paquete['costos']['costo_directo_mxn'] > 0, 'costo del borrador');
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";

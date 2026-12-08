@@ -43,6 +43,12 @@ DATABASE_URL='postgresql://…' php bin/seed.php
 
 `GET /api/v1/neon/estado` prueba Postgres, Functions, Auth, AI Gateway y Realtime. Detalle y pendientes en [docs/NEON.md](docs/NEON.md). AI Gateway lista 70 modelos pero **las completions requieren plan de pago** (`paid_plan_required`); Auth y Realtime solo están diagnosticados, no integrados al auth PHP.
 
+## Desde medidas a borrador
+
+En `/conocimiento/dimensiones` puedes marcar medidas extraídas y pulsar **“Crear borrador de plano”**. El sistema genera un `PlanSpec` con una pieza por medida, cantidad 1 y un parámetro de ajuste; lo guarda como borrador privado y abre el editor para renombrar, completar y calcular corte/PDF.
+
+No es un mueble terminado: es un puente entre el OCR de los libros y el motor determinista. Las piezas conservan la cita del libro/página en sus notas.
+
 ## Centro de conocimiento
 
 `/conocimiento` es la cara pública del corpus global: busca técnicas y medidas en 45,000+ fragmentos con cita de libro y página. `/conocimiento/dimensiones` muestra las medidas extraídas de forma estructurada (`corpus_dimensiones`), con filtro por tipo. Los planos de la biblioteca incluyen referencias de los libros.

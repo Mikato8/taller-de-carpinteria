@@ -54,22 +54,35 @@
             </div>
         </form>
 
-        <p class="conocimiento-conteo"><?= count($filas) ?> medidas visibles<?= $q !== '' ? ' para «' . e($q) . '»' : '' ?>.</p>
-        <div class="dimensiones-tabla-caja">
-            <table class="dimensiones-tabla">
-                <thead><tr><th>Medida</th><th>Tipo</th><th>Fuente</th><th>Contexto</th></tr></thead>
-                <tbody>
-                <?php foreach ($filas as $f): ?>
-                    <tr>
-                        <td class="dim-valor"><?= number_format((int) $f['valor_mm']) ?> mm</td>
-                        <td><?= e((string) $f['tipo']) ?></td>
-                        <td><?= e((string) $f['fuente_nombre']) ?><?= $f['pagina'] !== null ? '<br><small>p. ' . (int) $f['pagina'] . '</small>' : '' ?></td>
-                        <td class="dim-contexto"><?= e(mb_substr((string) $f['contexto'], 0, 260)) ?></td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+        <?php if (!empty($_GET['error'])): ?>
+            <p class="conocimiento-error"><?= e((string) $_GET['error']) ?></p>
+        <?php endif; ?>
+
+        <p class="conocimiento-conteo"><?= count($filas) ?> medidas visibles<?= $q !== '' ? ' para «' . e($q) . '»' : '' ?>. Marca las que quieras convertir en piezas.</p>
+
+        <form method="post" action="/planes/desde-dimensiones" class="dimensiones-form">
+            <?= csrfCampo() ?>
+            <div class="dimensiones-acciones">
+                <button type="submit" class="boton">Crear borrador de plano con las seleccionadas</button>
+                <span>Se abrirá el editor con una pieza por medida. Revisa y completa antes de fabricar.</span>
+            </div>
+            <div class="dimensiones-tabla-caja">
+                <table class="dimensiones-tabla">
+                    <thead><tr><th></th><th>Medida</th><th>Tipo</th><th>Fuente</th><th>Contexto</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($filas as $f): ?>
+                        <tr>
+                            <td><input type="checkbox" name="medida[]" value="<?= (int) $f['id'] ?>" aria-label="Seleccionar medida <?= (int) $f['valor_mm'] ?> mm"></td>
+                            <td class="dim-valor"><?= number_format((int) $f['valor_mm']) ?> mm</td>
+                            <td><?= e((string) $f['tipo']) ?></td>
+                            <td><?= e((string) $f['fuente_nombre']) ?><?= $f['pagina'] !== null ? '<br><small>p. ' . (int) $f['pagina'] . '</small>' : '' ?></td>
+                            <td class="dim-contexto"><?= e(mb_substr((string) $f['contexto'], 0, 260)) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </form>
         <p class="conocimiento-aviso">El OCR puede confundir números. Usa estos datos como pista y confirma con el libro original antes de cortar.</p>
     </main>
 

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Auth;
+use App\Core\Csrf;
+use App\Domain\Conocimiento\Conocimiento;
+use App\Domain\Planos\PlanSpec;
 use App\Repositories\PlanRepository;
 
 final class PlanosController
@@ -35,6 +38,32 @@ final class PlanosController
         }
         require BASE_PATH . '/views/plano-editor.php';
         exit;
+    }
+
+    public static function desdeDimensiones(): never
+    {
+        $usuario = Auth::usuario();
+        if ($usuario === null) {
+            redirect('/entrar?volver=' . urlencode('/conocimiento/dimensiones'));
+        }
+        if (!Csrf::valido($_POST['_csrf'] ?? null)) {
+            http_response_code(419);
+            require BASE_PATH . '/views/error.php';
+            exit;
+        }
+
+        $ids = array_map('intval', (array) ($_POST['medida'] ?? []));
+        $filas = Conocimiento::dimensionesPorIds($ids);
+        try {
+            if ($filas === []) {
+                throw new \InvalidArgumentException('Selecciona al menos una medida para crear el borrador.');
+            }
+            $definicion = PlanSpec::desdeDimensiones($filas);
+            $guardado = PlanRepository::guardar($usuario['id'], null, $definicion, false);
+        } catch (\Throwable $e) {
+            redirect('/conocimiento/dimensiones?error=' . urlencode($e->getMessage()));
+        }
+        redirect('/planes/editor?id=' . $guardado['id']);
     }
 
     public static function publico(): never
