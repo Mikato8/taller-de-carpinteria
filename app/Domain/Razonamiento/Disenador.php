@@ -17,14 +17,14 @@ use InvalidArgumentException;
 final class Disenador
 {
     /** @return array<string,mixed> */
-    public static function razonar(string $peticion, ?int $usuarioId = null, array $respuestas = [], bool $omitirPreguntas = false, string $contextoImagen = ''): array
+    public static function razonar(string $peticion, ?int $usuarioId = null, array $respuestas = [], bool $omitirPreguntas = false, string $contextoImagen = '', string $contextoVision = ''): array
     {
         $peticion = trim($peticion);
         if (mb_strlen($peticion) < 8) {
             throw new InvalidArgumentException('Describe qué quieres crear, para quién y con qué medidas o espacio.');
         }
 
-        $brief = self::interpretar(trim($peticion . "\n" . $contextoImagen));
+        $brief = self::interpretar(trim($peticion . "\n" . $contextoImagen . "\n" . $contextoVision));
         $brief = self::aplicarRespuestas($brief, $respuestas);
         if (!$omitirPreguntas && $respuestas === []) {
             $preguntas = self::preguntasPendientes($brief);
@@ -35,7 +35,7 @@ final class Disenador
                     'tipo' => $brief['tipo'],
                     'brief' => $brief,
                     'peticion' => $peticion,
-                    'contexto_imagen' => $contextoImagen !== '',
+                    'contexto_imagen' => $contextoImagen !== '' || $contextoVision !== '',
                     'mensaje' => 'Con estos datos puedo elegir piezas, escala y proceso; sin ellos solo saldría una propuesta genérica.',
                     'preguntas' => $preguntas,
                 ];
@@ -90,7 +90,7 @@ final class Disenador
         $resultado['modo'] = 'diseno';
         $resultado['brief'] = $brief;
         $resultado['peticion'] = $peticion;
-        $resultado['contexto_imagen'] = $contextoImagen !== '';
+        $resultado['contexto_imagen'] = $contextoImagen !== '' || $contextoVision !== '';
         $resultado['citas'] = array_map(static fn (array $r): array => [
             'documento' => (string) ($r['documento'] ?? 'Fuente'),
             'pagina' => $r['pagina'] ?? null,

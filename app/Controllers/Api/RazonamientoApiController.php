@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Core\Database;
 use App\Core\Csrf;
 use App\Domain\Razonamiento\Disenador;
+use App\Domain\Razonamiento\ModeloVision;
 use App\Repositories\PlanRepository;
 use InvalidArgumentException;
 use JsonException;
@@ -22,12 +23,39 @@ final class RazonamientoApiController
         $respuestas = is_array($datos['respuestas'] ?? null) ? $datos['respuestas'] : [];
         $omitir = (bool) ($datos['omitir_preguntas'] ?? false);
         $contextoImagen = mb_substr(trim((string) ($datos['texto_ocr'] ?? '')), 0, 6000);
+        $contextoVision = mb_substr(trim((string) ($datos['contexto_vision'] ?? '')), 0, 1600);
         try {
-            $resultado = Disenador::razonar($peticion, $usuario['id'] ?? null, $respuestas, $omitir, $contextoImagen);
+            $resultado = Disenador::razonar($peticion, $usuario['id'] ?? null, $respuestas, $omitir, $contextoImagen, $contextoVision);
         } catch (InvalidArgumentException $e) {
             errorApi('RAZONAMIENTO', $e->getMessage(), 422);
         }
         responder(['ok' => true, 'datos' => $resultado]);
+    }
+
+    public static function vision(): never
+    {
+        if (!Csrf::valido($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+            errorApi('CSRF', 'La sesión expiró. Recarga la página.', 419);
+        }
+        $archivo = $_FILES['imagen'] ?? null;
+        if (!is_array($archivo) || (int) ($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            errorApi('IMAGEN', 'Selecciona una imagen para analizar.', 422);
+        }
+        $bytes = (int) ($archivo['size'] ?? 0);
+        if ($bytes <= 0 || $bytes > 10 * 1024 * 1024) {
+            errorApi('IMAGEN', 'La imagen debe pesar entre 1 byte y 10 MB.', 422);
+        }
+        $info = @getimagesize((string) $archivo['tmp_name']);
+        if ($info === false || !in_array((string) ($info['mime'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) {
+            errorApi('IMAGEN', 'Usa PNG, JPG o WebP.', 422);
+        }
+        $base64 = base64_encode((string) file_get_contents((string) $archivo['tmp_name']));
+        try {
+            $descripcion = ModeloVision::describir($base64);
+        } catch (\RuntimeException $e) {
+            errorApi('VISION', $e->getMessage(), 503);
+        }
+        responder(['ok' => true, 'datos' => ['descripcion' => $descripcion]]);
     }
 
     public static function solicitar(): never

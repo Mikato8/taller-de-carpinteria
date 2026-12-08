@@ -407,6 +407,14 @@ try {
         RazonamientoApiController::crear();
     }
 
+    if ($ruta === '/api/v1/razonar/vision') {
+        if ($metodo !== 'POST') {
+            header('Allow: POST');
+            errorApi('METODO', 'Usa POST para analizar una imagen.', 405);
+        }
+        RazonamientoApiController::vision();
+    }
+
     if ($ruta === '/api/v1/razonar/solicitar') {
         if ($metodo !== 'POST') {
             header('Allow: POST');

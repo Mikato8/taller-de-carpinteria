@@ -5,6 +5,8 @@
     let archivoImagen = null;
     let textoOcr = '';
     let ocrIntentado = false;
+    let textoVision = '';
+    let visionIntentado = false;
     const estadoOcr = (texto) => { const el = $('razonar-ocr-estado'); if (el) el.textContent = texto; };
 
     const estado = (texto, error = false) => {
@@ -158,9 +160,39 @@
         return textoOcr;
     }
 
+    async function prepararVision() {
+        if (!archivoImagen || visionIntentado) return textoVision;
+        visionIntentado = true;
+        try {
+            estadoOcr('Analizando la imagen con el modelo de visión local…');
+            const datos = new FormData();
+            datos.append('imagen', archivoImagen);
+            const r = await fetch('/api/v1/razonar/vision', {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': csrf, Accept: 'application/json' },
+                body: datos,
+            });
+            const paquete = await r.json().catch(() => ({}));
+            if (r.ok && paquete.ok) {
+                textoVision = (paquete.datos?.descripcion || '').trim();
+                if (textoVision !== '') {
+                    estadoOcr('Imagen descrita por el modelo visual. Se usará como contexto.');
+                }
+            } else {
+                estadoOcr('El modelo de visión local no está disponible; usaré el OCR y tu descripción.');
+            }
+        } catch (e) {
+            estadoOcr('No se pudo consultar el modelo visual; seguiré con OCR y tu descripción.');
+        }
+        return textoVision;
+    }
+
     async function enviar(peticion, respuestas = {}, omitir = false) {
         if (archivoImagen && !ocrIntentado) {
             await prepararImagen();
+        }
+        if (archivoImagen && !visionIntentado) {
+            await prepararVision();
         }
         estado(omitir ? 'Generando propuesta rápida…' : 'Interpretando respuestas y generando piezas…');
         $('razonar-resultado').replaceChildren();
@@ -168,7 +200,7 @@
             const r = await fetch('/api/v1/razonar', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                body: JSON.stringify({ peticion, respuestas, omitir_preguntas: omitir, texto_ocr: textoOcr }),
+                body: JSON.stringify({ peticion, respuestas, omitir_preguntas: omitir, texto_ocr: textoOcr, contexto_vision: textoVision }),
             });
             const datos = await r.json().catch(() => ({}));
             if (!r.ok || !datos.ok) {
@@ -441,6 +473,8 @@
         archivoImagen = file;
         textoOcr = '';
         ocrIntentado = false;
+        textoVision = '';
+        visionIntentado = false;
         const preview = $('razonar-preview');
         const img = $('razonar-preview-img');
         img.src = URL.createObjectURL(file);

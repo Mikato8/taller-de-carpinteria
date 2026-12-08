@@ -64,6 +64,10 @@ LOCAL_LLM_MODEL=llama3.2:3b
 
 `/ia/proveedores` está reservado al **administrador** (`mvz.armando@gmail.com`) y permite guardar claves cifradas de proveedores con nivel gratuito (Gemini, Groq y OpenRouter) y conectar cualquier API **OpenAI-compatible personalizada** desde listas como [awesome-free-llm-apis](https://github.com/mnfst/awesome-free-llm-apis) o [free-ai-apis](https://github.com/OuterSpacee/free-ai-apis). Se usan **solo para reforzar el razonamiento**: supuestos, riesgos y comprobaciones; nunca cambian medidas, piezas ni costos. Requiere `APP_KEY` válida en el entorno.
 
+### Visión local
+
+`/razonar` puede adjuntar capturas/fotos. El navegador hace OCR y, si `LOCAL_VISION_URL` está configurado, un modelo local (LLaVA 7B) describe la imagen. En producción, sin modelo local, el OCR y la descripción escrita siguen funcionando.
+
 ## Guía descargable de Ollama
 
 La página `/ollama` explica cómo instalar Ollama y conectar un modelo local. El repositorio es público y también ofrece un **paquete de código** y un kit descargable: `public/descargas/tallerabierto-ollama.zip`, `setup-ollama.sh` y `.env` de ejemplo. También está en [`docs/OLLAMA.md`](docs/OLLAMA.md). En producción Hostinger no puede alcanzar `127.0.0.1`; hace falta un endpoint alcanzable.
