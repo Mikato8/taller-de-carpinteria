@@ -66,3 +66,16 @@ petición
 → modelo local (opcional)
 → explicación para el taller
 ```
+
+## Paquete público
+
+El repositorio de GitHub es privado. La página `/ollama` ofrece un ZIP público con el código y otro con el kit de configuración. No incluyen `.env`, bases de datos, PDFs subidos ni modelos.
+
+Para instalar dependencias PHP:
+
+```bash
+composer install
+cp .env.example .env.local
+# edita DATABASE_URL
+php -S 127.0.0.1:8080 -t public public/router.php
+```

@@ -62,7 +62,8 @@ LOCAL_LLM_TIMEOUT=20</code></pre>
             <div class="razonar-botones">
                 <a class="boton" href="/descargas/tallerabierto-ollama.zip" download>Descargar kit .zip</a>
                 <a class="boton secundario" href="/descargas/setup-ollama.sh" download>Descargar script</a>
-                <a class="boton secundario" href="https://github.com/Mikato8/taller-de-carpinteria" target="_blank" rel="noopener">Ver repositorio en GitHub</a>
+                <a class="boton secundario" href="/descargas/tallerabierto-codigo.zip" download>Descargar código fuente</a>
+                <a class="boton secundario" href="https://github.com/Mikato8/taller-de-carpinteria" target="_blank" rel="noopener">Repositorio (privado)</a>
             </div>
         </section>
 
@@ -79,7 +80,7 @@ LOCAL_LLM_TIMEOUT=20</code></pre>
 
         <section class="razonar-caja razonar-aprendizaje">
             <h2>Producción</h2>
-            <p class="razonar-sub">Hostinger no puede alcanzar el <code>127.0.0.1</code> de tu computadora. Para usar el modelo en la web pública necesitas un endpoint alcanzable (VPS, servidor propio o túnel seguro) y configurar <code>LOCAL_LLM_URL</code> en <code>.env.produccion</code>.</p>
+            <p class="razonar-sub">El repositorio de GitHub es privado; el código público está en el paquete de descarga y el kit de Ollama. Hostinger no puede alcanzar el <code>127.0.0.1</code> de tu computadora. Para usar el modelo en la web pública necesitas un endpoint alcanzable (VPS, servidor propio o túnel seguro) y configurar <code>LOCAL_LLM_URL</code> en <code>.env.produccion</code>.</p>
             <p class="razonar-aviso">No expongas Ollama directamente a internet sin autenticación ni proxy.</p>
         </section>
 

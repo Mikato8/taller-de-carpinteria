@@ -38,3 +38,6 @@ storage/bocetos/*
 # OCR local de manuales
 storage/ocr/*
 !storage/ocr/.gitkeep
+
+# Paquete público generado (se sube al servidor, no al repo)
+public/descargas/tallerabierto-codigo.zip
