@@ -707,6 +707,7 @@ CREATE TABLE IF NOT EXISTS proveedores_ia (
     proveedor       VARCHAR(30) NOT NULL,
     etiqueta        VARCHAR(120) NOT NULL,
     modelo          VARCHAR(120) NOT NULL,
+    base_url        VARCHAR(255) NULL,
     clave_cifrada   TEXT NOT NULL,
     clave_ultimos   VARCHAR(8) NOT NULL,
     activo          TINYINT NOT NULL DEFAULT 0,
@@ -714,3 +715,5 @@ CREATE TABLE IF NOT EXISTS proveedores_ia (
     actualizado_en  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     CONSTRAINT fk_proveedores_ia_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE proveedores_ia ADD COLUMN IF NOT EXISTS base_url VARCHAR(255) NULL;

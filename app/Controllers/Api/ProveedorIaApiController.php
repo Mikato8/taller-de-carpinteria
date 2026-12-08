@@ -24,7 +24,8 @@ final class ProveedorIaApiController
                 (string) ($datos['etiqueta'] ?? ''),
                 (string) ($datos['modelo'] ?? ''),
                 (string) ($datos['api_key'] ?? ''),
-                (bool) ($datos['activo'] ?? true)
+                (bool) ($datos['activo'] ?? true),
+                (string) ($datos['base_url'] ?? '')
             );
         } catch (InvalidArgumentException | RuntimeException $e) {
             errorApi('PROVEEDOR', $e->getMessage(), 422);

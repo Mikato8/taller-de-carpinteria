@@ -33,7 +33,7 @@ final class ModeloExterno
             . 'Razonamiento local: ' . implode(' ', array_slice((array) ($resultado['razonamiento'] ?? []), 0, 8)) . "\n"
             . "Piezas:\n" . implode("\n", $piezas);
         try {
-            $texto = ProveedorIA::llamar((string) $proveedor['proveedor'], (string) $proveedor['clave'], (string) $proveedor['modelo'], $prompt);
+            $texto = ProveedorIA::llamar((string) $proveedor['proveedor'], (string) $proveedor['clave'], (string) $proveedor['modelo'], $prompt, isset($proveedor['base_url']) ? (string) $proveedor['base_url'] : null);
             $resultado['explicacion_externa'] = $texto;
             $resultado['proveedor_externo'] = (string) $proveedor['nombre'];
             $resultado['modelo_externo'] = (string) $proveedor['modelo'];
@@ -65,7 +65,8 @@ final class ModeloExterno
                 (string) $proveedor['proveedor'],
                 (string) $proveedor['clave'],
                 (string) $proveedor['modelo'],
-                $prompt
+                $prompt,
+                isset($proveedor['base_url']) ? (string) $proveedor['base_url'] : null
             );
             $resultado['proveedor_externo'] = (string) $proveedor['nombre'];
             $resultado['modelo_externo'] = (string) $proveedor['modelo'];

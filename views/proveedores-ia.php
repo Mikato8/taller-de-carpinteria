@@ -52,9 +52,15 @@
                 <input id="modelo" type="text" maxlength="120" value="<?= e($catalogo['gemini']['modelo']) ?>" required>
                 <p class="proveedor-ayuda" id="proveedor-ayuda"><?= e($catalogo['gemini']['nota']) ?></p>
 
+                <div id="base-url-grupo" hidden>
+                    <label for="base_url">Base URL del proveedor</label>
+                    <input id="base_url" type="url" placeholder="https://api.ejemplo.com/v1">
+                    <p class="proveedor-ayuda">Debe ser HTTPS y compatible con OpenAI: se llamará a <code>/chat/completions</code>.</p>
+                </div>
+
                 <label for="api_key">API key</label>
-                <input id="api_key" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí la clave gratuita" required>
-                <p class="proveedor-ayuda">Se guarda cifrada en el servidor. Nunca se muestra completa.</p>
+                <input id="api_key" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí la clave gratuita">
+                <p class="proveedor-ayuda">Se guarda cifrada en el servidor. Nunca se muestra completa. Si el proveedor gratuito no pide clave, déjala vacía.</p>
 
                 <label class="proveedor-check"><input id="activo" type="checkbox" checked> Usar este proveedor para reforzar el razonamiento</label>
 
@@ -82,7 +88,7 @@
                                 <b><?= e($p['nombre']) ?><?= $p['activo'] ? ' · activo' : '' ?></b>
                                 <span><?= e($p['etiqueta']) ?></span>
                             </div>
-                            <p class="proveedor-meta"><?= e($p['modelo']) ?> · clave <?= e($p['clave_mascarada']) ?></p>
+                            <p class="proveedor-meta"><?= e($p['modelo']) ?><?= !empty($p['base_url']) ? ' · ' . e($p['base_url']) : '' ?> · clave <?= e($p['clave_mascarada']) ?></p>
                             <div class="proveedor-acciones">
                                 <button type="button" class="chip-boton" data-probar>Probar</button>
                                 <?php if (!$p['activo']): ?><button type="button" class="chip-boton" data-activar>Activar</button><?php endif; ?>
@@ -93,6 +99,22 @@
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
+        </section>
+
+        <section class="razonar-caja">
+            <h2>Lista de APIs gratuitas</h2>
+            <p class="razonar-sub">Las listas <a href="https://github.com/mnfst/awesome-free-llm-apis" target="_blank" rel="noopener">awesome-free-llm-apis</a> y <a href="https://github.com/OuterSpacee/free-ai-apis" target="_blank" rel="noopener">free-ai-apis</a> son directorios de proveedores, no una API. Con el conector <b>Personalizado</b> puedes usar cualquiera compatible con OpenAI.</p>
+            <table class="razonar-tabla">
+                <thead><tr><th>Proveedor</th><th>Base URL</th><th>Nota</th></tr></thead>
+                <tbody>
+                    <tr><td>LLM7.io</td><td>https://api.llm7.io/v1</td><td>Sin clave para modelos gratuitos</td></tr>
+                    <tr><td>OVHcloud AI Endpoints</td><td>https://oai.endpoints.kepler.ai.cloud.ovh.net/v1</td><td>Nivel anónimo, 2 RPM</td></tr>
+                    <tr><td>NVIDIA NIM</td><td>https://integrate.api.nvidia.com/v1</td><td>Requiere cuenta y clave</td></tr>
+                    <tr><td>Cohere</td><td>https://api.cohere.ai/compatibility/v1</td><td>Clave Trial, 1,000 llamadas/mes</td></tr>
+                    <tr><td>Groq</td><td>https://api.groq.com/openai/v1</td><td>Nivel gratuito</td></tr>
+                </tbody>
+            </table>
+            <p class="razonar-aviso">Revisa límites, privacidad y condiciones de cada proveedor. No todos son permanentes ni aptos para datos privados.</p>
         </section>
 
         <section class="razonar-caja razonar-aprendizaje">

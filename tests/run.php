@@ -491,6 +491,8 @@ prueba('Proveedores IA: cifrado de claves', function () {
     $cifrada = App\Domain\IA\Crypto::cifrar('clave-de-prueba-123456');
     afirmar(str_starts_with($cifrada, 'v2:') || str_starts_with($cifrada, 'v1:'), 'clave cifrada');
     afirmar(App\Domain\IA\Crypto::descifrar($cifrada) === 'clave-de-prueba-123456', 'clave descifrada');
+    $vacia = App\Domain\IA\Crypto::cifrar('');
+    afirmar(App\Domain\IA\Crypto::descifrar($vacia) === '', 'clave vacía para proveedor sin auth');
 });
 
 prueba('Razonamiento: petición desconocida pide aprendizaje', function () {

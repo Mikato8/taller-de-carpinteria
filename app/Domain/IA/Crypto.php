@@ -44,7 +44,7 @@ final class Crypto
     {
         if (str_starts_with($paquete, 'v2:')) {
             $bin = base64_decode(substr($paquete, 3), true);
-            if ($bin === false || strlen($bin) <= 28) {
+            if ($bin === false || strlen($bin) < 28) {
                 throw new RuntimeException('Clave cifrada dañada.');
             }
             $iv = substr($bin, 0, 12);

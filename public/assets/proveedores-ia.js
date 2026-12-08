@@ -11,6 +11,13 @@
         if (opcion) {
             $('modelo').value = opcion.dataset.modelo || '';
             $('proveedor-ayuda').textContent = opcion.dataset.nota || '';
+            const custom = $('proveedor').value === 'custom';
+            $('base-url-grupo').hidden = !custom;
+            $('base_url').required = custom;
+            $('api_key').required = !custom;
+            if (custom) {
+                $('modelo').placeholder = 'Ej. gpt-oss-120b';
+            }
         }
     });
 
@@ -25,6 +32,7 @@
                     proveedor: $('proveedor').value,
                     etiqueta: $('etiqueta').value,
                     modelo: $('modelo').value,
+                    base_url: $('base_url').value,
                     api_key: $('api_key').value,
                     activo: $('activo').checked,
                 }),

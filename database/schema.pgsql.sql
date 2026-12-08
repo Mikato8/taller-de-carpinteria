@@ -615,6 +615,7 @@ CREATE TABLE IF NOT EXISTS proveedores_ia (
     proveedor       VARCHAR(30) NOT NULL,
     etiqueta        VARCHAR(120) NOT NULL,
     modelo          VARCHAR(120) NOT NULL,
+    base_url        VARCHAR(255) NULL,
     clave_cifrada   TEXT NOT NULL,
     clave_ultimos   VARCHAR(8) NOT NULL,
     activo          SMALLINT NOT NULL DEFAULT 0,
@@ -623,3 +624,5 @@ CREATE TABLE IF NOT EXISTS proveedores_ia (
     CONSTRAINT ck_proveedores_ia_activo CHECK (activo IN (0, 1))
 );
 CREATE INDEX IF NOT EXISTS idx_proveedores_ia_usuario ON proveedores_ia (usuario_id, activo);
+
+ALTER TABLE proveedores_ia ADD COLUMN IF NOT EXISTS base_url VARCHAR(255) NULL;
