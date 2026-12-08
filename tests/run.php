@@ -19,6 +19,7 @@ use App\Domain\Kernel\Closet;
 use App\Domain\Kernel\Mueble;
 use App\Domain\Metricas;
 use App\Domain\Planos\Formula;
+use App\Domain\Planos\Ensamble3D;
 use App\Domain\Planos\PlanEngine;
 use App\Domain\Planos\PlanSpec;
 use App\Domain\Planos\Ubicador;
@@ -471,6 +472,18 @@ prueba('Ubicador: asigna posiciones 3D a piezas sin coordenadas', function () {
     afirmar(count($ubicados[0]['posiciones']) === 2, 'posiciones por cantidad');
     afirmar(isset($ubicados[1]['posiciones'][0]['x']), 'coordenada x');
     afirmar($ubicados[1]['posiciones'][0]['x'] > 0, 'segunda pieza desplazada');
+});
+
+prueba('Ensamble3D: posición de silla y mesa', function () use ($materiales) {
+    $spec = Spec::normalizar(['tipo' => 'plantilla', 'plantilla_clave' => 'silla-arquinube']);
+    $paneles = Ensamble3D::aplicar('silla-arquinube', Mueble::generar($spec, $materiales));
+    afirmar($paneles['aplicado'] === true, 'silla con ensamble');
+    afirmar(count($paneles['paneles'][0]['posiciones']) === 2, 'patas posicionadas');
+
+    $specMesa = Spec::normalizar(['tipo' => 'plantilla', 'plantilla_clave' => 'mesa-arquinube']);
+    $mesa = Ensamble3D::aplicar('mesa-arquinube', Mueble::generar($specMesa, $materiales));
+    afirmar($mesa['aplicado'] === true, 'mesa con ensamble');
+    afirmar($mesa['paneles'][0]['dim']['dy'] === 750, 'pata vertical de mesa');
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";

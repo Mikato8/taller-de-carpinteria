@@ -124,7 +124,7 @@ $dim = $definicion['dimensiones'];
                         </div>
                     </div>
                     <div id="visor3d" class="visor3d" aria-label="Vista 3D del despiece"></div>
-                    <p class="pista">Pasa el cursor o toca una pieza para ver su nombre y medidas. Es un despiece, no el mueble ensamblado.</p>
+                    <p class="pista" id="visor-pista">Pasa el cursor o toca una pieza para ver su nombre y medidas.</p>
                 </div>
                 <div id="paneles"></div>
                 <div id="corte"></div>

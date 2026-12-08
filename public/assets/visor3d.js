@@ -247,9 +247,9 @@ export function crearVisor(contenedor) {
         const dim = panel.dim || { dx: 0, dy: 0, dz: 0 };
         const nombre = panel.etiqueta || 'Pieza';
         const numero = panel.numero ? '#' + panel.numero + ' · ' : '';
-        const largo = Math.round(dim.dx || panel.largo_mm || 0);
-        const ancho = Math.round(dim.dz || panel.ancho_mm || 0);
-        const espesor = Math.round(dim.dy || panel.espesor_mm || 0);
+        const largo = Math.round(panel.largo_mm || dim.dx || 0);
+        const ancho = Math.round(panel.ancho_mm || dim.dz || 0);
+        const espesor = Math.round(panel.espesor_mm || dim.dy || 0);
         tooltip.textContent = `${numero}${nombre} · ${largo} × ${ancho} × ${espesor} mm`;
         const x = Math.min(rect.width - 220, Math.max(8, evento.clientX - rect.left + 12));
         const y = Math.max(8, evento.clientY - rect.top - 36);

@@ -101,6 +101,16 @@
         if (visor) {
             visor.actualizar(d);
         }
+        const botonArmado = $('v3d-armado');
+        const pistaVisor = $('visor-pista');
+        if (botonArmado && d.spec?.ensamble_3d) {
+            botonArmado.textContent = 'Armado';
+        }
+        if (pistaVisor) {
+            pistaVisor.textContent = d.spec?.ensamble_3d
+                ? 'Vista de ensamble 3D: pasa el cursor o toca una pieza para ver su nombre y medidas.'
+                : 'Vista de despiece: pasa el cursor o toca una pieza para ver su nombre y medidas.';
+        }
 
         const paneles = $('paneles');
         limpiar(paneles);
