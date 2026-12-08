@@ -60,6 +60,10 @@ LOCAL_LLM_URL=http://127.0.0.1:11434/v1
 LOCAL_LLM_MODEL=llama3.2:3b
 ```
 
+## Guía descargable de Ollama
+
+La página `/ollama` explica cómo instalar Ollama y conectar un modelo local, con un kit descargable: `public/descargas/tallerabierto-ollama.zip`, `setup-ollama.sh` y `.env` de ejemplo. También está en [`docs/OLLAMA.md`](docs/OLLAMA.md). En producción Hostinger no puede alcanzar `127.0.0.1`; hace falta un endpoint alcanzable.
+
 ## Razonamiento de diseño
 
 `/razonar` interpreta una petición libre, descompone el mueble en componentes y genera un plan nuevo. Si la petición es desconocida y el corpus no tiene evidencia suficiente, entra en **modo aprendizaje**: explica qué le falta, sugiere temas y permite registrar una solicitud de libro para ampliar el conocimiento. No elige una plantilla cerrada: aplica reglas de uso, espacio y proporciones para cocina, juguete, mesa, silla, cama, ropero y mueble genérico. Devuelve la traza de razonamiento, piezas, resumen, pasos, citas y un botón para guardarlo como plano editable.

@@ -16,6 +16,7 @@ use App\Controllers\DiagnosticoController;
 use App\Controllers\PlantillasController;
 use App\Controllers\PlanosController;
 use App\Controllers\RazonamientoController;
+use App\Controllers\OllamaController;
 use App\Controllers\ConocimientoController;
 use App\Controllers\DisenoController;
 use App\Core\Database;
@@ -410,6 +411,14 @@ try {
             errorApi('METODO', 'Usa POST para solicitar conocimiento.', 405);
         }
         RazonamientoApiController::solicitar();
+    }
+
+    if ($ruta === '/ollama') {
+        if ($metodo !== 'GET') {
+            header('Allow: GET');
+            errorApi('METODO', 'Usa GET para abrir la guía de Ollama.', 405);
+        }
+        OllamaController::index();
     }
 
     if ($ruta === '/razonar') {
