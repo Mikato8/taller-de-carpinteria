@@ -12,6 +12,7 @@ use App\Domain\Ensamble\Generador as Ensamble;
 use App\Domain\Exportacion\Svg;
 use App\Domain\Kernel\Mueble;
 use App\Domain\Metricas;
+use App\Domain\Planos\Ubicador;
 use App\Domain\Reglas\Evaluador;
 use App\Domain\Spec;
 
@@ -36,6 +37,7 @@ final class CalculoController
         }
 
         $paneles = Mueble::generar($spec, $materiales);
+        $paneles = Ubicador::asignar($paneles);
         $plan = Guillotina::optimizar($paneles, $materiales, [
             'kerf_mm' => (float) $kerf,
             'orilla_mm' => (int) $orilla,

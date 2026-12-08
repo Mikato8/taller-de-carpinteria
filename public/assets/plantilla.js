@@ -5,6 +5,8 @@
     const clave = body.dataset.clave || '';
     const nombre = body.dataset.nombre || 'Mueble';
     let ultimoSpec = null;
+    let ultimoPaquete = null;
+    let visor = null;
 
     const mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
 
@@ -95,6 +97,10 @@
 
         $('alzado').innerHTML = d.planos.alzado;
         $('alzado').setAttribute('aria-label', `Alzado de ${nombre}`);
+        ultimoPaquete = d;
+        if (visor) {
+            visor.actualizar(d);
+        }
 
         const paneles = $('paneles');
         limpiar(paneles);
@@ -200,5 +206,17 @@
     const formulario = $('plantilla-form');
     formulario.addEventListener('submit', calcular);
     $('pdf').addEventListener('click', pdf);
+    (async () => {
+        try {
+            const modulo = await import('./visor3d.js');
+            visor = modulo.crearVisor($('visor3d'));
+            if (visor && ultimoPaquete) visor.actualizar(ultimoPaquete);
+        } catch (error) {
+            console.warn('Visor 3D no disponible; el plano 2D sigue funcionando.', error);
+        }
+    })();
+    $('v3d-armado')?.addEventListener('click', () => visor?.setExplotado(false));
+    $('v3d-explotado')?.addEventListener('click', () => visor?.setExplotado(true));
+    $('v3d-frente')?.addEventListener('click', () => visor?.vistaFrente());
     formulario.requestSubmit();
 })();

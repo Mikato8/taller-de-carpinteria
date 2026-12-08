@@ -49,6 +49,10 @@ En `/conocimiento/dimensiones` puedes marcar medidas extraídas y pulsar **“Cr
 
 No es un mueble terminado: es un puente entre el OCR de los libros y el motor determinista. Las piezas conservan la cita del libro/página en sus notas.
 
+## Visor 3D de piezas
+
+Las piezas de plantillas y planes reciben posiciones automáticas (`Ubicador`) y se pueden ver en 3D desde el editor y las fichas de planos, con vistas armado, explotado y frente. Es una **vista de despiece**, no un mueble ensamblado: muestra las piezas, sus medidas y cómo se distribuyen antes de cortar. Three.js se sirve localmente.
+
 ## Propuestas de taller
 
 El asistente de `/biblioteca` ya no responde con fragmentos crudos: detecta el tema (juguetes, silla, mesa, cama, almacenaje, uniones, acabados, medidas o herramientas), arma una **propuesta local** con qué construir, materiales, herramientas, pasos, seguridad, medidas de referencia y planos recomendados. Las citas de los libros quedan en un desplegable de respaldo.

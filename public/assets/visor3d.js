@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three.module.js';
+import * as THREE from './three/three.module.js';
 
 const COLORES = {
     estructura: 0xd8b48c,
@@ -106,14 +106,9 @@ export function crearVisor(contenedor) {
         }
         limpiar();
 
-        const ancho = Number(datos.spec.espacio.ancho_mm) || 1800;
-        const alto = Number(datos.spec.espacio.alto_mm) || 2200;
-        const fondo = Math.max(200, Number(datos.spec.espacio.fondo_mm) - 25) || 575;
-        const cx = ancho / 2000;
-        const cy = alto / 2000;
-        const cz = fondo / 2000;
-
         const linea = new THREE.LineBasicMaterial({ color: 0x3a2a1c, transparent: true, opacity: 0.32 });
+        let minX = Infinity, minY = Infinity, minZ = Infinity;
+        let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
 
         datos.paneles.forEach((panel) => {
             const { dx, dy, dz } = panel.dim || { dx: 18, dy: 500, dz: 500 };
@@ -131,23 +126,44 @@ export function crearVisor(contenedor) {
             const ejeBase = ejeMenor(dx, dy, dz);
 
             (panel.posiciones || []).forEach((q) => {
+                minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x + dx);
+                minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y + dy);
+                minZ = Math.min(minZ, q.z); maxZ = Math.max(maxZ, q.z + dz);
                 const malla = new THREE.Mesh(geometria, material);
                 malla.position.set(
-                    (q.x + dx / 2) / 1000 - cx,
-                    (q.y + dy / 2) / 1000 - cy,
-                    (q.z + dz / 2) / 1000 - cz
+                    (q.x + dx / 2) / 1000,
+                    (q.y + dy / 2) / 1000,
+                    (q.z + dz / 2) / 1000
                 );
                 malla.add(new THREE.LineSegments(aristas, linea));
-                malla.userData.base = malla.position.clone();
-                const signo = Math.sign(malla.position.dot(ejeBase)) || 1;
-                malla.userData.eje = ejeBase.clone().multiplyScalar(signo);
+                malla.userData.eje = ejeBase.clone();
                 malla.userData.explode = panel.rol === 'puerta' ? 0.4 : (panel.rol === 'entrepano' ? 0.22 : 0.3);
                 grupo.add(malla);
                 mallas.push(malla);
             });
         });
 
-        radio = Math.max(ancho, alto, fondo) / 1000 * 1.85;
+        if (mallas.length === 0) {
+            radio = 3.2;
+            aplicarCamara();
+            medir();
+            render();
+            return;
+        }
+
+        const centro = new THREE.Vector3(
+            ((minX + maxX) / 2) / 1000,
+            ((minY + maxY) / 2) / 1000,
+            ((minZ + maxZ) / 2) / 1000
+        );
+        mallas.forEach((malla) => {
+            malla.position.sub(centro);
+            malla.userData.base = malla.position.clone();
+            const signo = Math.sign(malla.position.dot(malla.userData.eje)) || 1;
+            malla.userData.eje.multiplyScalar(signo);
+        });
+
+        radio = Math.max(maxX - minX, maxY - minY, maxZ - minZ) / 1000 * 1.85;
         const estabaExplotado = explotado;
         explotado = false;
         aplicarCamara();

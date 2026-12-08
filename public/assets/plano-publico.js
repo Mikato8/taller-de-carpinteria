@@ -4,6 +4,8 @@
     const plan = JSON.parse($('plan-data').value || '{}');
     const mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
     let ultimoSpec = null;
+    let ultimoPaquete = null;
+    let visor = null;
     let temporizador = null;
 
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -60,6 +62,10 @@
             });
 
         $('preview-alzado').innerHTML = d.planos.alzado;
+        ultimoPaquete = d;
+        if (visor) {
+            visor.actualizar(d);
+        }
 
         const paneles = $('preview-paneles'); limpiar(paneles);
         const h1 = document.createElement('h3'); h1.textContent = 'Despiece'; paneles.append(h1);
@@ -131,6 +137,18 @@
     }
 
     $('pdf').addEventListener('click', pdf);
+    (async () => {
+        try {
+            const modulo = await import('./visor3d.js');
+            visor = modulo.crearVisor($('visor3d'));
+            if (visor && ultimoPaquete) visor.actualizar(ultimoPaquete);
+        } catch (error) {
+            console.warn('Visor 3D no disponible; el plano 2D sigue funcionando.', error);
+        }
+    })();
+    $('v3d-armado')?.addEventListener('click', () => visor?.setExplotado(false));
+    $('v3d-explotado')?.addEventListener('click', () => visor?.setExplotado(true));
+    $('v3d-frente')?.addEventListener('click', () => visor?.vistaFrente());
     sliders();
     calcular();
 })();

@@ -190,6 +190,7 @@ final class PlanEngine
         if ($paneles === []) {
             throw new InvalidArgumentException('El plano no generó ninguna pieza con las medidas dadas.');
         }
+        $paneles = Ubicador::asignar($paneles);
 
         $ancho = (int) ($parametros['ancho'] ?? max(array_column($paneles, 'largo_mm')));
         $alto = (int) ($parametros['alto'] ?? max(array_column($paneles, 'ancho_mm')));

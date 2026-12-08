@@ -4,6 +4,8 @@
     const $ = (id) => document.getElementById(id);
     let planId = Number(body.dataset.planId || 0);
     let ultimoSpec = null;
+    let ultimoPaquete = null;
+    let visor = null;
 
     const mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -180,6 +182,10 @@
             });
 
         $('preview-alzado').innerHTML = d.planos.alzado;
+        ultimoPaquete = d;
+        if (visor) {
+            visor.actualizar(d);
+        }
         const paneles = $('preview-paneles'); limpiar(paneles);
         const h1 = document.createElement('h3'); h1.textContent = 'Despiece'; paneles.append(h1);
         paneles.append(tabla(['Pieza', 'L × A × E', 'Cant.', 'Material'], d.paneles.map((p) => [p.etiqueta, `${p.largo_mm} × ${p.ancho_mm} × ${p.espesor_mm}`, String(p.cantidad), p.material_sku])));

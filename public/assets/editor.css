@@ -748,3 +748,26 @@ body.editor .pie {
     font-size: 0.62rem;
     font-family: var(--mono);
 }
+
+.visor-seccion {
+    margin: 12px 0;
+}
+
+.visor-seccion .seccion-cab {
+    margin-bottom: 6px;
+}
+
+.visor-seccion h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+}
+
+.planos-preview .visor3d,
+.plantilla-panel .visor3d {
+    height: 340px;
+}
+
+.visor-seccion .pista {
+    margin: 5px 0 0;
+}

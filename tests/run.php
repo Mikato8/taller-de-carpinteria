@@ -21,6 +21,7 @@ use App\Domain\Metricas;
 use App\Domain\Planos\Formula;
 use App\Domain\Planos\PlanEngine;
 use App\Domain\Planos\PlanSpec;
+use App\Domain\Planos\Ubicador;
 use App\Domain\Reglas\Evaluador;
 use App\Domain\Spec;
 
@@ -451,6 +452,17 @@ prueba('Propuestas: consulta libre genera plan de trabajo', function () {
     afirmar(count($p['propuestas']) >= 3, 'opciones de propuesta');
     afirmar(count($p['pasos']) >= 4, 'pasos de propuesta');
     afirmar($p['seguridad'] !== [], 'seguridad de propuesta');
+});
+
+prueba('Ubicador: asigna posiciones 3D a piezas sin coordenadas', function () {
+    $paneles = [
+        ['dim' => ['dx' => 400, 'dy' => 18, 'dz' => 200], 'cantidad' => 2, 'posiciones' => []],
+        ['dim' => ['dx' => 800, 'dy' => 25, 'dz' => 100], 'cantidad' => 1, 'posiciones' => []],
+    ];
+    $ubicados = Ubicador::asignar($paneles);
+    afirmar(count($ubicados[0]['posiciones']) === 2, 'posiciones por cantidad');
+    afirmar(isset($ubicados[1]['posiciones'][0]['x']), 'coordenada x');
+    afirmar($ubicados[1]['posiciones'][0]['x'] > 0, 'segunda pieza desplazada');
 });
 
 echo "\n{$total} pruebas, {$fallos} fallos.\n";
