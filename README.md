@@ -74,7 +74,7 @@ El razonador consulta `biblioteca-pdf` (notas y capítulos ingeridos de la skill
 
 ## Visión remota
 
-`bin/vision-gateway.py` + Cloudflare Tunnel permiten que Hostinger use la visión local sin exponer Ollama. Requiere `LOCAL_VISION_URL`, `LOCAL_VISION_TOKEN` y `LOCAL_VISION_MODEL`. Ver `docs/VISION-REMOTA.md`.
+`bin/start-vision-tunnel.sh` arranca el gateway y registra la URL del túnel en la base de datos; así el endpoint de la app queda estable aunque cambie la URL pública. `bin/vision-gateway.py` + Cloudflare Tunnel permiten que Hostinger use la visión local sin exponer Ollama. Requiere `LOCAL_VISION_URL`, `LOCAL_VISION_TOKEN` y `LOCAL_VISION_MODEL`. Ver `docs/VISION-REMOTA.md`.
 
 ## Guía descargable de Ollama
 

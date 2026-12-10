@@ -12,6 +12,8 @@ use RuntimeException;
  */
 final class ModeloVision
 {
+    private static ?array $config = null;
+
     public static function disponible(): bool
     {
         return self::url() !== '' && self::modelo() !== '' && function_exists('curl_init');
@@ -26,7 +28,7 @@ final class ModeloVision
         if (strlen($base64) < 100) {
             throw new RuntimeException('La imagen no tiene datos suficientes.');
         }
-        $token = (string) (getenv('LOCAL_VISION_TOKEN') ?: '');
+        $token = self::token();
         if ($token !== '') {
             $payload = json_encode(['imagen_base64' => $base64], JSON_UNESCAPED_UNICODE);
             $url = rtrim(self::url(), '/') . '/vision';
@@ -70,15 +72,37 @@ final class ModeloVision
         return mb_substr($texto, 0, 1600);
     }
 
-    private static function url(): string
+    /** @return array{url:string,token:string,modelo:string} */
+    private static function config(): array
     {
+        if (self::$config !== null) {
+            return self::$config;
+        }
+        $db = VisionEndpoint::obtener();
+        if ($db !== null && $db['url'] !== '' && $db['token'] !== '') {
+            return self::$config = $db;
+        }
         $url = (string) (getenv('LOCAL_VISION_URL') ?: getenv('LOCAL_LLM_URL') ?: '');
         $url = preg_replace('#/v1/?$#', '', rtrim($url, '/')) ?? '';
-        return $url;
+        return self::$config = [
+            'url' => $url,
+            'token' => (string) (getenv('LOCAL_VISION_TOKEN') ?: ''),
+            'modelo' => (string) (getenv('LOCAL_VISION_MODEL') ?: 'moondream:1.8b'),
+        ];
+    }
+
+    private static function url(): string
+    {
+        return self::config()['url'];
+    }
+
+    private static function token(): string
+    {
+        return self::config()['token'];
     }
 
     private static function modelo(): string
     {
-        return (string) (getenv('LOCAL_VISION_MODEL') ?: 'moondream:1.8b');
+        return self::config()['modelo'];
     }
 }

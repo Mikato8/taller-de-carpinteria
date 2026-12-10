@@ -717,3 +717,12 @@ CREATE TABLE IF NOT EXISTS proveedores_ia (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 ALTER TABLE proveedores_ia ADD COLUMN IF NOT EXISTS base_url VARCHAR(255) NULL;
+
+-- Endpoint del gateway de visión (MariaDB)
+CREATE TABLE IF NOT EXISTS vision_endpoint (
+    id              SMALLINT PRIMARY KEY,
+    url             VARCHAR(255) NOT NULL,
+    token_cifrado   TEXT NOT NULL,
+    modelo          VARCHAR(120) NOT NULL,
+    actualizado_en  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

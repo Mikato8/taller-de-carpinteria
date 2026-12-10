@@ -626,3 +626,12 @@ CREATE TABLE IF NOT EXISTS proveedores_ia (
 CREATE INDEX IF NOT EXISTS idx_proveedores_ia_usuario ON proveedores_ia (usuario_id, activo);
 
 ALTER TABLE proveedores_ia ADD COLUMN IF NOT EXISTS base_url VARCHAR(255) NULL;
+
+-- Endpoint del gateway de visión (actualizado por el túnel local)
+CREATE TABLE IF NOT EXISTS vision_endpoint (
+    id              SMALLINT PRIMARY KEY,
+    url             VARCHAR(255) NOT NULL,
+    token_cifrado   TEXT NOT NULL,
+    modelo          VARCHAR(120) NOT NULL,
+    actualizado_en  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+);
