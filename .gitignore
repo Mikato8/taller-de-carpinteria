@@ -44,3 +44,7 @@ public/descargas/tallerabierto-codigo.zip
 
 # Token del gateway de visión (nunca se versiona)
 .vision-token
+
+# Python
+__pycache__/
+*.pyc

@@ -19,7 +19,7 @@ SSH_OPTS=(-p "$REMOTE_PORT" -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new)
 
 echo "→ Sincronizando código a $SITE"
 rsync -az --delete \
-  --exclude '.git' --exclude '.env' --exclude '.env.*' --exclude '.vision-token' \
+  --exclude '.git' --exclude '.env' --exclude '.env.*' --exclude '.vision-token' --exclude '__pycache__' --exclude '*.pyc' \
   --exclude 'disenador/node_modules' --exclude 'disenador' \
   --exclude 'tests' --exclude 'docs' --exclude '.github' \
   --exclude 'public/uploads' --exclude 'storage/logs' --exclude 'storage/biblioteca' --exclude 'storage/bocetos' --exclude 'storage/ocr' \
