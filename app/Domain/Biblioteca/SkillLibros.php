@@ -64,6 +64,9 @@ final class SkillLibros
             $slug = basename(dirname($ruta));
             $meta = self::meta($home, $slug);
             $documento = (string) ($meta['titulo'] ?? self::tituloDesdeSlug($slug));
+            if ($archivo['tipo'] === 'nota' && preg_match('/^#\s+(.+)$/m', $texto, $tituloNota) === 1) {
+                $documento = trim($tituloNota[1]);
+            }
             $capitulo = $archivo['tipo'] === 'nota' ? 'Notas de estudio' : basename($ruta, '.txt');
             $pagina = null;
             if (preg_match('/(\d+)\s*[-–]\s*(\d+)/', $capitulo, $m) === 1) {
