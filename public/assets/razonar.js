@@ -407,6 +407,28 @@
         pasosCaja.append(pasos);
         cont.append(pasosCaja);
 
+        if ((d.skill_libros || []).length) {
+            const skillCaja = bloque('Skill-libros · material de estudio');
+            const intro = document.createElement('p');
+            intro.className = 'razonar-sub';
+            intro.textContent = 'Fragmentos cortos de tus libros ingeridos; se usan solo para razonar.';
+            skillCaja.append(intro);
+            const lista = document.createElement('div');
+            lista.className = 'razonar-citas';
+            for (const s of d.skill_libros) {
+                const art = document.createElement('article');
+                art.className = 'razonar-cita';
+                const b = document.createElement('b');
+                b.textContent = s.documento + (s.capitulo ? ' · ' + s.capitulo : '') + (s.pagina ? ' · p. ' + s.pagina : '');
+                const p = document.createElement('p');
+                p.textContent = s.texto;
+                art.append(b, p);
+                lista.append(art);
+            }
+            skillCaja.append(lista);
+            cont.append(skillCaja);
+        }
+
         if ((d.citas || []).length) {
             const citas = bloque('Del conocimiento de los libros');
             const wrap = document.createElement('div');

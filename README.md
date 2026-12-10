@@ -68,6 +68,14 @@ LOCAL_LLM_MODEL=llama3.2:3b
 
 `/razonar` puede adjuntar capturas/fotos. El navegador hace OCR y, si `LOCAL_VISION_URL` está configurado, un modelo local (LLaVA 7B) describe la imagen. En producción, sin modelo local, el OCR y la descripción escrita siguen funcionando.
 
+## Skill-libros
+
+El razonador consulta `biblioteca-pdf` (notas y capítulos ingeridos de la skill `libros-pdf`) como fuente adicional de estudio. Solo usa fragmentos cortos para razonar y citar; no redistribuye libros. Configura `LIBROS_PDF_HOME` o deja la carpeta en el workspace.
+
+## Visión remota
+
+`bin/vision-gateway.py` + Cloudflare Tunnel permiten que Hostinger use la visión local sin exponer Ollama. Requiere `LOCAL_VISION_URL`, `LOCAL_VISION_TOKEN` y `LOCAL_VISION_MODEL`. Ver `docs/VISION-REMOTA.md`.
+
 ## Guía descargable de Ollama
 
 La página `/ollama` explica cómo instalar Ollama y conectar un modelo local. El repositorio es público y también ofrece un **paquete de código** y un kit descargable: `public/descargas/tallerabierto-ollama.zip`, `setup-ollama.sh` y `.env` de ejemplo. También está en [`docs/OLLAMA.md`](docs/OLLAMA.md). En producción Hostinger no puede alcanzar `127.0.0.1`; hace falta un endpoint alcanzable.

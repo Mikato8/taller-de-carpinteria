@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Razonamiento;
 
 use App\Domain\Biblioteca\Asistente;
+use App\Domain\Biblioteca\SkillLibros;
 
 use App\Domain\Planos\PlanEngine;
 use InvalidArgumentException;
@@ -49,8 +50,9 @@ final class Disenador
         } catch (\Throwable $e) {
             $evidencias = [];
         }
+        $skillLibros = SkillLibros::buscar($consulta, 4);
 
-        if (!$conocido && count($evidencias) < 2) {
+        if (!$conocido && count($evidencias) + count($skillLibros) < 2) {
             $aprendizaje = [
                 'modo' => 'aprendizaje',
                 'titulo' => 'Necesito aprender sobre «' . $brief['objeto'] . '»',
@@ -70,7 +72,11 @@ final class Disenador
                     'También puedo generar un concepto estructural básico si aceptas revisarlo por completo.',
                 ],
                 'citas' => [],
+                'skill_libros' => $skillLibros,
             ];
+            if ($skillLibros !== []) {
+                $aprendizaje['mensaje'] .= ' Skill-libros encontró material relacionado: ' . implode(', ', array_unique(array_column($skillLibros, 'documento'))) . '.';
+            }
             if ($usuarioId !== null) {
                 $aprendizaje = \App\Domain\IA\ModeloExterno::orientar($usuarioId, $aprendizaje);
             }
@@ -96,6 +102,15 @@ final class Disenador
             'pagina' => $r['pagina'] ?? null,
             'texto' => mb_substr((string) ($r['texto'] ?? ''), 0, 300),
         ], array_slice($evidencias, 0, 4));
+        $resultado['skill_libros'] = $skillLibros;
+        if ($skillLibros !== []) {
+            $resultado['razonamiento'][] = 'Consulté Skill-libros: ' . implode(', ', array_unique(array_column($skillLibros, 'documento'))) . '.';
+            $resultado['citas'] = array_merge($resultado['citas'], array_map(static fn (array $r): array => [
+                'documento' => (string) ($r['documento'] ?? 'Skill-libros'),
+                'pagina' => $r['pagina'] ?? null,
+                'texto' => mb_substr((string) ($r['texto'] ?? ''), 0, 300),
+            ], array_slice($skillLibros, 0, 3)));
+        }
 
         $paquete = PlanEngine::calcular($resultado['definicion']);
         $resultado['resumen'] = [
