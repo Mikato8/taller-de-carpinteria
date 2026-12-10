@@ -15,7 +15,7 @@ echo "Gateway: http://127.0.0.1:8098/salud · token en $TOKEN_FILE"
 nohup cloudflared tunnel --url http://127.0.0.1:8098 --no-autoupdate >/tmp/cloudflared-vision.log 2>&1 &
 URL=""
 for _ in $(seq 1 40); do
-  URL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cloudflared-vision.log 2>/dev/null | tail -1 || true)"
+  URL="$(grep -aoE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cloudflared-vision.log 2>/dev/null | tail -1 || true)"
   [[ -n "$URL" ]] && break
   sleep 1
 done

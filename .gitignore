@@ -41,3 +41,6 @@ storage/ocr/*
 
 # Paquete público generado (se sube al servidor, no al repo)
 public/descargas/tallerabierto-codigo.zip
+
+# Token del gateway de visión (nunca se versiona)
+.vision-token
