@@ -1,0 +1,237 @@
+<?php
+declare(strict_types=1);
+
+use TallerAbierto\Core\Db;
+use TallerAbierto\Core\Env;
+use TallerAbierto\Core\Sesion;
+use TallerAbierto\Core\Texto;
+use TallerAbierto\Core\Vista;
+use TallerAbierto\Portal\Repositorio;
+
+require dirname(__DIR__) . '/app/autoload.php';
+
+Env::cargar();
+Sesion::iniciar();
+
+$ruta = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$repo = new Repositorio();
+
+// Servidor embebido de PHP: deja pasar archivos estáticos
+if (PHP_SAPI === 'cli-server') {
+    $archivo = __DIR__ . $ruta;
+    if ($ruta !== '/' && is_file($archivo)) {
+        return false;
+    }
+}
+
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('X-Robots-Tag: noindex, nofollow');
+
+function redirigir(string $destino): never
+{
+    header('Location: ' . $destino, true, 303);
+    exit;
+}
+
+function soloTexto(?string $valor, int $max = 500): string
+{
+    return mb_substr(trim((string) $valor), 0, $max);
+}
+
+function noEncontrado(): never
+{
+    http_response_code(404);
+    Vista::render('404', ['titulo' => 'No encontrado · TallerAbierto']);
+    exit;
+}
+
+try {
+    if ($ruta === '/salud') {
+        $dbOk = true;
+        $detalle = 'ok';
+        try {
+            Db::uno('SELECT 1 AS ok');
+        } catch (Throwable $e) {
+            $dbOk = false;
+            $detalle = 'sin conexión';
+        }
+        Vista::json([
+            'ok' => $dbOk,
+            'app' => 'tallerabierto-portal',
+            'version' => '0.1.0',
+            'php' => PHP_VERSION,
+            'db' => $detalle,
+            'hora' => date(DATE_ATOM),
+        ], $dbOk ? 200 : 503);
+        exit;
+    }
+
+    if ($ruta === '/robots.txt') {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo "User-agent: *\nDisallow: /\n";
+        exit;
+    }
+
+    if ($ruta === '/' && $metodo === 'GET') {
+        $total = $repo->contarTalleresPublicados();
+        Vista::render('home', [
+            'titulo' => 'TallerAbierto · el directorio de los oficios de México',
+            'descripcion' => 'Encuentra herreros, carpinteros, electricistas y panaderos con identidad revisada, precio desde y trabajos con foto. Directorio de oficios de México.',
+            'oficios' => $repo->oficios(),
+            'destacados' => $repo->destacados(6),
+            'colonias' => $repo->colonias(),
+            'total' => $total,
+        ]);
+        exit;
+    }
+
+    if ($ruta === '/buscar' && $metodo === 'GET') {
+        $q = soloTexto($_GET['q'] ?? '', 80);
+        $oficio = soloTexto($_GET['oficio'] ?? '', 60);
+        $colonia = soloTexto($_GET['colonia'] ?? '', 80);
+        $verificados = isset($_GET['verificados']);
+        $resultados = $repo->buscar($q, $oficio, $colonia, $verificados);
+        Vista::render('buscar', [
+            'titulo' => 'Buscar talleres · TallerAbierto',
+            'descripcion' => 'Busca talleres verificados por oficio y colonia en Guadalajara.',
+            'oficios' => $repo->oficios(),
+            'resultados' => $resultados,
+            'q' => $q,
+            'oficio' => $oficio,
+            'colonia' => $colonia,
+            'verificados' => $verificados,
+        ]);
+        exit;
+    }
+
+    if (preg_match('#^/taller/([a-z0-9-]+)$#', $ruta, $m) === 1 && $metodo === 'GET') {
+        $taller = $repo->porSlug($m[1]);
+        if ($taller === null) {
+            noEncontrado();
+        }
+        Vista::render('taller', [
+            'titulo' => $taller['nombre'] . ' · TallerAbierto',
+            'descripcion' => mb_substr((string) $taller['descripcion'], 0, 155),
+            'taller' => $taller,
+            'servicios' => $repo->servicios((int) $taller['id']),
+            'resenas' => $repo->resenas((int) $taller['id']),
+        ]);
+        exit;
+    }
+
+    if (preg_match('#^/taller/([a-z0-9-]+)/contacto$#', $ruta, $m) === 1 && $metodo === 'POST') {
+        $taller = $repo->porSlug($m[1]);
+        if ($taller === null) {
+            noEncontrado();
+        }
+        if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
+            Sesion::flash('error', 'La sesión expiró. Intenta de nuevo.');
+            redirigir('/taller/' . $taller['slug']);
+        }
+        if (!Sesion::permitirEnvio('contacto', 3, 600)) {
+            Sesion::flash('error', 'Demasiadas solicitudes seguidas. Espera unos minutos.');
+            redirigir('/taller/' . $taller['slug']);
+        }
+        $nombre = soloTexto($_POST['nombre'] ?? '', 120);
+        $telefono = preg_replace('/\D+/', '', (string) ($_POST['telefono'] ?? ''));
+        $mensaje = soloTexto($_POST['mensaje'] ?? '', 2000);
+        $honeypot = soloTexto($_POST['sitio_web'] ?? '', 10);
+        if ($honeypot !== '' || mb_strlen($nombre) < 3 || strlen((string) $telefono) < 10) {
+            Sesion::flash('error', 'Revisa tu nombre y teléfono (10 dígitos).');
+            redirigir('/taller/' . $taller['slug']);
+        }
+        $repo->registrarContacto((int) $taller['id'], $nombre, (string) $telefono, $mensaje, 'ficha');
+        Sesion::flash('exito', 'Listo. ' . $taller['nombre'] . ' recibirá tu solicitud y te contactará por teléfono.');
+        redirigir('/gracias');
+    }
+
+    if ($ruta === '/publicar' && $metodo === 'GET') {
+        Vista::render('publicar', [
+            'titulo' => 'Publica tu taller · TallerAbierto',
+            'descripcion' => 'Publica tu taller gratis en TallerAbierto. Te verificamos a mano y te damos herramientas para cotizar y cobrar mejor.',
+            'oficios' => $repo->oficios(),
+            'datos' => [],
+            'errores' => [],
+        ]);
+        exit;
+    }
+
+    if ($ruta === '/publicar' && $metodo === 'POST') {
+        $oficios = $repo->oficios();
+        $datos = [
+            'nombre' => soloTexto($_POST['nombre'] ?? '', 160),
+            'oficio_id' => (int) ($_POST['oficio_id'] ?? 0),
+            'descripcion' => soloTexto($_POST['descripcion'] ?? '', 1200),
+            'colonia' => soloTexto($_POST['colonia'] ?? '', 120),
+            'municipio' => soloTexto($_POST['municipio'] ?? 'Guadalajara', 120),
+            'whatsapp' => preg_replace('/\D+/', '', (string) ($_POST['whatsapp'] ?? '')),
+            'correo' => filter_var($_POST['correo'] ?? '', FILTER_VALIDATE_EMAIL) ?: '',
+        ];
+        $errores = [];
+        if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
+            $errores[] = 'La sesión expiró. Intenta de nuevo.';
+        }
+        if (!Sesion::permitirEnvio('publicar', 5, 900)) {
+            $errores[] = 'Demasiados envíos seguidos. Espera unos minutos.';
+        }
+        if (mb_strlen($datos['nombre']) < 3) {
+            $errores[] = 'Escribe el nombre del taller.';
+        }
+        $oficioValido = false;
+        foreach ($oficios as $oficio) {
+            if ((int) $oficio['id'] === $datos['oficio_id']) {
+                $oficioValido = true;
+                break;
+            }
+        }
+        if (!$oficioValido) {
+            $errores[] = 'Elige un oficio.';
+        }
+        if ($datos['colonia'] === '') {
+            $errores[] = 'Escribe tu colonia.';
+        }
+        if (strlen((string) $datos['whatsapp']) < 10) {
+            $errores[] = 'Escribe un WhatsApp de 10 dígitos.';
+        }
+        if ($datos['descripcion'] !== '' && mb_strlen($datos['descripcion']) < 20) {
+            $errores[] = 'Cuéntanos un poco más de lo que haces (mínimo 20 caracteres).';
+        }
+        if (soloTexto($_POST['sitio_web'] ?? '', 10) !== '') {
+            $errores[] = 'No pudimos validar el formulario.';
+        }
+        if ($errores !== []) {
+            Vista::render('publicar', [
+                'titulo' => 'Publica tu taller · TallerAbierto',
+                'descripcion' => 'Publica tu taller gratis en TallerAbierto.',
+                'oficios' => $oficios,
+                'datos' => $datos,
+                'errores' => $errores,
+            ]);
+            exit;
+        }
+        $datos['slug'] = Texto::slug($datos['nombre']);
+        $repo->crearTaller($datos);
+        Sesion::flash('exito', 'Recibimos tu taller. Lo revisamos a mano y te contactamos por WhatsApp para verificarlo.');
+        redirigir('/gracias');
+    }
+
+    if ($ruta === '/gracias') {
+        Vista::render('gracias', [
+            'titulo' => 'Gracias · TallerAbierto',
+            'descripcion' => 'Recibimos tu solicitud.',
+        ]);
+        exit;
+    }
+
+    noEncontrado();
+} catch (Throwable $e) {
+    error_log('[tallerabierto] ' . $e->getMessage());
+    http_response_code(500);
+    Vista::render('404', [
+        'titulo' => 'Algo se atoró · TallerAbierto',
+        'mensaje' => 'Algo se atoró de nuestro lado. Intenta otra vez en un momento.',
+    ]);
+}

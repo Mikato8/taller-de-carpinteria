@@ -1,0 +1,57 @@
+# Portal TallerAbierto (MVP)
+
+Directorio de oficios de `tallerabierto.mx`. PHP 8.3 sin framework, Postgres (Neon), Caddy y PHP-FPM.
+
+## Estructura
+
+```
+portal/
+├── app/Core/        Env, Db (PDO), Sesion, Vista, Texto
+├── app/Portal/      Repositorio (consultas del directorio)
+├── views/           home, buscar, taller, publicar, gracias, 404, layout
+├── public/          index.php (front controller), assets/portal.css
+├── database/        schema.sql, seed.sql
+└── .env.example
+```
+
+## Rutas
+
+| Ruta | Qué hace |
+|---|---|
+| `/` | Portada: buscador, oficios, talleres destacados |
+| `/buscar` | Búsqueda por texto, oficio, colonia y verificación |
+| `/taller/{slug}` | Ficha del taller + solicitud de contacto |
+| `/publicar` | Alta de taller (queda en `pendiente` para revisión) |
+| `/gracias` | Confirmación |
+| `/salud` | Health check (incluye estado de la base) |
+
+## Local
+
+```bash
+cp .env.example .env   # DATABASE_URL de la rama staging
+php -S 127.0.0.1:8090 -t public public/index.php
+```
+
+## Base de datos
+
+```bash
+psql "$DATABASE_URL" -f database/schema.sql
+psql "$DATABASE_URL" -f database/seed.sql
+```
+
+El esquema crea `nucleo`, `directorio` y `operacion`; las extensiones `pg_trgm`, `unaccent` y `vector` se habilitan en la misma migración.
+
+## Despliegue
+
+```bash
+rsync -az --delete --exclude .env --exclude .git portal/ deploy@135.126.196.50:/srv/tallerabierto/app/
+ssh deploy@135.126.196.50 'chmod -R u+rwX,go-rwx /srv/tallerabierto/app'
+```
+
+En el servidor, `/srv/tallerabierto/app/.env` es un enlace a `/srv/tallerabierto/shared/.env` (600). Caddy sirve `root * /srv/tallerabierto/app/public` con `php_fastcgi`.
+
+## Notas
+
+- Los 24 talleres del seed son de **demostración** (`es_demo = true`): sin teléfono ni WhatsApp real.
+- El portal envía `X-Robots-Tag: noindex` mientras sea demo; se quita al publicar talleres reales.
+- La solicitud de contacto se guarda en `directorio.contactos` con hash de IP (sin guardar la IP).

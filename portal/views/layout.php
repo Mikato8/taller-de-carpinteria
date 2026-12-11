@@ -1,0 +1,87 @@
+<?php
+/** @var string $contenido */
+/** @var string $titulo */
+/** @var string $descripcion */
+/** @var string $ruta */
+use TallerAbierto\Core\Sesion;
+$exito = Sesion::flash('exito');
+$error = Sesion::flash('error');
+?><!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($titulo ?? 'TallerAbierto') ?></title>
+<meta name="description" content="<?= e($descripcion ?? 'Directorio de oficios y servicios manuales de México.') ?>">
+<meta property="og:title" content="<?= e($titulo ?? 'TallerAbierto') ?>">
+<meta property="og:description" content="<?= e($descripcion ?? '') ?>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TallerAbierto">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Archivo:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= asset('portal.css') ?>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23211C16'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23F6EFE3' font-family='Georgia'>t</text></svg>">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/"><b>taller</b>abierto<span>.mx</span></a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="/#oficios"<?= $ruta === '/' ? ' aria-current="page"' : '' ?>>Oficios</a>
+      <a href="/buscar"<?= str_starts_with((string) $ruta, '/buscar') ? ' aria-current="page"' : '' ?>>Buscar talleres</a>
+      <a href="/publicar"<?= str_starts_with((string) $ruta, '/publicar') ? ' aria-current="page"' : '' ?>>Publica tu taller</a>
+    </nav>
+    <a class="btn solid" href="/publicar">Publicar mi taller</a>
+  </div>
+</header>
+
+<main id="contenido">
+<?php if ($exito): ?><div class="wrap" style="padding-top:18px"><div class="flash"><?= e($exito) ?></div></div><?php endif; ?>
+<?php if ($error): ?><div class="wrap" style="padding-top:18px"><div class="flash error"><?= e($error) ?></div></div><?php endif; ?>
+<?= $contenido ?>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">tallerabierto<span style="font-family:var(--mono);font-size:10px;color:var(--barro-oscuro)">.mx</span></div>
+        <p>El directorio abierto de los oficios de México. Manos mexicanas, trabajo bien hecho y herramientas para vivir de lo que sabes hacer.</p>
+      </div>
+      <div>
+        <h4>Oficios</h4>
+        <ul>
+          <li><a href="/buscar?oficio=herreria">Herrería</a></li>
+          <li><a href="/buscar?oficio=carpinteria">Carpintería</a></li>
+          <li><a href="/buscar?oficio=electricidad">Electricidad</a></li>
+          <li><a href="/buscar?oficio=panaderia">Panadería</a></li>
+          <li><a href="/buscar?oficio=plomeria">Plomería</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Ciudades</h4>
+        <ul>
+          <li><a href="/buscar?colonia=Guadalajara">Guadalajara</a></li>
+          <li><a href="/buscar?colonia=Zapopan">Zapopan</a></li>
+          <li><a href="/buscar?colonia=Tlaquepaque">Tlaquepaque</a></li>
+          <li><a href="/buscar?colonia=Tonalá">Tonalá</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>TallerAbierto</h4>
+        <ul>
+          <li><a href="/publicar">Publica tu taller</a></li>
+          <li><a href="/buscar">Buscar talleres</a></li>
+          <li><a href="/salud">Estado del servicio</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 TallerAbierto.mx · Versión demo con datos ilustrativos</span>
+      <span>Hecho en México</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

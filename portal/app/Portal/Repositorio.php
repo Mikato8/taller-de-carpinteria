@@ -1,0 +1,157 @@
+<?php
+declare(strict_types=1);
+
+namespace TallerAbierto\Portal;
+
+use TallerAbierto\Core\Db;
+
+final class Repositorio
+{
+    /** @return array<int,array<string,mixed>> */
+    public function oficios(): array
+    {
+        return Db::todos(
+            "SELECT o.id, o.slug, o.nombre, o.descripcion,
+                    COUNT(t.id) FILTER (WHERE t.estado = 'publicado') AS talleres
+             FROM directorio.oficios o
+             LEFT JOIN directorio.talleres t ON t.oficio_id = o.id
+             WHERE o.activo
+             GROUP BY o.id
+             ORDER BY o.orden, o.nombre"
+        );
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function destacados(int $limite = 6): array
+    {
+        return Db::todos(
+            "SELECT t.*, o.nombre AS oficio, o.slug AS oficio_slug
+             FROM directorio.talleres t
+             JOIN directorio.oficios o ON o.id = t.oficio_id
+             WHERE t.estado = 'publicado'
+             ORDER BY t.destacado DESC, t.verificado DESC, t.rating DESC, t.resenas_count DESC
+             LIMIT :limite",
+            ['limite' => $limite]
+        );
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function buscar(string $q = '', string $oficio = '', string $colonia = '', bool $soloVerificados = false): array
+    {
+        $condiciones = ["t.estado = 'publicado'"];
+        $parametros = [];
+        if ($q !== '') {
+            $condiciones[] = "(unaccent(lower(t.nombre || ' ' || t.descripcion || ' ' || t.colonia)) LIKE unaccent(lower(:q))
+                              OR unaccent(lower(o.nombre)) LIKE unaccent(lower(:q)))";
+            $parametros['q'] = '%' . $q . '%';
+        }
+        if ($oficio !== '') {
+            $condiciones[] = 'o.slug = :oficio';
+            $parametros['oficio'] = $oficio;
+        }
+        if ($colonia !== '') {
+            $condiciones[] = 'unaccent(lower(t.colonia)) LIKE unaccent(lower(:colonia))';
+            $parametros['colonia'] = '%' . $colonia . '%';
+        }
+        if ($soloVerificados) {
+            $condiciones[] = 't.verificado = true';
+        }
+        $sql = "SELECT t.*, o.nombre AS oficio, o.slug AS oficio_slug
+                FROM directorio.talleres t
+                JOIN directorio.oficios o ON o.id = t.oficio_id
+                WHERE " . implode(' AND ', $condiciones) . "
+                ORDER BY t.destacado DESC, t.verificado DESC, t.rating DESC, t.resenas_count DESC
+                LIMIT 40";
+        return Db::todos($sql, $parametros);
+    }
+
+    /** @return array<string,mixed>|null */
+    public function porSlug(string $slug): ?array
+    {
+        return Db::uno(
+            "SELECT t.*, o.nombre AS oficio, o.slug AS oficio_slug, o.descripcion AS oficio_descripcion
+             FROM directorio.talleres t
+             JOIN directorio.oficios o ON o.id = t.oficio_id
+             WHERE t.slug = :slug AND t.estado IN ('publicado','pendiente')
+             LIMIT 1",
+            ['slug' => $slug]
+        );
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function servicios(int $tallerId): array
+    {
+        return Db::todos(
+            'SELECT nombre, precio_desde_centavos, unidad FROM directorio.servicios WHERE taller_id = :id ORDER BY orden, id',
+            ['id' => $tallerId]
+        );
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function resenas(int $tallerId): array
+    {
+        return Db::todos(
+            'SELECT autor_nombre, calificacion, texto, creado_en FROM directorio.resenas WHERE taller_id = :id ORDER BY creado_en DESC LIMIT 12',
+            ['id' => $tallerId]
+        );
+    }
+
+    public function contarTalleresPublicados(): int
+    {
+        $fila = Db::uno("SELECT COUNT(*) AS n FROM directorio.talleres WHERE estado = 'publicado'");
+        return (int) ($fila['n'] ?? 0);
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function colonias(): array
+    {
+        return Db::todos(
+            "SELECT colonia, COUNT(*) AS n FROM directorio.talleres WHERE estado = 'publicado' GROUP BY colonia ORDER BY n DESC, colonia LIMIT 30"
+        );
+    }
+
+    /**
+     * @param array{nombre:string,slug:string,oficio_id:int,descripcion:string,colonia:string,municipio:string,whatsapp:string,correo:string} $datos
+     */
+    public function crearTaller(array $datos): int
+    {
+        $base = $datos['slug'];
+        $slug = $base;
+        $n = 2;
+        while (Db::uno('SELECT 1 FROM directorio.talleres WHERE slug = :slug', ['slug' => $slug]) !== null) {
+            $slug = $base . '-' . $n++;
+        }
+        return Db::insertar(
+            "INSERT INTO directorio.talleres
+                (slug, nombre, oficio_id, descripcion, colonia, municipio, whatsapp, correo, estado, es_demo)
+             VALUES (:slug, :nombre, :oficio_id, :descripcion, :colonia, :municipio, :whatsapp, :correo, 'pendiente', false)",
+            [
+                'slug' => $slug,
+                'nombre' => $datos['nombre'],
+                'oficio_id' => $datos['oficio_id'],
+                'descripcion' => $datos['descripcion'],
+                'colonia' => $datos['colonia'],
+                'municipio' => $datos['municipio'],
+                'whatsapp' => $datos['whatsapp'],
+                'correo' => $datos['correo'],
+            ]
+        );
+    }
+
+    public function registrarContacto(int $tallerId, string $nombre, string $telefono, string $mensaje, string $origen): void
+    {
+        $ipHash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|tallerabierto');
+        Db::ejecutar(
+            'INSERT INTO directorio.contactos (taller_id, nombre, telefono, mensaje, origen, ip_hash)
+             VALUES (:taller_id, :nombre, :telefono, :mensaje, :origen, :ip_hash)',
+            [
+                'taller_id' => $tallerId,
+                'nombre' => $nombre,
+                'telefono' => $telefono,
+                'mensaje' => $mensaje,
+                'origen' => $origen,
+                'ip_hash' => $ipHash,
+            ]
+        );
+    }
+}
