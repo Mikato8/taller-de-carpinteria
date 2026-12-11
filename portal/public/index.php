@@ -29,6 +29,9 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Robots-Tag: noindex, nofollow');
+if (str_starts_with($ruta, '/admin')) {
+    header('Cache-Control: no-store, private');
+}
 
 function redirigir(string $destino): never
 {
@@ -46,6 +49,27 @@ function noEncontrado(): never
     http_response_code(404);
     Vista::render('404', ['titulo' => 'No encontrado · TallerAbierto']);
     exit;
+}
+
+function adminAutenticado(): bool
+{
+    Sesion::iniciar();
+    return !empty($_SESSION['admin']);
+}
+
+function requerirAdmin(): void
+{
+    if (!adminAutenticado()) {
+        redirigir('/admin/entrar');
+    }
+}
+
+function verificarCsrfAdmin(): void
+{
+    if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
+        Sesion::flash('error', 'La sesión expiró. Intenta de nuevo.');
+        redirigir('/admin');
+    }
 }
 
 try {
@@ -224,6 +248,102 @@ try {
             'descripcion' => 'Recibimos tu solicitud.',
         ]);
         exit;
+    }
+
+
+    // ---------- Administración ----------
+    if ($ruta === '/admin/entrar' && $metodo === 'GET') {
+        if (adminAutenticado()) {
+            redirigir('/admin');
+        }
+        Vista::render('admin/login', [
+            'titulo' => 'Entrar al panel · TallerAbierto',
+            'descripcion' => 'Acceso al panel de administración.',
+        ]);
+        exit;
+    }
+
+    if ($ruta === '/admin/entrar' && $metodo === 'POST') {
+        if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
+            Sesion::flash('error', 'La sesión expiró. Intenta de nuevo.');
+            redirigir('/admin/entrar');
+        }
+        if (!Sesion::permitirEnvio('admin-login', 5, 600)) {
+            Sesion::flash('error', 'Demasiados intentos. Espera unos minutos.');
+            redirigir('/admin/entrar');
+        }
+        $hash = Env::get('ADMIN_PASSWORD_HASH');
+        $password = (string) ($_POST['password'] ?? '');
+        if (!$hash || !password_verify($password, $hash)) {
+            Sesion::flash('error', 'Contraseña incorrecta.');
+            redirigir('/admin/entrar');
+        }
+        session_regenerate_id(true);
+        $_SESSION['admin'] = true;
+        redirigir('/admin');
+    }
+
+    if ($ruta === '/admin' && $metodo === 'GET') {
+        requerirAdmin();
+        Vista::render('admin/home', [
+            'layout' => 'admin/layout',
+            'titulo' => 'Panel · TallerAbierto',
+            'descripcion' => 'Panel de administración del directorio.',
+            'stats' => $repo->stats(),
+            'pendientes' => $repo->talleresAdmin('pendiente'),
+            'contactos' => $repo->contactosAdmin(10),
+        ]);
+        exit;
+    }
+
+    if ($ruta === '/admin/talleres' && $metodo === 'GET') {
+        requerirAdmin();
+        $estado = soloTexto($_GET['estado'] ?? 'todos', 20);
+        Vista::render('admin/talleres', [
+            'layout' => 'admin/layout',
+            'titulo' => 'Talleres · Panel TallerAbierto',
+            'descripcion' => 'Revisión y publicación de talleres.',
+            'talleres' => $repo->talleresAdmin($estado),
+            'estado' => $estado,
+        ]);
+        exit;
+    }
+
+    if (preg_match('#^/admin/talleres/(\d+)/estado$#', $ruta, $m) === 1 && $metodo === 'POST') {
+        requerirAdmin();
+        verificarCsrfAdmin();
+        $estado = soloTexto($_POST['estado'] ?? '', 20);
+        if (in_array($estado, ['publicado', 'pendiente', 'pausado', 'rechazado'], true)) {
+            $repo->cambiarEstado((int) $m[1], $estado);
+            Sesion::flash('exito', 'Taller actualizado a “' . $estado . '”.');
+        }
+        redirigir('/admin/talleres');
+    }
+
+    if (preg_match('#^/admin/talleres/(\d+)/verificado$#', $ruta, $m) === 1 && $metodo === 'POST') {
+        requerirAdmin();
+        verificarCsrfAdmin();
+        $repo->alternarVerificado((int) $m[1]);
+        Sesion::flash('exito', 'Sello de verificación actualizado.');
+        redirigir('/admin/talleres');
+    }
+
+    if ($ruta === '/admin/contactos' && $metodo === 'GET') {
+        requerirAdmin();
+        Vista::render('admin/contactos', [
+            'layout' => 'admin/layout',
+            'titulo' => 'Solicitudes · Panel TallerAbierto',
+            'descripcion' => 'Solicitudes de contacto del directorio.',
+            'contactos' => $repo->contactosAdmin(200),
+        ]);
+        exit;
+    }
+
+    if ($ruta === '/admin/salir' && $metodo === 'POST') {
+        verificarCsrfAdmin();
+        unset($_SESSION['admin']);
+        session_regenerate_id(true);
+        redirigir('/admin/entrar');
     }
 
     noEncontrado();

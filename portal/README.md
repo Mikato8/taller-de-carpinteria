@@ -24,6 +24,14 @@ portal/
 | `/publicar` | Alta de taller (queda en `pendiente` para revisión) |
 | `/gracias` | Confirmación |
 | `/salud` | Health check (incluye estado de la base) |
+| `/admin/entrar` | Acceso al panel (contraseña en `ADMIN_PASSWORD_HASH`) |
+| `/admin` | Panel: altas pendientes y últimas solicitudes |
+| `/admin/talleres` | Revisión, publicación, pausa y sello de verificado |
+| `/admin/contactos` | Solicitudes de contacto con teléfono |
+
+## Administración
+
+El panel vive en `/admin` y se protege con una contraseña cuyo hash está en `ADMIN_PASSWORD_HASH` (`.env`). La contraseña en claro no se versiona: en el workspace queda en `.secrets/admin-portal.txt`.
 
 ## Local
 

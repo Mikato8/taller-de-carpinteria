@@ -209,3 +209,34 @@ section + section{border-top:1px solid var(--linea)}
   .mapa .pin-1{top:6%;left:2%}.mapa .pin-2{top:52%;right:0}.mapa .pin-3{bottom:16%;left:8%}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- panel de administración ---------- */
+.admin-nav .brand span{color:var(--verde)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.stat{background:var(--blanco);border:1.5px solid var(--tinta);padding:16px 18px;box-shadow:var(--sombra-suave)}
+.stat .n{display:block;font-family:var(--serif);font-size:38px;line-height:1}
+.stat .l{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--suave);margin-top:6px}
+.tabla{width:100%;border-collapse:collapse;font-size:14px;background:var(--blanco);border:1.5px solid var(--tinta)}
+.tabla th{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--suave);text-align:left;padding:10px 12px;background:var(--papel2);border-bottom:1.5px solid var(--tinta);white-space:nowrap}
+.tabla td{padding:12px;border-bottom:1px solid var(--linea);vertical-align:top}
+.tabla tr:last-child td{border-bottom:0}
+.tabla a{color:var(--tinta)}
+.mini{font-family:var(--mono);font-size:10px;color:var(--suave);letter-spacing:.02em}
+.pill{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--linea);color:var(--suave);margin-left:4px}
+.pill.pendiente{border-color:#B8862B;color:#7a5a15;background:#f5e8ca}
+.pill.publicado{border-color:var(--verde);color:var(--verde);background:#e4e9df}
+.pill.rechazado{border-color:var(--barro);color:var(--barro-oscuro);background:#f8e4dc}
+.pill.pausado{border-color:var(--suave)}
+.pill.demo{border-color:var(--laton);color:#7a5a15}
+.acciones{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
+.acciones form{display:inline-block;margin:0}
+.btn-chico{border:1.5px solid var(--tinta);background:transparent;padding:6px 10px;font-family:var(--sans);font-size:11.5px;font-weight:600;cursor:pointer;transition:background .12s,color .12s}
+.btn-chico:hover{background:var(--papel2)}
+.btn-chico.ok{background:var(--verde);border-color:var(--verde);color:#F4F2E6}
+.btn-chico.ok:hover{background:#183a2e}
+.btn-chico.no{background:var(--barro);border-color:var(--barro);color:#fff}
+.btn-chico.no:hover{background:var(--barro-oscuro)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs a{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border:1.5px solid var(--tinta);padding:7px 11px}
+.tabs a.activo{background:var(--tinta);color:var(--papel)}
+@media (max-width:900px){.stats{grid-template-columns:1fr 1fr}.tabla{display:block;overflow-x:auto;white-space:nowrap}}

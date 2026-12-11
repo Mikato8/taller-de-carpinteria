@@ -9,11 +9,13 @@ final class Vista
     {
         $datos['csrf'] = Sesion::csrf();
         $datos['ruta'] = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $layout = $datos['layout'] ?? 'layout';
+        unset($datos['layout']);
         extract($datos, EXTR_SKIP);
         ob_start();
         require dirname(__DIR__, 2) . '/views/' . $plantilla . '.php';
         $contenido = (string) ob_get_clean();
-        require dirname(__DIR__, 2) . '/views/layout.php';
+        require dirname(__DIR__, 2) . '/views/' . $layout . '.php';
     }
 
     public static function json(array $datos, int $codigo = 200): void

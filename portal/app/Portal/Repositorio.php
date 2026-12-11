@@ -154,4 +154,61 @@ final class Repositorio
             ]
         );
     }
+
+    /** @return array{pendientes:int,publicados:int,contactos:int,resenas:int} */
+    public function stats(): array
+    {
+        $fila = Db::uno(
+            "SELECT
+                (SELECT COUNT(*) FROM directorio.talleres WHERE estado = 'pendiente') AS pendientes,
+                (SELECT COUNT(*) FROM directorio.talleres WHERE estado = 'publicado') AS publicados,
+                (SELECT COUNT(*) FROM directorio.contactos) AS contactos,
+                (SELECT COUNT(*) FROM directorio.resenas) AS resenas"
+        );
+        return array_map('intval', $fila ?? ['pendientes'=>0,'publicados'=>0,'contactos'=>0,'resenas'=>0]);
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function talleresAdmin(string $estado = 'todos'): array
+    {
+        $condiciones = [];
+        $parametros = [];
+        if (in_array($estado, ['pendiente', 'publicado', 'pausado', 'rechazado'], true)) {
+            $condiciones[] = 't.estado = :estado';
+            $parametros['estado'] = $estado;
+        }
+        $where = $condiciones === [] ? '' : 'WHERE ' . implode(' AND ', $condiciones);
+        return Db::todos(
+            "SELECT t.*, o.nombre AS oficio
+             FROM directorio.talleres t
+             JOIN directorio.oficios o ON o.id = t.oficio_id
+             {$where}
+             ORDER BY CASE WHEN t.estado = 'pendiente' THEN 0 ELSE 1 END, t.creado_en DESC
+             LIMIT 200",
+            $parametros
+        );
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function contactosAdmin(int $limite = 100): array
+    {
+        return Db::todos(
+            "SELECT c.*, t.nombre AS taller, t.slug AS taller_slug
+             FROM directorio.contactos c
+             JOIN directorio.talleres t ON t.id = c.taller_id
+             ORDER BY c.creado_en DESC
+             LIMIT :limite",
+            ['limite' => $limite]
+        );
+    }
+
+    public function cambiarEstado(int $id, string $estado): void
+    {
+        Db::ejecutar('UPDATE directorio.talleres SET estado = :estado WHERE id = :id', ['estado' => $estado, 'id' => $id]);
+    }
+
+    public function alternarVerificado(int $id): void
+    {
+        Db::ejecutar('UPDATE directorio.talleres SET verificado = NOT verificado WHERE id = :id', ['id' => $id]);
+    }
 }
