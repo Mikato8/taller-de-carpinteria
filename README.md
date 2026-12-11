@@ -72,6 +72,10 @@ LOCAL_LLM_MODEL=llama3.2:3b
 
 El razonador consulta `biblioteca-pdf` (notas y capítulos ingeridos de la skill `libros-pdf`) como fuente adicional de estudio. Solo usa fragmentos cortos para razonar y citar; no redistribuye libros. Configura `LIBROS_PDF_HOME` o deja la carpeta en el workspace.
 
+## Visión remota en VPS
+
+La visión corre en un VPS InterServer con Ubuntu, Ollama/Moondream, gateway con token y Caddy HTTPS en `https://135-126-196-50.sslip.io`. Hostinger la consume sin depender de la Mac. Ver `docs/VISION-VPS.md`.
+
 ## Visión remota
 
 `bin/start-vision-tunnel.sh` arranca el gateway y registra la URL del túnel en la base de datos; así el endpoint de la app queda estable aunque cambie la URL pública. `bin/vision-gateway.py` + Cloudflare Tunnel permiten que Hostinger use la visión local sin exponer Ollama. Requiere `LOCAL_VISION_URL`, `LOCAL_VISION_TOKEN` y `LOCAL_VISION_MODEL`. Ver `docs/VISION-REMOTA.md`.
