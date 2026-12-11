@@ -48,3 +48,9 @@ public/descargas/tallerabierto-codigo.zip
 # Python
 __pycache__/
 *.pyc
+
+# Token de API de Cloudflare (nunca se versiona)
+.cloudflare-token
+
+# Secretos locales de proveedores
+.secrets/
