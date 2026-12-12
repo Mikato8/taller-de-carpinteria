@@ -6,7 +6,7 @@
 ?>
 <section class="ficha-page">
   <div class="wrap">
-    <p class="miga"><a href="/">Inicio</a> / <a href="/buscar?oficio=<?= e($taller['oficio_slug']) ?>"><?= e($taller['oficio']) ?></a> / <?= e($taller['nombre']) ?></p>
+    <p class="miga"><a href="/">Inicio</a> / <a href="/oficios/<?= e($taller['oficio_slug']) ?>"><?= e($taller['oficio']) ?></a> / <?= e($taller['nombre']) ?></p>
 
     <div class="ficha-hero">
       <div>

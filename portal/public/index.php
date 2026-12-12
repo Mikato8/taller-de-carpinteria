@@ -29,7 +29,10 @@ if (PHP_SAPI === 'cli-server') {
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header('X-Robots-Tag: noindex, nofollow');
+$indexable = seo_indexable() && !str_starts_with($ruta, '/admin') && !str_starts_with($ruta, '/buscar');
+if (!$indexable) {
+    header('X-Robots-Tag: noindex, nofollow');
+}
 if (str_starts_with($ruta, '/admin')) {
     header('Cache-Control: no-store, private');
 }
@@ -96,7 +99,29 @@ try {
 
     if ($ruta === '/robots.txt') {
         header('Content-Type: text/plain; charset=utf-8');
-        echo "User-agent: *\nDisallow: /\n";
+        if (seo_indexable()) {
+            echo "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /buscar\n\nSitemap: https://tallerabierto.mx/sitemap.xml\n";
+        } else {
+            echo "User-agent: *\nDisallow: /\n";
+        }
+        exit;
+    }
+
+    if ($ruta === '/sitemap.xml') {
+        header('Content-Type: application/xml; charset=utf-8');
+        $base = 'https://tallerabierto.mx';
+        $urls = [['loc' => $base . '/', 'lastmod' => date('Y-m-d')]];
+        foreach ($repo->oficiosSitemap() as $slug) {
+            $urls[] = ['loc' => $base . '/oficios/' . $slug, 'lastmod' => date('Y-m-d')];
+        }
+        foreach ($repo->talleresSitemap() as $t) {
+            $urls[] = ['loc' => $base . '/taller/' . $t['slug'], 'lastmod' => substr((string) $t['creado_en'], 0, 10) ?: date('Y-m-d')];
+        }
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($urls as $u) {
+            echo '  <url><loc>' . htmlspecialchars($u['loc'], ENT_XML1) . '</loc><lastmod>' . htmlspecialchars($u['lastmod'], ENT_XML1) . '</lastmod></url>' . "\n";
+        }
+        echo '</urlset>';
         exit;
     }
 
@@ -109,6 +134,30 @@ try {
             'destacados' => $repo->destacados(6),
             'colonias' => $repo->colonias(),
             'total' => $total,
+            'jsonLd' => [
+                [
+                    '@type' => 'WebSite',
+                    '@id' => 'https://tallerabierto.mx/#website',
+                    'url' => 'https://tallerabierto.mx/',
+                    'name' => 'TallerAbierto',
+                    'description' => 'Directorio de oficios y servicios manuales de México',
+                    'inLanguage' => 'es-MX',
+                    'publisher' => ['@id' => 'https://tallerabierto.mx/#organizacion'],
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => ['@type' => 'EntryPoint', 'urlTemplate' => 'https://tallerabierto.mx/buscar?q={search_term_string}'],
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+                [
+                    '@type' => 'Organization',
+                    '@id' => 'https://tallerabierto.mx/#organizacion',
+                    'name' => 'TallerAbierto',
+                    'url' => 'https://tallerabierto.mx/',
+                    'description' => 'Directorio y comunidad de oficios de México',
+                    'areaServed' => ['@type' => 'Country', 'name' => 'México'],
+                ],
+            ],
         ]);
         exit;
     }
@@ -118,6 +167,10 @@ try {
         $oficio = soloTexto($_GET['oficio'] ?? '', 60);
         $colonia = soloTexto($_GET['colonia'] ?? '', 80);
         $verificados = isset($_GET['verificados']);
+        if ($q === '' && $colonia === '' && !$verificados && $oficio !== '') {
+            header('Location: /oficios/' . urlencode($oficio), true, 301);
+            exit;
+        }
         $resultados = $repo->buscar($q, $oficio, $colonia, $verificados);
         Vista::render('buscar', [
             'titulo' => 'Buscar talleres · TallerAbierto',
@@ -132,10 +185,83 @@ try {
         exit;
     }
 
+    if (preg_match('#^/oficios/([a-z0-9-]+)$#', $ruta, $m) === 1 && $metodo === 'GET') {
+        $oficioActual = $repo->oficioPorSlug($m[1]);
+        if ($oficioActual === null) {
+            noEncontrado();
+        }
+        $talleresOficio = $repo->talleresPorOficio($oficioActual['slug']);
+        $base = 'https://tallerabierto.mx';
+        $lista = [];
+        foreach ($talleresOficio as $i => $t) {
+            $lista[] = ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $base . '/taller/' . $t['slug'], 'name' => $t['nombre']];
+        }
+        Vista::render('oficio', [
+            'titulo' => $oficioActual['nombre'] . ' en Guadalajara · TallerAbierto',
+            'descripcion' => mb_substr((string) $oficioActual['descripcion'], 0, 150) . ' Talleres con precio desde y contacto directo en Guadalajara.',
+            'oficio' => $oficioActual,
+            'talleres' => $talleresOficio,
+            'oficios' => $repo->oficios(),
+            'jsonLd' => [
+                [
+                    '@type' => 'CollectionPage',
+                    'name' => $oficioActual['nombre'] . ' en Guadalajara',
+                    'description' => $oficioActual['descripcion'],
+                    'url' => $base . '/oficios/' . $oficioActual['slug'],
+                    'isPartOf' => ['@id' => $base . '/#website'],
+                ],
+                ['@type' => 'ItemList', 'name' => 'Talleres de ' . $oficioActual['nombre'], 'itemListElement' => $lista],
+                ['@type' => 'BreadcrumbList', 'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => $base . '/'],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => $oficioActual['nombre'], 'item' => $base . '/oficios/' . $oficioActual['slug']],
+                ]],
+            ],
+        ]);
+        exit;
+    }
+
     if (preg_match('#^/taller/([a-z0-9-]+)$#', $ruta, $m) === 1 && $metodo === 'GET') {
         $taller = $repo->porSlug($m[1]);
         if ($taller === null) {
             noEncontrado();
+        }
+        $base = 'https://tallerabierto.mx';
+        $urlTaller = $base . '/taller/' . $taller['slug'];
+        $tipos = [
+            'electricidad' => 'Electrician',
+            'panaderia' => 'Bakery',
+            'mecanica' => 'AutoRepair',
+            'plomeria' => 'Plumber',
+            'albanileria' => 'GeneralContractor',
+        ];
+        $tipo = $tipos[$taller['oficio_slug']] ?? 'LocalBusiness';
+        $negocio = [
+            '@type' => $tipo,
+            '@id' => $urlTaller . '#taller',
+            'name' => $taller['nombre'],
+            'description' => $taller['descripcion'],
+            'url' => $urlTaller,
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => $taller['colonia'],
+                'addressLocality' => $taller['municipio'],
+                'addressRegion' => $taller['estado_geo'],
+                'addressCountry' => 'MX',
+            ],
+            'areaServed' => ['@type' => 'City', 'name' => $taller['municipio']],
+        ];
+        if (!$taller['es_demo'] && !empty($taller['whatsapp'])) {
+            $negocio['telephone'] = '+52' . preg_replace('/\D+/', '', (string) $taller['whatsapp']);
+        }
+        if (!$taller['es_demo'] && (int) $taller['resenas_count'] > 0) {
+            $negocio['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => (float) $taller['rating'],
+                'reviewCount' => (int) $taller['resenas_count'],
+            ];
+        }
+        if (!empty($taller['precio_desde_centavos'])) {
+            $negocio['priceRange'] = 'Desde $' . number_format(((int) $taller['precio_desde_centavos']) / 100, 0, '.', ',') . ' MXN';
         }
         Vista::render('taller', [
             'titulo' => $taller['nombre'] . ' · TallerAbierto',
@@ -143,6 +269,14 @@ try {
             'taller' => $taller,
             'servicios' => $repo->servicios((int) $taller['id']),
             'resenas' => $repo->resenas((int) $taller['id']),
+            'jsonLd' => [
+                $negocio,
+                ['@type' => 'BreadcrumbList', 'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => $base . '/'],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => $taller['oficio'], 'item' => $base . '/oficios/' . $taller['oficio_slug']],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $taller['nombre'], 'item' => $urlTaller],
+                ]],
+            ],
         ]);
         exit;
     }

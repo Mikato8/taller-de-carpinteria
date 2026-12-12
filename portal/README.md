@@ -67,3 +67,11 @@ En el servidor, `/srv/tallerabierto/app/.env` es un enlace a `/srv/tallerabierto
 ## Correo
 
 Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; copia al taller si tiene correo). Variables: `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_ADMIN`. El dominio `tallerabierto.mx` está verificado en Resend y el remitente es `TallerAbierto <avisos@tallerabierto.mx>`.
+
+## SEO
+
+- `SEO_INDEXABLE=true` activa indexación (meta robots, `robots.txt`, sitemap). En demo está en `false`.
+- Rutas: `/oficios/{slug}` (landing), `/sitemap.xml`, `/robots.txt`; `/buscar?oficio=X` redirige 301 al landing.
+- JSON-LD: `WebSite`, `Organization`, `LocalBusiness`/tipos por oficio, `BreadcrumbList`, `CollectionPage`, `ItemList`.
+- `GOOGLE_SITE_VERIFICATION` imprime la meta de Search Console si se define.
+- Open Graph en `public/assets/og.png`.

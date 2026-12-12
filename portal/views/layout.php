@@ -17,6 +17,25 @@ $error = Sesion::flash('error');
 <meta property="og:description" content="<?= e($descripcion ?? '') ?>">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TallerAbierto">
+<?php
+$esAdmin = str_starts_with((string) $ruta, '/admin');
+$esBusqueda = str_starts_with((string) $ruta, '/buscar');
+$robots = (seo_indexable() && !$esAdmin && !$esBusqueda) ? 'index, follow' : 'noindex, nofollow';
+$canonical = canonical_url((string) $ruta);
+$baseUrl = rtrim((string) \TallerAbierto\Core\Env::get('APP_URL', 'https://tallerabierto.mx'), '/');
+$verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
+?>
+<meta name="robots" content="<?= e($robots) ?>">
+<link rel="canonical" href="<?= e($canonical) ?>">
+<meta property="og:url" content="<?= e($canonical) ?>">
+<meta property="og:image" content="<?= e($baseUrl) ?>/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="<?= e($baseUrl) ?>/assets/og.png">
+<?php if ($verificacion): ?><meta name="google-site-verification" content="<?= e($verificacion) ?>"><?php endif; ?>
+<?php if (!empty($jsonLd)): ?><?= json_ld($jsonLd) ?><?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Archivo:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -52,11 +71,11 @@ $error = Sesion::flash('error');
       <div>
         <h4>Oficios</h4>
         <ul>
-          <li><a href="/buscar?oficio=herreria">Herrería</a></li>
-          <li><a href="/buscar?oficio=carpinteria">Carpintería</a></li>
-          <li><a href="/buscar?oficio=electricidad">Electricidad</a></li>
-          <li><a href="/buscar?oficio=panaderia">Panadería</a></li>
-          <li><a href="/buscar?oficio=plomeria">Plomería</a></li>
+          <li><a href="/oficios/herreria">Herrería</a></li>
+          <li><a href="/oficios/carpinteria">Carpintería</a></li>
+          <li><a href="/oficios/electricidad">Electricidad</a></li>
+          <li><a href="/oficios/panaderia">Panadería</a></li>
+          <li><a href="/oficios/plomeria">Plomería</a></li>
         </ul>
       </div>
       <div>

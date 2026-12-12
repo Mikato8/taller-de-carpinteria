@@ -213,4 +213,45 @@ final class Repositorio
     {
         Db::ejecutar('UPDATE directorio.talleres SET verificado = NOT verificado WHERE id = :id', ['id' => $id]);
     }
+
+    /** @return array<string,mixed>|null */
+    public function oficioPorSlug(string $slug): ?array
+    {
+        return Db::uno(
+            "SELECT o.*,
+                    (SELECT COUNT(*) FROM directorio.talleres t WHERE t.oficio_id = o.id AND t.estado = 'publicado') AS talleres
+             FROM directorio.oficios o
+             WHERE o.slug = :slug AND o.activo
+             LIMIT 1",
+            ['slug' => $slug]
+        );
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function talleresPorOficio(string $slug): array
+    {
+        return Db::todos(
+            "SELECT t.*, o.nombre AS oficio, o.slug AS oficio_slug
+             FROM directorio.talleres t
+             JOIN directorio.oficios o ON o.id = t.oficio_id
+             WHERE o.slug = :slug AND t.estado = 'publicado'
+             ORDER BY t.destacado DESC, t.verificado DESC, t.rating DESC
+             LIMIT 60",
+            ['slug' => $slug]
+        );
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function talleresSitemap(): array
+    {
+        return Db::todos(
+            "SELECT slug, creado_en FROM directorio.talleres WHERE estado = 'publicado' AND es_demo = false ORDER BY creado_en DESC LIMIT 5000"
+        );
+    }
+
+    /** @return array<int,string> */
+    public function oficiosSitemap(): array
+    {
+        return array_column(Db::todos("SELECT slug FROM directorio.oficios WHERE activo ORDER BY orden"), 'slug');
+    }
 }

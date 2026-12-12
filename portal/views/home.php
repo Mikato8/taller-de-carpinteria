@@ -30,7 +30,7 @@ $oficioActual = '';
       <div class="chips">
         <span>Más buscado</span>
         <?php foreach (array_slice($oficios, 0, 5) as $oficio): ?>
-          <a href="/buscar?oficio=<?= e($oficio['slug']) ?>"><?= e($oficio['nombre']) ?></a>
+          <a href="/oficios/<?= e($oficio['slug']) ?>"><?= e($oficio['nombre']) ?></a>
         <?php endforeach; ?>
       </div>
       <div class="trustline">
@@ -77,7 +77,7 @@ $oficioActual = '';
     </div>
     <div class="oficios-grid">
       <?php foreach ($oficios as $i => $oficio): ?>
-        <a class="oficio" href="/buscar?oficio=<?= e($oficio['slug']) ?>">
+        <a class="oficio" href="/oficios/<?= e($oficio['slug']) ?>">
           <span class="n"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
           <h3><?= e($oficio['nombre']) ?></h3>
           <p><?= e($oficio['descripcion']) ?></p>

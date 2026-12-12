@@ -33,3 +33,31 @@ if (!function_exists('estrellas')) {
         return str_repeat('★', $llenas) . str_repeat('☆', 5 - $llenas);
     }
 }
+
+if (!function_exists('seo_indexable')) {
+    function seo_indexable(): bool
+    {
+        $valor = \TallerAbierto\Core\Env::get('SEO_INDEXABLE', 'false');
+        return in_array(strtolower((string) $valor), ['1', 'true', 'si', 'sí', 'on'], true);
+    }
+}
+
+if (!function_exists('canonical_url')) {
+    function canonical_url(string $ruta): string
+    {
+        $base = rtrim((string) \TallerAbierto\Core\Env::get('APP_URL', 'https://tallerabierto.mx'), '/');
+        $ruta = '/' . ltrim($ruta, '/');
+        if ($ruta === '/') {
+            return $base . '/';
+        }
+        return $base . $ruta;
+    }
+}
+
+if (!function_exists('json_ld')) {
+    function json_ld(array $datos): string
+    {
+        $payload = array_is_list($datos) ? ['@context' => 'https://schema.org', '@graph' => $datos] : $datos;
+        return '<script type="application/ld+json">' . json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
+    }
+}
