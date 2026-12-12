@@ -1,5 +1,5 @@
 /* TallerAbierto · panel del maestro · azul claro */
-.panel-body{background:#F2F8FD}
+.panel-body{background:#FFFFFF}
 .panel-top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)}
 .panel-top-in{max-width:1320px;margin:0 auto;padding:0 clamp(18px,3vw,32px);height:64px;display:flex;align-items:center;gap:18px}
 .panel-top .brand{font-size:21px}
@@ -16,7 +16,7 @@
 .panel-identidad > div > span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin-top:3px}
 .panel-identidad .avatar{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;font-size:16px;color:var(--papel);margin-top:0;font-family:var(--serif)}
 .panel-verif{margin-top:12px;background:var(--azul-claro);border:1px solid #BBD8F1;color:var(--barro-oscuro);font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:8px 10px;line-height:1.5}
-.panel-verif.ok{background:#E4EFE7;border-color:#B9D3C4;color:var(--verde)}
+.panel-verif.ok{background:var(--azul-claro);border-color:#BBD8F1;color:var(--barro-oscuro)}
 .panel-verif a{display:block;margin-top:4px;font-size:9px;color:var(--suave);text-transform:none;letter-spacing:0}
 .panel-nav{display:flex;flex-direction:column;margin:14px -8px 0}
 .panel-nav a{text-decoration:none;padding:9px 10px;font-size:14px;border-left:2px solid transparent;color:var(--tinta)}
@@ -115,4 +115,4 @@
   .p-estado{justify-content:flex-end}
 }
 
-.panel-verif.demo{background:#FBF0D8;border-color:var(--laton);color:#6d4c10}
+.panel-verif.demo{background:var(--azul-claro);border-color:#BBD8F1;color:var(--barro-oscuro)}

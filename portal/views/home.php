@@ -67,8 +67,12 @@
       <h2>Un índice de lo que se hace con las manos.</h2>
       <p class="sec-sub">Cada oficio tiene su directorio. Los que faltan los pide la comunidad y se agregan cuando podemos verificarlos.</p>
     </div>
+    <?php
+      $oficiosHome = array_values(array_filter($oficios, fn (array $o): bool => (int) $o['talleres'] > 0));
+      $oficiosHome = array_slice($oficiosHome !== [] ? $oficiosHome : $oficios, 0, 8);
+    ?>
     <div class="oficios-grid">
-      <?php foreach (array_slice($oficios, 0, 12) as $i => $oficio): ?>
+      <?php foreach ($oficiosHome as $i => $oficio): ?>
         <a class="oficio" href="/oficios/<?= e($oficio['slug']) ?>">
           <span class="n"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
           <h3><?= e($oficio['nombre']) ?></h3>
@@ -88,7 +92,7 @@
       <h2>Gente de oficio, con nombre y colonia.</h2>
       <p class="sec-sub">Foto de su trabajo, años de oficio, tiempo de respuesta y verificación visible. Compara antes de escribir.</p>
     </div>
-    <div class="cards">
+    <div class="cards cards-home">
       <?php foreach (array_slice($destacados, 0, 6) as $taller): ?>
         <?php require __DIR__ . '/parciales/maestro-card.php'; ?>
       <?php endforeach; ?>
@@ -113,10 +117,10 @@
 <section class="confianza-banda">
   <div class="wrap confianza-grid">
     <div>
-      <p class="kicker" style="color:#BBD8F1">La confianza no se pide, se revisa</p>
+      <p class="kicker">La confianza no se pide, se revisa</p>
       <h2>Así verificamos a cada maestro.</h2>
-      <p class="sec-sub" style="color:#C9DCEB">No publicamos un sello sin haber revisado identidad, domicilio y referencias. Y te decimos exactamente qué falta cuando un perfil está a medias.</p>
-      <p style="margin-top:18px"><a class="btn" style="border-color:#EAF4FC;color:#EAF4FC" href="/confianza">Ver el proceso completo</a></p>
+      <p class="sec-sub">No publicamos un sello sin haber revisado identidad, domicilio y referencias. Y te decimos exactamente qué falta cuando un perfil está a medias.</p>
+      <p style="margin-top:18px"><a class="btn" href="/confianza">Ver el proceso completo</a></p>
     </div>
     <div class="confianza-lista">
       <div><b>01</b><span><b>Identidad</b>INE y teléfono verificados.</span></div>

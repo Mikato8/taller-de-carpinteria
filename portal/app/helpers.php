@@ -22,7 +22,10 @@ if (!function_exists('precio')) {
 if (!function_exists('asset')) {
     function asset(string $ruta): string
     {
-        return '/assets/' . ltrim($ruta, '/') . '?v=20261212';
+        $ruta = ltrim($ruta, '/');
+        $archivo = __DIR__ . '/../public/assets/' . $ruta;
+        $version = is_file($archivo) ? (string) filemtime($archivo) : '1';
+        return '/assets/' . $ruta . '?v=' . $version;
     }
 }
 

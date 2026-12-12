@@ -112,5 +112,24 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
     </div>
   </div>
 </footer>
+
+<nav class="bottom-nav" aria-label="Navegación rápida">
+  <a href="/oficios"<?= str_starts_with((string) $ruta, '/oficios') ? ' class="activo"' : '' ?>>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Oficios
+  </a>
+  <a href="/buscar"<?= str_starts_with((string) $ruta, '/buscar') ? ' class="activo"' : '' ?>>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    Buscar
+  </a>
+  <a href="/publicar"<?= str_starts_with((string) $ruta, '/publicar') ? ' class="activo"' : '' ?>>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Publicar
+  </a>
+  <a href="<?= !empty($_SESSION['maestro_id']) ? '/panel' : '/panel/entrar' ?>"<?= str_starts_with((string) $ruta, '/panel') ? ' class="activo"' : '' ?>>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    Mi panel
+  </a>
+</nav>
 </body>
 </html>

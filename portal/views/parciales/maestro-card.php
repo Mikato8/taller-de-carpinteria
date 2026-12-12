@@ -8,7 +8,7 @@ $color = $colores[((int) ($taller['id'] ?? 0)) % 3];
 <a class="perfil-card" href="/taller/<?= e($taller['slug']) ?>">
   <div class="cover-wrap">
     <?php if ($foto): ?>
-      <img class="cover" src="<?= e($foto) ?>" alt="<?= e($taller['oficio']) ?>: <?= e($taller['nombre']) ?>" loading="lazy" width="640" height="400" onerror="this.onerror=null;this.src='/assets/og.png'">
+      <img class="cover" src="<?= e($foto) ?>" alt="<?= e($taller['oficio']) ?>: <?= e($taller['nombre']) ?>" width="640" height="400" onerror="this.onerror=null;this.src='/assets/og.png'">
     <?php else: ?>
       <div class="cover-ph"><?= e(iniciales((string) $nombrePersona)) ?></div>
     <?php endif; ?>
