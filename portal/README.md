@@ -63,3 +63,7 @@ En el servidor, `/srv/tallerabierto/app/.env` es un enlace a `/srv/tallerabierto
 - Los 24 talleres del seed son de **demostración** (`es_demo = true`): sin teléfono ni WhatsApp real.
 - El portal envía `X-Robots-Tag: noindex` mientras sea demo; se quita al publicar talleres reales.
 - La solicitud de contacto se guarda en `directorio.contactos` con hash de IP (sin guardar la IP).
+
+## Correo
+
+Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; copia al taller si tiene correo). Variables: `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_ADMIN`. Mientras el dominio no esté verificado, Resend solo permite enviar desde `onboarding@resend.dev` al correo del dueño de la cuenta.

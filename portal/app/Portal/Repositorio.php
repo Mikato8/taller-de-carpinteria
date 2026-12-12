@@ -113,7 +113,8 @@ final class Repositorio
     /**
      * @param array{nombre:string,slug:string,oficio_id:int,descripcion:string,colonia:string,municipio:string,whatsapp:string,correo:string} $datos
      */
-    public function crearTaller(array $datos): int
+    /** @return array{id:int,slug:string} */
+    public function crearTaller(array $datos): array
     {
         $base = $datos['slug'];
         $slug = $base;
@@ -121,7 +122,7 @@ final class Repositorio
         while (Db::uno('SELECT 1 FROM directorio.talleres WHERE slug = :slug', ['slug' => $slug]) !== null) {
             $slug = $base . '-' . $n++;
         }
-        return Db::insertar(
+        $id = Db::insertar(
             "INSERT INTO directorio.talleres
                 (slug, nombre, oficio_id, descripcion, colonia, municipio, whatsapp, correo, estado, es_demo)
              VALUES (:slug, :nombre, :oficio_id, :descripcion, :colonia, :municipio, :whatsapp, :correo, 'pendiente', false)",
@@ -136,6 +137,7 @@ final class Repositorio
                 'correo' => $datos['correo'],
             ]
         );
+        return ['id' => $id, 'slug' => $slug];
     }
 
     public function registrarContacto(int $tallerId, string $nombre, string $telefono, string $mensaje, string $origen): void

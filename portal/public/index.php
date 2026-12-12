@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use TallerAbierto\Core\Correo;
 use TallerAbierto\Core\Db;
 use TallerAbierto\Core\Env;
 use TallerAbierto\Core\Sesion;
@@ -168,6 +169,7 @@ try {
             redirigir('/taller/' . $taller['slug']);
         }
         $repo->registrarContacto((int) $taller['id'], $nombre, (string) $telefono, $mensaje, 'ficha');
+        Correo::avisarContacto($taller, ['nombre' => $nombre, 'telefono' => (string) $telefono, 'mensaje' => $mensaje]);
         Sesion::flash('exito', 'Listo. ' . $taller['nombre'] . ' recibirá tu solicitud y te contactará por teléfono.');
         redirigir('/gracias');
     }
@@ -237,7 +239,11 @@ try {
             exit;
         }
         $datos['slug'] = Texto::slug($datos['nombre']);
-        $repo->crearTaller($datos);
+        $creado = $repo->crearTaller($datos);
+        $tallerNuevo = $repo->porSlug($creado['slug']);
+        if ($tallerNuevo !== null) {
+            Correo::avisarAlta($tallerNuevo);
+        }
         Sesion::flash('exito', 'Recibimos tu taller. Lo revisamos a mano y te contactamos por WhatsApp para verificarlo.');
         redirigir('/gracias');
     }
