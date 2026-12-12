@@ -152,7 +152,10 @@
       <h2>¿Tienes un oficio? Aquí está tu cliente.</h2>
       <p>Publica tu perfil gratis. Te verificamos a mano y te damos panel para atender solicitudes y reseñas.</p>
     </div>
-    <a class="btn solid big" href="/publicar">Publicar mi perfil</a>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn solid big" href="/publicar">Publicar mi perfil</a>
+      <a class="btn big" href="https://wa.me/?text=<?= rawurlencode('Encontré TallerAbierto.mx, el directorio de oficios de México. Maestros con identidad revisada y contacto directo: https://tallerabierto.mx') ?>" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+    </div>
   </div>
 </section>
 

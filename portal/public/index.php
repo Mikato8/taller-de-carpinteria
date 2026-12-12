@@ -150,8 +150,8 @@ try {
     if ($ruta === '/' && $metodo === 'GET') {
         $total = $repo->contarTalleresPublicados();
         Vista::render('home', [
-            'titulo' => 'TallerAbierto · el directorio de los oficios de México',
-            'descripcion' => 'Encuentra herreros, carpinteros, electricistas y panaderos con identidad revisada, precio desde y trabajos con foto. Directorio de oficios de México.',
+            'titulo' => 'TallerAbierto · El oficio que buscas, en tu colonia',
+            'descripcion' => 'Directorio de oficios de México: maestros con identidad revisada, reseñas de trabajos reales y contacto directo. Publica tu perfil gratis.',
             'oficios' => $repo->oficios(),
             'destacados' => $repo->destacados(6),
             'colonias' => $repo->colonias(),

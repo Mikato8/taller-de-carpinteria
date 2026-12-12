@@ -28,12 +28,13 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
 <meta name="robots" content="<?= e($robots) ?>">
 <link rel="canonical" href="<?= e($canonical) ?>">
 <meta property="og:url" content="<?= e($canonical) ?>">
-<meta property="og:image" content="<?= e($baseUrl) ?>/assets/og.png">
+<meta property="og:image" content="<?= e($baseUrl . asset('og.png')) ?>">
+<meta property="og:image:alt" content="TallerAbierto: el oficio que buscas, en tu colonia">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_MX">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="<?= e($baseUrl) ?>/assets/og.png">
+<meta name="twitter:image" content="<?= e($baseUrl . asset('og.png')) ?>">
 <?php if ($verificacion): ?><meta name="google-site-verification" content="<?= e($verificacion) ?>"><?php endif; ?>
 <?php if (!empty($jsonLd)): ?><?= json_ld($jsonLd) ?><?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
