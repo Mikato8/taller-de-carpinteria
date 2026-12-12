@@ -96,3 +96,10 @@ Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; c
 ## Páginas de confianza
 
 `/confianza`, `/como-funciona`, `/sobre`, `/contacto`, `/aviso-de-privacidad`, `/terminos`, `/creditos`.
+
+## Buzón `informes@tallerabierto.mx`
+
+- Buzón en Hostinger Mail; DNS en Cloudflare: MX `mx1/mx2.hostinger.com`, SPF `_spf.mail.hostinger.com`, DKIM CNAME `hostingermail-a/b/c._domainkey`, DMARC `p=quarantine`.
+- Verificado: recepción de correo, envío por SMTP y `dkim=pass`, `spf=pass`, `dmarc=pass`.
+- Credenciales SMTP/IMAP del buzón en `.secrets/hostinger-email-api.txt` (fuera de git).
+- El portal envía avisos con Resend desde `informes@` y reply-to `informes@`; el admin recibe en ese mismo buzón.
