@@ -56,6 +56,22 @@ final class Foto
             return ['ok' => false, 'ruta' => null, 'error' => 'No pudimos leer la imagen. Intenta con otra foto.'];
         }
 
+        $orientacion = 1;
+        if (function_exists('exif_read_data')) {
+            $exif = @exif_read_data((string) $archivo['tmp_name']);
+            if (is_array($exif) && isset($exif['Orientation'])) {
+                $orientacion = (int) $exif['Orientation'];
+            }
+        }
+        if (in_array($orientacion, [3, 6, 8], true)) {
+            $angulo = $orientacion === 3 ? 180 : ($orientacion === 6 ? -90 : 90);
+            $rotada = imagerotate($imagen, $angulo, 0);
+            if ($rotada !== false) {
+                imagedestroy($imagen);
+                $imagen = $rotada;
+            }
+        }
+
         $ancho = imagesx($imagen);
         $alto = imagesy($imagen);
         $max = 1600;
