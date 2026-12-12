@@ -18,7 +18,9 @@ portal/
 
 | Ruta | Qué hace |
 |---|---|
-| `/` | Portada: buscador, oficios, talleres destacados |
+| `/` | Portada: buscador, mapa, oficios y maestros destacados |
+| `/oficios` | Catálogo de 118 oficios en 5 familias (técnicos, servicios, campo, urbanos, artesanales) |
+| `/publicar` | Alta de perfil; permite proponer un oficio nuevo (queda pendiente de revisión) |
 | `/buscar` | Búsqueda por texto, oficio, colonia y verificación |
 | `/taller/{slug}` | Ficha del taller + solicitud de contacto |
 | `/publicar` | Alta de taller (queda en `pendiente` para revisión) |
@@ -71,7 +73,8 @@ Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; c
 ## SEO
 
 - `SEO_INDEXABLE=true` activa indexación (meta robots, `robots.txt`, sitemap). En demo está en `false`.
-- Rutas: `/oficios/{slug}` (landing), `/sitemap.xml`, `/robots.txt`; `/buscar?oficio=X` redirige 301 al landing.
+- Rutas: `/oficios` (catálogo), `/oficios/{slug}` (landing), `/sitemap.xml`, `/robots.txt`; `/buscar?oficio=X` redirige 301 al landing.
+- Los oficios propuestos por usuarios se crean inactivos (`propuesto=true`) y se aprueban en `/admin/oficios`; al publicar un taller, su oficio se activa solo.
 - JSON-LD: `WebSite`, `Organization`, `LocalBusiness`/tipos por oficio, `BreadcrumbList`, `CollectionPage`, `ItemList`.
 - `GOOGLE_SITE_VERIFICATION` imprime la meta de Search Console si se define.
 - Open Graph en `public/assets/og.png`.

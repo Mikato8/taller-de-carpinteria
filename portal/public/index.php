@@ -130,7 +130,7 @@ try {
         header('Content-Type: application/xml; charset=utf-8');
         $base = 'https://tallerabierto.mx';
         $urls = [['loc' => $base . '/', 'lastmod' => date('Y-m-d')]];
-        foreach (['/publicar', '/como-funciona', '/confianza', '/sobre', '/contacto', '/terminos', '/aviso-de-privacidad', '/creditos'] as $fija) {
+        foreach (['/oficios', '/publicar', '/como-funciona', '/confianza', '/sobre', '/contacto', '/terminos', '/aviso-de-privacidad', '/creditos'] as $fija) {
             $urls[] = ['loc' => $base . $fija, 'lastmod' => date('Y-m-d')];
         }
         foreach ($repo->oficiosSitemap() as $slug) {
@@ -209,12 +209,35 @@ try {
         exit;
     }
 
+    if ($ruta === '/oficios' && $metodo === 'GET') {
+        $q = soloTexto($_GET['q'] ?? '', 80);
+        $oficios = $repo->oficios();
+        if ($q !== '') {
+            $oficios = array_values(array_filter($oficios, function (array $oficio) use ($q): bool {
+                return mb_stripos((string) $oficio['nombre'], $q) !== false
+                    || mb_stripos((string) $oficio['descripcion'], $q) !== false;
+            }));
+        }
+        Vista::render('oficios', [
+            'titulo' => 'Todos los oficios · TallerAbierto',
+            'descripcion' => 'Catálogo de oficios de México: técnicos, servicios, campo, urbanos y artesanales. Si el tuyo no está, puedes crearlo.',
+            'oficios' => $oficios,
+            'categorias' => categorias_oficio(),
+            'q' => $q,
+        ]);
+        exit;
+    }
+
     if (preg_match('#^/oficios/([a-z0-9-]+)$#', $ruta, $m) === 1 && $metodo === 'GET') {
         $oficioActual = $repo->oficioPorSlug($m[1]);
         if ($oficioActual === null) {
             noEncontrado();
         }
         $talleresOficio = $repo->talleresPorOficio($oficioActual['slug']);
+        $sinTalleres = (int) $oficioActual['talleres'] === 0;
+        if ($sinTalleres) {
+            header('X-Robots-Tag: noindex, nofollow');
+        }
         $base = 'https://tallerabierto.mx';
         $lista = [];
         foreach ($talleresOficio as $i => $t) {
@@ -225,6 +248,7 @@ try {
             'descripcion' => mb_substr((string) $oficioActual['descripcion'], 0, 150) . ' Talleres con precio desde y contacto directo en Guadalajara.',
             'oficio' => $oficioActual,
             'talleres' => $talleresOficio,
+            'noindex' => $sinTalleres,
             'oficios' => $repo->oficios(),
             'jsonLd' => [
                 [
@@ -339,8 +363,8 @@ try {
 
     if ($ruta === '/publicar' && $metodo === 'GET') {
         Vista::render('publicar', [
-            'titulo' => 'Publica tu taller · TallerAbierto',
-            'descripcion' => 'Publica tu taller gratis en TallerAbierto. Te verificamos a mano y te damos herramientas para cotizar y cobrar mejor.',
+            'titulo' => 'Publica tu perfil · TallerAbierto',
+            'descripcion' => 'Publica tu perfil de oficio gratis en TallerAbierto. Te verificamos a mano y te damos panel para atender solicitudes y reseñas.',
             'oficios' => $repo->oficios(),
             'datos' => [],
             'errores' => [],
@@ -353,7 +377,9 @@ try {
         $datos = [
             'nombre' => soloTexto($_POST['nombre'] ?? '', 160),
             'responsable' => soloTexto($_POST['responsable'] ?? '', 120),
-            'oficio_id' => (int) ($_POST['oficio_id'] ?? 0),
+            'oficio_id' => is_numeric($_POST['oficio_id'] ?? null) ? (int) $_POST['oficio_id'] : 0,
+            'oficio_nuevo' => soloTexto($_POST['oficio_nuevo'] ?? '', 80),
+            'categoria_nueva' => soloTexto($_POST['categoria_nueva'] ?? 'tecnico', 30),
             'descripcion' => soloTexto($_POST['descripcion'] ?? '', 1200),
             'colonia' => soloTexto($_POST['colonia'] ?? '', 120),
             'municipio' => soloTexto($_POST['municipio'] ?? 'Guadalajara', 120),
@@ -373,6 +399,8 @@ try {
         if (mb_strlen($datos['responsable']) < 3) {
             $errores[] = 'Escribe tu nombre (la persona que responde).';
         }
+        $esOficioNuevo = ($_POST['oficio_id'] ?? '') === 'nuevo'
+            || ($datos['oficio_id'] === 0 && $datos['oficio_nuevo'] !== '');
         $oficioValido = false;
         foreach ($oficios as $oficio) {
             if ((int) $oficio['id'] === $datos['oficio_id']) {
@@ -380,8 +408,15 @@ try {
                 break;
             }
         }
-        if (!$oficioValido) {
-            $errores[] = 'Elige un oficio.';
+        if ($esOficioNuevo) {
+            if (mb_strlen($datos['oficio_nuevo']) < 3) {
+                $errores[] = 'Escribe el nombre de tu oficio.';
+            }
+            if (!array_key_exists($datos['categoria_nueva'], categorias_oficio())) {
+                $errores[] = 'Elige una familia para tu oficio.';
+            }
+        } elseif (!$oficioValido) {
+            $errores[] = 'Elige un oficio o escribe el tuyo.';
         }
         if ($datos['colonia'] === '') {
             $errores[] = 'Escribe tu colonia.';
@@ -397,7 +432,7 @@ try {
         }
         if ($errores !== []) {
             Vista::render('publicar', [
-                'titulo' => 'Publica tu taller · TallerAbierto',
+                'titulo' => 'Publica tu perfil · TallerAbierto',
                 'descripcion' => 'Publica tu taller gratis en TallerAbierto.',
                 'oficios' => $oficios,
                 'datos' => $datos,
@@ -405,13 +440,17 @@ try {
             ]);
             exit;
         }
+        if ($esOficioNuevo) {
+            $oficioCreado = $repo->crearOficio($datos['oficio_nuevo'], $datos['categoria_nueva'], 'Oficio propuesto por la comunidad: ' . $datos['oficio_nuevo']);
+            $datos['oficio_id'] = $oficioCreado['id'];
+        }
         $datos['slug'] = Texto::slug($datos['nombre']);
         $creado = $repo->crearTaller($datos);
         $tallerNuevo = $repo->porSlug($creado['slug']);
         if ($tallerNuevo !== null) {
             Correo::avisarAlta($tallerNuevo);
         }
-        Sesion::flash('exito', 'Recibimos tu taller. Lo revisamos a mano y te contactamos por WhatsApp para verificarlo.');
+        Sesion::flash('exito', 'Recibimos tu perfil' . ($esOficioNuevo ? ' y tu oficio' : '') . '. Lo revisamos a mano y te contactamos por WhatsApp para verificarlo.');
         redirigir('/gracias');
     }
 
@@ -640,6 +679,26 @@ try {
         exit;
     }
 
+    if ($ruta === '/admin/oficios' && $metodo === 'GET') {
+        requerirAdmin();
+        Vista::render('admin/oficios', [
+            'layout' => 'admin/layout',
+            'titulo' => 'Oficios · Panel TallerAbierto',
+            'descripcion' => 'Catálogo de oficios y propuestas de la comunidad.',
+            'oficios' => $repo->oficiosAdmin(),
+            'pendientes' => $repo->contarOficiosPendientes(),
+        ]);
+        exit;
+    }
+
+    if (preg_match('#^/admin/oficios/(\d+)/estado$#', $ruta, $m) === 1 && $metodo === 'POST') {
+        requerirAdmin();
+        verificarCsrfAdmin();
+        $repo->activarOficio((int) $m[1], ($_POST['activo'] ?? '') === '1');
+        Sesion::flash('exito', 'Oficio actualizado.');
+        redirigir('/admin/oficios');
+    }
+
     if ($ruta === '/admin/talleres' && $metodo === 'GET') {
         requerirAdmin();
         $estado = soloTexto($_GET['estado'] ?? 'todos', 20);
@@ -659,6 +718,9 @@ try {
         $estado = soloTexto($_POST['estado'] ?? '', 20);
         if (in_array($estado, ['publicado', 'pendiente', 'pausado', 'rechazado'], true)) {
             $repo->cambiarEstado((int) $m[1], $estado);
+            if ($estado === 'publicado') {
+                $repo->activarOficioDeTaller((int) $m[1]);
+            }
             Sesion::flash('exito', 'Taller actualizado a “' . $estado . '”.');
         }
         redirigir('/admin/talleres');

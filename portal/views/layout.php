@@ -51,7 +51,7 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
   <div class="wrap nav-in">
     <a class="brand" href="/"><b>taller</b>abierto<span>.mx</span></a>
     <nav class="nav-links" aria-label="Navegación principal">
-      <a href="/#oficios"<?= $ruta === '/' ? ' aria-current="page"' : '' ?>>Oficios</a>
+      <a href="/oficios"<?= str_starts_with((string) $ruta, '/oficios') ? ' aria-current="page"' : '' ?>>Oficios</a>
       <a href="/buscar"<?= str_starts_with((string) $ruta, '/buscar') ? ' aria-current="page"' : '' ?>>Buscar maestros</a>
       <a href="/como-funciona"<?= str_starts_with((string) $ruta, '/como-funciona') ? ' aria-current="page"' : '' ?>>Cómo funciona</a>
       <a href="/publicar"<?= str_starts_with((string) $ruta, '/publicar') ? ' aria-current="page"' : '' ?>>Publica tu oficio</a>
@@ -76,6 +76,7 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
       <div>
         <h4>Oficios</h4>
         <ul>
+          <li><a href="/oficios">Todos los oficios</a></li>
           <li><a href="/oficios/herreria">Herrería</a></li>
           <li><a href="/oficios/carpinteria">Carpintería</a></li>
           <li><a href="/oficios/electricidad">Electricidad</a></li>

@@ -11,7 +11,7 @@
       <div>
         <p class="kicker">Para quien vive de su oficio</p>
         <h1>Si sabes hacerlo,<br><em>aquí está tu cliente.</em></h1>
-        <p class="desc">Publica tu taller gratis. Te verificamos a mano (identidad y oficio) y te damos una ficha con precio desde, servicios y contacto. Sin comisión por aparecer.</p>
+        <p class="desc">Publica tu perfil gratis. Te verificamos a mano (identidad y oficio) y te damos una ficha con precio desde, servicios y contacto. Sin comisión por aparecer.</p>
         <div class="chips">
           <span>Gratis</span><a href="#form">Verificación a mano</a><a href="#form">Sin comisión</a>
         </div>
@@ -37,7 +37,7 @@
       <?php endif; ?>
       <form class="form" method="post" action="/publicar">
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-        <h2>Publica tu taller</h2>
+        <h2>Publica tu perfil</h2>
         <p class="sub">Tarda 2 minutos. Revisamos cada alta antes de publicarla.</p>
 
         <div class="campo">
@@ -53,8 +53,26 @@
           <label for="oficio_id">Oficio</label>
           <select id="oficio_id" name="oficio_id" required>
             <option value="">Elige tu oficio</option>
-            <?php foreach ($oficios as $oficio): ?>
-              <option value="<?= (int) $oficio['id'] ?>"<?= (int) ($datos['oficio_id'] ?? 0) === (int) $oficio['id'] ? ' selected' : '' ?>><?= e($oficio['nombre']) ?></option>
+            <?php foreach (agrupar_oficios($oficios) as $clave => $grupo): ?>
+              <optgroup label="<?= e(etiqueta_categoria($clave)) ?>">
+                <?php foreach ($grupo as $oficio): ?>
+                  <option value="<?= (int) $oficio['id'] ?>"<?= (int) ($datos['oficio_id'] ?? 0) === (int) $oficio['id'] ? ' selected' : '' ?>><?= e($oficio['nombre']) ?></option>
+                <?php endforeach; ?>
+              </optgroup>
+            <?php endforeach; ?>
+            <option value="nuevo"<?= ($datos['oficio_nuevo'] ?? '') !== '' ? ' selected' : '' ?>>Mi oficio no está en la lista</option>
+          </select>
+        </div>
+        <div class="campo" id="campo-oficio-nuevo" style="display:none">
+          <label for="oficio_nuevo">Nombre de tu oficio</label>
+          <input id="oficio_nuevo" name="oficio_nuevo" maxlength="80" value="<?= e((string) ($datos['oficio_nuevo'] ?? '')) ?>" placeholder="Azulejero, yesero, lavado de autos…">
+          <span class="ayuda">Si no está en la lista, lo revisamos y lo sumamos al catálogo.</span>
+        </div>
+        <div class="campo" id="campo-categoria-nueva" style="display:none">
+          <label for="categoria_nueva">Familia del oficio</label>
+          <select id="categoria_nueva" name="categoria_nueva">
+            <?php foreach (categorias_oficio() as $clave => $meta): ?>
+              <option value="<?= e($clave) ?>"<?= ($datos['categoria_nueva'] ?? 'tecnico') === $clave ? ' selected' : '' ?>><?= e($meta[0]) ?></option>
             <?php endforeach; ?>
           </select>
         </div>
@@ -82,8 +100,22 @@
         </div>
         <div class="oculto" aria-hidden="true"><label>Sitio web<input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
 
-        <button class="btn solid big" type="submit">Enviar mi taller</button>
-        <p style="font-size:11.5px;color:var(--suave);margin-top:12px">Al enviar aceptas que te contactemos para verificar tu taller. Puedes pedir la baja de tus datos cuando quieras.</p>
+        <button class="btn solid big" type="submit">Enviar mi perfil</button>
+        <p style="font-size:11.5px;color:var(--suave);margin-top:12px">Al enviar aceptas que te contactemos para verificar tu perfil. Puedes pedir la baja de tus datos cuando quieras.</p>
+        <script>
+        (function(){
+          var sel = document.getElementById('oficio_id');
+          var campo = document.getElementById('campo-oficio-nuevo');
+          var cat = document.getElementById('campo-categoria-nueva');
+          function sync(){
+            var nuevo = sel.value === 'nuevo';
+            campo.style.display = nuevo ? 'flex' : 'none';
+            cat.style.display = nuevo ? 'flex' : 'none';
+            document.getElementById('oficio_nuevo').required = nuevo;
+          }
+          sel.addEventListener('change', sync); sync();
+        })();
+        </script>
       </form>
     </div>
   </div>

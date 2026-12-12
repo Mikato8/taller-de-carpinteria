@@ -68,7 +68,7 @@
       <p class="sec-sub">Cada oficio tiene su directorio. Los que faltan los pide la comunidad y se agregan cuando podemos verificarlos.</p>
     </div>
     <div class="oficios-grid">
-      <?php foreach ($oficios as $i => $oficio): ?>
+      <?php foreach (array_slice($oficios, 0, 12) as $i => $oficio): ?>
         <a class="oficio" href="/oficios/<?= e($oficio['slug']) ?>">
           <span class="n"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
           <h3><?= e($oficio['nombre']) ?></h3>
@@ -77,6 +77,7 @@
         </a>
       <?php endforeach; ?>
     </div>
+    <p style="margin-top:20px"><a class="btn" href="/oficios">Ver los <?= count($oficios) ?> oficios</a></p>
   </div>
 </section>
 

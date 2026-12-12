@@ -37,7 +37,10 @@ CREATE TABLE IF NOT EXISTS directorio.oficios (
     descripcion VARCHAR(240) NOT NULL DEFAULT '',
     icono       VARCHAR(20) NOT NULL DEFAULT '',
     orden       SMALLINT NOT NULL DEFAULT 0,
-    activo      BOOLEAN NOT NULL DEFAULT true
+    activo      BOOLEAN NOT NULL DEFAULT true,
+    categoria   VARCHAR(30) NOT NULL DEFAULT 'tecnico',
+    propuesto   BOOLEAN NOT NULL DEFAULT false,
+    creado_en   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS directorio.talleres (

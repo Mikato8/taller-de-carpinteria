@@ -118,3 +118,37 @@ if (!function_exists('nivel_verificacion')) {
         };
     }
 }
+
+if (!function_exists('categorias_oficio')) {
+    /** @return array<string,array{0:string,1:string}> */
+    function categorias_oficio(): array
+    {
+        return [
+            'tecnico' => ['Técnicos, reparación y construcción', 'Obra, instalaciones, mantenimiento y reparaciones'],
+            'servicios' => ['Servicios y comercio', 'Atención, alimentos, cuidado y reparto'],
+            'campo' => ['Campo y rural', 'Producción, cultivo y labores del rancho'],
+            'urbano' => ['Urbanos y de calle', 'Oficios del día a día en la ciudad'],
+            'artesanal' => ['Artesanales y tradicionales', 'Técnicas heredadas y trabajo hecho a mano'],
+        ];
+    }
+}
+
+if (!function_exists('etiqueta_categoria')) {
+    function etiqueta_categoria(?string $clave): string
+    {
+        $cats = categorias_oficio();
+        return $cats[$clave][0] ?? 'Otros oficios';
+    }
+}
+
+if (!function_exists('agrupar_oficios')) {
+    /** @param array<int,array<string,mixed>> $oficios @return array<string,array<int,array<string,mixed>>> */
+    function agrupar_oficios(array $oficios): array
+    {
+        $grupos = [];
+        foreach ($oficios as $oficio) {
+            $grupos[(string) ($oficio['categoria'] ?? 'tecnico')][] = $oficio;
+        }
+        return $grupos;
+    }
+}

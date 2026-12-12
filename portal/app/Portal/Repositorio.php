@@ -4,21 +4,75 @@ declare(strict_types=1);
 namespace TallerAbierto\Portal;
 
 use TallerAbierto\Core\Db;
+use TallerAbierto\Core\Texto;
 
 final class Repositorio
 {
     /** @return array<int,array<string,mixed>> */
-    public function oficios(): array
+    public function oficios(?string $categoria = null): array
+    {
+        $sql = "SELECT o.id, o.slug, o.nombre, o.descripcion, o.categoria, o.propuesto,
+                       COUNT(t.id) FILTER (WHERE t.estado = 'publicado') AS talleres
+                FROM directorio.oficios o
+                LEFT JOIN directorio.talleres t ON t.oficio_id = o.id
+                WHERE o.activo";
+        $params = [];
+        if ($categoria !== null && $categoria !== '') {
+            $sql .= ' AND o.categoria = :categoria';
+            $params['categoria'] = $categoria;
+        }
+        $sql .= ' GROUP BY o.id ORDER BY o.orden, o.nombre';
+        return Db::todos($sql, $params);
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function oficiosAdmin(): array
     {
         return Db::todos(
-            "SELECT o.id, o.slug, o.nombre, o.descripcion,
-                    COUNT(t.id) FILTER (WHERE t.estado = 'publicado') AS talleres
+            "SELECT o.*, COUNT(t.id) FILTER (WHERE t.estado = 'publicado') AS talleres,
+                    COUNT(t.id) AS total_talleres
              FROM directorio.oficios o
              LEFT JOIN directorio.talleres t ON t.oficio_id = o.id
-             WHERE o.activo
              GROUP BY o.id
-             ORDER BY o.orden, o.nombre"
+             ORDER BY o.propuesto DESC, o.activo DESC, o.categoria, o.nombre"
         );
+    }
+
+    public function contarOficiosPendientes(): int
+    {
+        $fila = Db::uno("SELECT COUNT(*) AS n FROM directorio.oficios WHERE NOT activo OR propuesto");
+        return (int) ($fila['n'] ?? 0);
+    }
+
+    public function activarOficio(int $id, bool $activo): void
+    {
+        Db::ejecutar('UPDATE directorio.oficios SET activo = :activo, propuesto = false WHERE id = :id', ['activo' => $activo ? 'true' : 'false', 'id' => $id]);
+    }
+
+    /** @return array{id:int,slug:string,activo:bool} */
+    public function crearOficio(string $nombre, string $categoria, string $descripcion = ''): array
+    {
+        $existente = Db::uno(
+            'SELECT id, slug, activo FROM directorio.oficios WHERE lower(nombre) = lower(:nombre) LIMIT 1',
+            ['nombre' => $nombre]
+        );
+        if ($existente !== null) {
+            return ['id' => (int) $existente['id'], 'slug' => (string) $existente['slug'], 'activo' => (bool) $existente['activo']];
+        }
+        $base = Texto::slug($nombre);
+        $slug = $base;
+        $n = 2;
+        while (Db::uno('SELECT 1 FROM directorio.oficios WHERE slug = :slug', ['slug' => $slug]) !== null) {
+            $slug = $base . '-' . $n++;
+        }
+        $max = Db::uno('SELECT COALESCE(MAX(orden), 0) AS n FROM directorio.oficios');
+        $orden = (int) ($max['n'] ?? 0) + 1;
+        $id = Db::insertar(
+            "INSERT INTO directorio.oficios (slug, nombre, descripcion, categoria, icono, orden, activo, propuesto)
+             VALUES (:slug, :nombre, :descripcion, :categoria, '', :orden, false, true)",
+            ['slug' => $slug, 'nombre' => $nombre, 'descripcion' => $descripcion, 'categoria' => $categoria, 'orden' => $orden]
+        );
+        return ['id' => $id, 'slug' => $slug, 'activo' => false];
     }
 
     /** @return array<int,array<string,mixed>> */
@@ -253,7 +307,12 @@ final class Repositorio
     /** @return array<int,string> */
     public function oficiosSitemap(): array
     {
-        return array_column(Db::todos("SELECT slug FROM directorio.oficios WHERE activo ORDER BY orden"), 'slug');
+        return array_column(Db::todos(
+            "SELECT o.slug FROM directorio.oficios o
+             WHERE o.activo
+               AND EXISTS (SELECT 1 FROM directorio.talleres t WHERE t.oficio_id = o.id AND t.estado = 'publicado')
+             ORDER BY o.orden"
+        ), 'slug');
     }
 
     /** @return array<int,array<string,mixed>> */
@@ -411,6 +470,15 @@ final class Repositorio
              JOIN directorio.oficios o ON o.id = t.oficio_id
              WHERE t.id = :id LIMIT 1",
             ['id' => $id]
+        );
+    }
+
+    public function activarOficioDeTaller(int $tallerId): void
+    {
+        Db::ejecutar(
+            "UPDATE directorio.oficios SET activo = true, propuesto = false
+             WHERE id = (SELECT oficio_id FROM directorio.talleres WHERE id = :id)",
+            ['id' => $tallerId]
         );
     }
 }

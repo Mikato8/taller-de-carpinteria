@@ -11,7 +11,9 @@ final class Vista
         $datos['ruta'] = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
         $layout = $datos['layout'] ?? 'layout';
         unset($datos['layout']);
-        extract($datos, EXTR_SKIP);
+        $parametros = $datos;
+        unset($datos);
+        extract($parametros, EXTR_SKIP);
         ob_start();
         require dirname(__DIR__, 2) . '/views/' . $plantilla . '.php';
         $contenido = (string) ob_get_clean();
