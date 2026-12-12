@@ -68,7 +68,7 @@ En el servidor, `/srv/tallerabierto/app/.env` es un enlace a `/srv/tallerabierto
 
 ## Correo
 
-Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; copia al taller si tiene correo). Variables: `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_ADMIN`. El dominio `tallerabierto.mx` está verificado en Resend y el remitente es `TallerAbierto <avisos@tallerabierto.mx>`.
+Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; copia al taller si tiene correo). Variables: `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_REPLY_TO`, `MAIL_ADMIN`. El dominio `tallerabierto.mx` está verificado en Resend; el remitente y reply-to público es `TallerAbierto <informes@tallerabierto.mx>`.
 
 ## SEO
 

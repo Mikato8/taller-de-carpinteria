@@ -15,7 +15,7 @@
     <p>Empezamos en Guadalajara y estamos abiertos a todo México. Verificamos a los primeros maestros uno a uno y sumamos ciudades conforme llegan perfiles. Si tienes un oficio, <a href="/publicar">publica tu perfil</a> desde tu ciudad; si buscas a alguien, <a href="/buscar">empieza aquí</a>.</p>
 
     <h2>Contacto</h2>
-    <p>Escríbenos a <a href="mailto:mvz.armando@gmail.com">mvz.armando@gmail.com</a>. Respondemos en 48 horas hábiles. Para reportar un perfil, incluye el enlace y el motivo.</p>
+    <p>Escríbenos a <a href="mailto:informes@tallerabierto.mx">informes@tallerabierto.mx</a>. Respondemos en 48 horas hábiles. Para reportar un perfil, incluye el enlace y el motivo.</p>
 
     <p class="nota">TallerAbierto.mx · Guadalajara, Jalisco, México · 2026</p>
   </div>

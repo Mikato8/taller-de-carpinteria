@@ -62,7 +62,7 @@ LOCAL_LLM_MODEL=llama3.2:3b
 
 ## IA gratis por API key
 
-`/ia/proveedores` está reservado al **administrador** (`mvz.armando@gmail.com`) y permite guardar claves cifradas de proveedores con nivel gratuito (Gemini, Groq y OpenRouter) y conectar cualquier API **OpenAI-compatible personalizada** desde listas como [awesome-free-llm-apis](https://github.com/mnfst/awesome-free-llm-apis) o [free-ai-apis](https://github.com/OuterSpacee/free-ai-apis). Se usan **solo para reforzar el razonamiento**: supuestos, riesgos y comprobaciones; nunca cambian medidas, piezas ni costos. Requiere `APP_KEY` válida en el entorno.
+`/ia/proveedores` está reservado al **administrador** (`informes@tallerabierto.mx`) y permite guardar claves cifradas de proveedores con nivel gratuito (Gemini, Groq y OpenRouter) y conectar cualquier API **OpenAI-compatible personalizada** desde listas como [awesome-free-llm-apis](https://github.com/mnfst/awesome-free-llm-apis) o [free-ai-apis](https://github.com/OuterSpacee/free-ai-apis). Se usan **solo para reforzar el razonamiento**: supuestos, riesgos y comprobaciones; nunca cambian medidas, piezas ni costos. Requiere `APP_KEY` válida en el entorno.
 
 ### Visión local
 

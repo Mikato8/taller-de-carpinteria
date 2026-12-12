@@ -73,7 +73,7 @@ $esDemo = !empty($taller['es_demo']);
           <p class="p-ayuda">Para subir de nivel, escríbenos con tu INE, comprobante de domicilio y dos referencias. No se publican.</p>
         <?php endif; ?>
       <?php endif; ?>
-      <a class="btn" href="mailto:mvz.armando@gmail.com?subject=Verificaci%C3%B3n%20de%20mi%20perfil">Enviar documentos</a>
+      <a class="btn" href="mailto:informes@tallerabierto.mx?subject=Verificaci%C3%B3n%20de%20mi%20perfil">Enviar documentos</a>
     </section>
 
     <section class="p-card" style="margin-top:14px">

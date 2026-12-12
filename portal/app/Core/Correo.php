@@ -24,12 +24,17 @@ final class Correo
         if (!$llave || !filter_var($destino, FILTER_VALIDATE_EMAIL)) {
             return false;
         }
-        $payload = json_encode([
+        $datos = [
             'from' => $remitente,
             'to' => [$destino],
             'subject' => $asunto,
             'html' => $html,
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        ];
+        $replyTo = Env::get('MAIL_REPLY_TO');
+        if ($replyTo && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+            $datos['reply_to'] = $replyTo;
+        }
+        $payload = json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $ch = curl_init('https://api.resend.com/emails');
         curl_setopt_array($ch, [
             CURLOPT_POST => true,
@@ -53,7 +58,7 @@ final class Correo
 
     public static function admin(): ?string
     {
-        return Env::get('MAIL_ADMIN', 'mvz.armando@gmail.com');
+        return Env::get('MAIL_ADMIN', 'informes@tallerabierto.mx');
     }
 
     /** Aviso al admin cuando entra una solicitud de alta. */

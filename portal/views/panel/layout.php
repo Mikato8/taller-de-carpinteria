@@ -56,7 +56,7 @@ $nivel = (int) ($taller['ver_nivel'] ?? 0);
     <div class="panel-ayuda">
       <b>¿Necesitas ayuda?</b>
       <p>Escríbenos y te apoyamos con tu verificación o con una solicitud.</p>
-      <a href="mailto:mvz.armando@gmail.com">mvz.armando@gmail.com</a>
+      <a href="mailto:informes@tallerabierto.mx">informes@tallerabierto.mx</a>
     </div>
   </aside>
 

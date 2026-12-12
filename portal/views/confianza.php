@@ -43,6 +43,6 @@
     <p>Escríbenos con el detalle: perfil, fecha, acuerdo y evidencia. Documentamos el caso, contactamos a ambas partes y, si hay indicios de fraude, retiramos el perfil. No podemos devolverte dinero, pero sí dejar registro y evitar que le pase a alguien más.</p>
 
     <h2>Reportar un perfil</h2>
-    <p>Escríbenos a <a href="mailto:mvz.armando@gmail.com">mvz.armando@gmail.com</a> con el enlace del perfil y el motivo. Respondemos en 48 horas hábiles.</p>
+    <p>Escríbenos a <a href="mailto:informes@tallerabierto.mx">informes@tallerabierto.mx</a> con el enlace del perfil y el motivo. Respondemos en 48 horas hábiles.</p>
   </div>
 </section>

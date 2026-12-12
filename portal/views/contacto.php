@@ -7,7 +7,7 @@
 
     <div class="destacado">
       <h2 style="margin-top:0">Correo</h2>
-      <p style="font-size:20px"><a href="mailto:mvz.armando@gmail.com">mvz.armando@gmail.com</a></p>
+      <p style="font-size:20px"><a href="mailto:informes@tallerabierto.mx">informes@tallerabierto.mx</a></p>
       <p>Si reportas un perfil, incluye el enlace, la fecha del trabajo y qué pasó. Si eres maestro y quieres verificarte, dinos tu oficio, colonia y WhatsApp.</p>
     </div>
 

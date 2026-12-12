@@ -6,7 +6,7 @@
     <p class="nota">Última actualización: diciembre de 2026</p>
 
     <h2>Quién es el responsable</h2>
-    <p>TallerAbierto.mx, con domicilio en Guadalajara, Jalisco, México. Contacto: <a href="mailto:mvz.armando@gmail.com">mvz.armando@gmail.com</a>.</p>
+    <p>TallerAbierto.mx, con domicilio en Guadalajara, Jalisco, México. Contacto: <a href="mailto:informes@tallerabierto.mx">informes@tallerabierto.mx</a>.</p>
 
     <h2>Qué datos recabamos</h2>
     <ul>
@@ -28,7 +28,7 @@
     <p>Los datos de contacto se comparten únicamente con el maestro al que decides escribir. Usamos proveedores de infraestructura (hosting, base de datos, correo y CDN) que procesan datos por cuenta nuestra. No vendemos datos personales.</p>
 
     <h2>Tus derechos</h2>
-    <p>Puedes solicitar acceso, rectificación, cancelación u oposición (ARCO) escribiendo a <a href="mailto:mvz.armando@gmail.com">mvz.armando@gmail.com</a>. Respondemos en un máximo de 20 días hábiles. También puedes solicitar la baja de tu perfil en cualquier momento.</p>
+    <p>Puedes solicitar acceso, rectificación, cancelación u oposición (ARCO) escribiendo a <a href="mailto:informes@tallerabierto.mx">informes@tallerabierto.mx</a>. Respondemos en un máximo de 20 días hábiles. También puedes solicitar la baja de tu perfil en cualquier momento.</p>
 
     <h2>Cookies</h2>
     <p>Usamos una cookie de sesión para el panel y la seguridad de los formularios. No usamos cookies publicitarias ni de seguimiento de terceros.</p>

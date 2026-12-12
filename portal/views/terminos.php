@@ -41,6 +41,6 @@
     <p>Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Cualquier controversia se someterá a los tribunales de Guadalajara, Jalisco.</p>
 
     <h2>Contacto</h2>
-    <p><a href="mailto:mvz.armando@gmail.com">mvz.armando@gmail.com</a></p>
+    <p><a href="mailto:informes@tallerabierto.mx">informes@tallerabierto.mx</a></p>
   </div>
 </section>

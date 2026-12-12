@@ -31,6 +31,6 @@ foreach ($creditos as $c) {
       </ul>
     <?php endforeach; ?>
 
-    <p class="nota">Si eres autor de una foto y quieres que la retiremos, escríbenos a <a href="mailto:mvz.armando@gmail.com">mvz.armando@gmail.com</a>.</p>
+    <p class="nota">Si eres autor de una foto y quieres que la retiremos, escríbenos a <a href="mailto:informes@tallerabierto.mx">informes@tallerabierto.mx</a>.</p>
   </div>
 </section>
