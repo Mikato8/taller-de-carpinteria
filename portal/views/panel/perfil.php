@@ -37,6 +37,11 @@ $correoOk = !empty($taller['correo_verificado_en']);
       <span class="ayuda">JPG, PNG o WebP, máximo 8 MB. Reemplaza la foto actual.</span>
     </div>
     <div class="campo">
+      <label for="logo">Cambiar logo (opcional)</label>
+      <input id="logo" name="logo" type="file" accept="image/png,image/webp,image/jpeg">
+      <span class="ayuda">PNG con fondo transparente. Se muestra en tu ficha pública.</span>
+    </div>
+    <div class="campo">
       <label for="whatsapp">WhatsApp</label>
       <input id="whatsapp" name="whatsapp" value="<?= e((string) ($taller['whatsapp'] ?? '')) ?>" inputmode="tel" maxlength="15" placeholder="3312345678">
     </div>
@@ -86,6 +91,7 @@ $correoOk = !empty($taller['correo_verificado_en']);
       <div class="p-card-head"><h2>Foto y galería</h2></div>
       <p class="p-ayuda">La foto de portada y las fotos de trabajos se cargan manualmente durante la verificación. Escríbenos para actualizarlas.</p>
       <?php if (!empty($taller['foto'])): ?><img style="width:100%;border:1.5px solid var(--linea);margin-top:10px" src="<?= e(foto_url($taller['foto']) ?? '') ?>" alt="Foto actual de <?= e($taller['nombre']) ?>"><?php endif; ?>
+      <?php if (!empty($taller['logo'])): ?><p class="p-ayuda" style="margin-top:12px">Logo actual:</p><img style="max-width:140px;max-height:140px;border:1px solid var(--linea);background:var(--papel);padding:6px" src="<?= e(foto_url($taller['logo']) ?? '') ?>" alt="Logo actual de <?= e($taller['nombre']) ?>"><?php endif; ?>
     </section>
   </aside>
 </div>

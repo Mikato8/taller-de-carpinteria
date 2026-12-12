@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS directorio.talleres (
     es_demo                BOOLEAN NOT NULL DEFAULT false,
     responsable            VARCHAR(120),
     foto                   VARCHAR(200),
+    logo                   VARCHAR(200),
     galeria                JSONB NOT NULL DEFAULT '[]'::jsonb,
     anos_experiencia       SMALLINT,
     trabajos               INTEGER,

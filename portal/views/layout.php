@@ -103,6 +103,7 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
           <li><a href="/confianza">Confianza y verificación</a></li>
           <li><a href="/sobre">Sobre TallerAbierto</a></li>
           <li><a href="/contacto">Contacto</a></li>
+          <li><a href="/apoya">Apoya la campaña</a></li>
           <li><a href="/panel/entrar">Entrar a mi panel</a></li>
           <li><a href="/salud">Estado del servicio</a></li>
         </ul>

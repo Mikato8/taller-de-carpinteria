@@ -59,6 +59,11 @@
           </div>
         </div>
         <div class="campo">
+          <label for="logo">Logo (opcional)</label>
+          <input id="logo" name="logo" type="file" accept="image/png,image/webp,image/jpeg" aria-describedby="logo-ayuda">
+          <span class="ayuda" id="logo-ayuda">Si tienes logo, súbelo en PNG con fondo transparente. Se muestra en tu ficha.</span>
+        </div>
+        <div class="campo">
           <label for="oficio_id">Oficio</label>
           <select id="oficio_id" name="oficio_id" required>
             <option value="">Elige tu oficio</option>

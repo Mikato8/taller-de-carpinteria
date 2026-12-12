@@ -116,6 +116,12 @@ Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; c
 
 - `/publicar` incluye un campo `foto` con `accept="image/*"`: en celular abre cámara o galería.
 - Validación: JPG/PNG/WebP, máximo 8 MB, mínimo 120×120, sin SVG.
-- Se re-codifica a JPEG (máx. 1600 px, calidad 84) y se guarda en `public/uploads/talleres/{id}.jpg`; no se guarda el original ni metadatos.
+- La portada se recorta al centro a **16:10** (1600×1000), se re-codifica a JPEG (calidad 84) y se guarda en `public/uploads/talleres/{id}.jpg`; no se guarda el original ni metadatos.
+- Logo opcional: PNG/WebP/JPG, se ajusta a un lienzo transparente de 600×600 y se guarda en `public/uploads/logos/{id}.png`. Se muestra en la ficha.
 - `public/uploads` está fuera de git y **debe excluirse del rsync**; en el VPS pertenece a `www-data` con permisos 775.
-- El panel permite cambiar la foto en `/panel/perfil`.
+- El panel permite cambiar foto y logo en `/panel/perfil`.
+
+## Campaña
+
+- `/apoya` explica en qué se usa el apoyo y enlaza a `https://gofund.me/f1666dc84`.
+- El enlace también está en el footer y en el CTA de la home.

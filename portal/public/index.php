@@ -131,7 +131,7 @@ try {
         header('Content-Type: application/xml; charset=utf-8');
         $base = 'https://tallerabierto.mx';
         $urls = [['loc' => $base . '/', 'lastmod' => date('Y-m-d')]];
-        foreach (['/oficios', '/publicar', '/como-funciona', '/confianza', '/sobre', '/contacto', '/terminos', '/aviso-de-privacidad', '/creditos'] as $fija) {
+        foreach (['/oficios', '/publicar', '/como-funciona', '/confianza', '/sobre', '/contacto', '/apoya', '/terminos', '/aviso-de-privacidad', '/creditos'] as $fija) {
             $urls[] = ['loc' => $base . $fija, 'lastmod' => date('Y-m-d')];
         }
         foreach ($repo->oficiosSitemap() as $slug) {
@@ -447,9 +447,13 @@ try {
         if (soloTexto($_POST['sitio_web'] ?? '', 10) !== '') {
             $errores[] = 'No pudimos validar el formulario.';
         }
-        $fotoError = isset($_FILES['foto']) ? Foto::validar($_FILES['foto']) : null;
+        $fotoError = isset($_FILES['foto']) ? Foto::validar($_FILES['foto'], 200) : null;
         if ($fotoError !== null) {
             $errores[] = $fotoError;
+        }
+        $logoError = isset($_FILES['logo']) ? Foto::validar($_FILES['logo'], 64) : null;
+        if ($logoError !== null) {
+            $errores[] = 'Logo: ' . $logoError;
         }
         if ($errores !== []) {
             Vista::render('publicar', [
@@ -470,12 +474,19 @@ try {
         $tallerNuevo = $repo->porSlug($creado['slug']);
         $correoEnviado = false;
         if ($tallerNuevo !== null) {
-            $foto = Foto::guardar($_FILES['foto'] ?? [], 'uploads/talleres', (string) $tallerNuevo['id']);
+            $foto = Foto::guardarPortada($_FILES['foto'] ?? [], 'uploads/talleres', (string) $tallerNuevo['id']);
             if ($foto['ok'] && $foto['ruta'] !== null) {
                 $repo->actualizarFoto((int) $tallerNuevo['id'], $foto['ruta']);
                 $tallerNuevo['foto'] = $foto['ruta'];
             } elseif ($foto['error'] !== null) {
                 Sesion::flash('error', 'La foto no se pudo guardar: ' . $foto['error'] . ' Puedes intentarlo de nuevo desde tu panel.');
+            }
+            $logo = Foto::guardarLogo($_FILES['logo'] ?? [], 'uploads/logos', (string) $tallerNuevo['id']);
+            if ($logo['ok'] && $logo['ruta'] !== null) {
+                $repo->actualizarLogo((int) $tallerNuevo['id'], $logo['ruta']);
+                $tallerNuevo['logo'] = $logo['ruta'];
+            } elseif ($logo['error'] !== null) {
+                Sesion::flash('error', 'El logo no se pudo guardar: ' . $logo['error'] . ' Puedes intentarlo de nuevo desde tu panel.');
             }
             $token = $repo->crearTokenVerificacion((int) $tallerNuevo['id']);
             $enlace = canonical_url('/verificar/' . $token);
@@ -527,6 +538,7 @@ try {
         '/aviso-de-privacidad' => ['aviso-de-privacidad', 'Aviso de privacidad · TallerAbierto', 'Qué datos recabamos y cómo ejercer tus derechos ARCO.'],
         '/terminos' => ['terminos', 'Términos de uso · TallerAbierto', 'Reglas del directorio, verificación y límites de responsabilidad.'],
         '/creditos' => ['creditos', 'Créditos de fotos y mapas · TallerAbierto', 'Licencias de las fotos de oficios y datos de OpenStreetMap.'],
+        '/apoya' => ['apoya', 'Apoya la campaña · TallerAbierto', 'Ayúdanos a mantener el directorio de oficios y verificar a los primeros maestros.'],
     ];
     if (isset($paginas[$ruta]) && $metodo === 'GET') {
         [$plantilla, $titulo, $descripcion] = $paginas[$ruta];
@@ -682,18 +694,28 @@ try {
             if (mb_strlen($datos['responsable']) < 3) $errores[] = 'Escribe tu nombre.';
             if (strlen((string) $datos['whatsapp']) < 10) $errores[] = 'Escribe un WhatsApp de 10 dígitos.';
             if ($datos['colonia'] === '') $errores[] = 'Escribe tu colonia.';
-            $fotoError = isset($_FILES['foto']) ? Foto::validar($_FILES['foto']) : null;
+            $fotoError = isset($_FILES['foto']) ? Foto::validar($_FILES['foto'], 200) : null;
             if ($fotoError !== null) {
                 $errores[] = $fotoError;
             }
+            $logoError = isset($_FILES['logo']) ? Foto::validar($_FILES['logo'], 64) : null;
+            if ($logoError !== null) {
+                $errores[] = 'Logo: ' . $logoError;
+            }
             if ($errores === []) {
-                $foto = Foto::guardar($_FILES['foto'] ?? [], 'uploads/talleres', (string) $taller['id']);
+                $foto = Foto::guardarPortada($_FILES['foto'] ?? [], 'uploads/talleres', (string) $taller['id']);
                 if ($foto['error'] !== null) {
                     $errores[] = 'La foto no se pudo guardar: ' . $foto['error'];
                 }
                 if ($errores === []) {
                     if ($foto['ok'] && $foto['ruta'] !== null) {
                         $repo->actualizarFoto((int) $taller['id'], $foto['ruta']);
+                    }
+                    $logo = Foto::guardarLogo($_FILES['logo'] ?? [], 'uploads/logos', (string) $taller['id']);
+                    if ($logo['error'] !== null) {
+                        $errores[] = 'El logo no se pudo guardar: ' . $logo['error'];
+                    } elseif ($logo['ok'] && $logo['ruta'] !== null) {
+                        $repo->actualizarLogo((int) $taller['id'], $logo['ruta']);
                     }
                     $repo->actualizarPerfil((int) $taller['id'], $datos);
                     Sesion::flash('exito', 'Perfil actualizado.');

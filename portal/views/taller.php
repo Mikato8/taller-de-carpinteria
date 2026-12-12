@@ -38,6 +38,9 @@ $galeria = is_array($galeria) ? array_values(array_filter(array_map('foto_url', 
             <p class="rol"><?= e($taller['oficio']) ?> · <?= e($taller['nombre']) ?></p>
             <p class="lugar"><?= e($taller['colonia']) ?>, <?= e($taller['municipio']) ?>, <?= e($taller['estado_geo']) ?></p>
           </div>
+          <?php if (!empty($taller['logo'])): ?>
+            <div class="logo-taller"><img src="<?= e(foto_url($taller['logo']) ?? '') ?>" alt="Logo de <?= e($taller['nombre']) ?>"></div>
+          <?php endif; ?>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">

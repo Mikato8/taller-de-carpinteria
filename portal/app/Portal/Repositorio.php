@@ -566,4 +566,9 @@ final class Repositorio
     {
         Db::ejecutar('UPDATE directorio.talleres SET foto = :foto WHERE id = :id', ['foto' => $ruta, 'id' => $tallerId]);
     }
+
+    public function actualizarLogo(int $tallerId, string $ruta): void
+    {
+        Db::ejecutar('UPDATE directorio.talleres SET logo = :logo WHERE id = :id', ['logo' => $ruta, 'id' => $tallerId]);
+    }
 }

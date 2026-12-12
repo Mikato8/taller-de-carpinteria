@@ -155,6 +155,7 @@
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <a class="btn solid big" href="/publicar">Publicar mi perfil</a>
       <a class="btn big" href="https://wa.me/?text=<?= rawurlencode('Encontré TallerAbierto.mx, el directorio de oficios de México. Maestros con verificación por niveles y contacto directo: https://tallerabierto.mx') ?>" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+      <a class="btn big" href="/apoya">Apoyar la campaña</a>
     </div>
   </div>
 </section>

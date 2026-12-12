@@ -42,6 +42,11 @@ final class Db
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
         $pdo->exec("SET client_encoding TO 'UTF8'");
+        try {
+            $pdo->exec('DEALLOCATE ALL');
+        } catch (\Throwable $e) {
+            // Si el pool no lo permite, seguimos: la consulta siguiente crea su plan.
+        }
         return self::$pdo = $pdo;
     }
 
