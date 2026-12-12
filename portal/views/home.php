@@ -39,13 +39,13 @@
       </div>
       <div class="trustline">
         <span class="stamp-mini">Oficio<br>revisado</span>
-        <span><b><?= (int) $total ?> maestros publicados</b> · cobertura nacional · base en Guadalajara</span>
+        <span><b><?= (int) $total ?> maestros publicados</b> · cobertura nacional · sumando ciudades</span>
       </div>
     </div>
     <aside class="mapa" aria-label="Mapa de maestros cerca de ti">
       <div id="mapa-home" class="mapa-mapa"></div>
       <div class="mapa-pie">
-        <span>Guadalajara (beta) · cobertura nacional</span>
+        <span>México · cobertura nacional</span>
         <span class="mapa-pie-nota">Mapa libre · OpenStreetMap</span>
       </div>
     </aside>

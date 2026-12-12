@@ -88,8 +88,8 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
         <h4>Cobertura</h4>
         <ul>
           <li><a href="/buscar">Todo México</a></li>
-          <li><a href="/buscar?colonia=Guadalajara">Guadalajara (beta)</a></li>
           <li><a href="/publicar">Publica desde tu ciudad</a></li>
+          <li><a href="/buscar?verificados=1">Solo maestros verificados</a></li>
         </ul>
       </div>
       <div>
