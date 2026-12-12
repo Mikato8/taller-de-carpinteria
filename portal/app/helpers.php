@@ -84,6 +84,9 @@ if (!function_exists('foto_url')) {
     {
         $ruta = trim((string) $ruta);
         if ($ruta === '') return null;
+        if (str_starts_with($ruta, 'uploads/')) {
+            return '/' . ltrim($ruta, '/');
+        }
         return '/assets/' . ltrim($ruta, '/');
     }
 }

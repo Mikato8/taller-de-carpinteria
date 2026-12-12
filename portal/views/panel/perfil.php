@@ -20,7 +20,7 @@ $correoOk = !empty($taller['correo_verificado_en']);
 <?php endif; ?>
 
 <div class="panel-grid">
-  <form class="p-card form" method="post" action="/panel/perfil">
+  <form class="p-card form" method="post" action="/panel/perfil" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
     <h2 style="margin-top:0">Datos públicos</h2>
     <div class="campo">
@@ -30,6 +30,11 @@ $correoOk = !empty($taller['correo_verificado_en']);
     <div class="campo">
       <label for="descripcion">Descripción de tu oficio</label>
       <textarea id="descripcion" name="descripcion" maxlength="1200" placeholder="Qué haces, cómo trabajas, qué incluye…"><?= e((string) $taller['descripcion']) ?></textarea>
+    </div>
+    <div class="campo">
+      <label for="foto">Cambiar foto de portada</label>
+      <input id="foto" name="foto" type="file" accept="image/*">
+      <span class="ayuda">JPG, PNG o WebP, máximo 8 MB. Reemplaza la foto actual.</span>
     </div>
     <div class="campo">
       <label for="whatsapp">WhatsApp</label>

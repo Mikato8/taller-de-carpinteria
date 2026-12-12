@@ -561,4 +561,9 @@ final class Repositorio
         );
         return $fila !== null;
     }
+
+    public function actualizarFoto(int $tallerId, string $ruta): void
+    {
+        Db::ejecutar('UPDATE directorio.talleres SET foto = :foto WHERE id = :id', ['foto' => $ruta, 'id' => $tallerId]);
+    }
 }

@@ -12,6 +12,9 @@ disenador/dist/
 # Artefactos generados
 public/uploads/*
 !public/uploads/.gitkeep
+portal/public/uploads/*
+!portal/public/uploads/.gitkeep
+!portal/public/uploads/talleres/.gitkeep
 storage/logs/*
 !storage/logs/.gitkeep
 

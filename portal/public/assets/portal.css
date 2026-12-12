@@ -491,3 +491,8 @@ section + section{border-top:1px solid var(--linea)}
 .paginacion span{color:var(--suave)}
 .filtros .btn{min-height:44px}
 @media (max-width:640px){.filtros .btn{min-height:48px;font-size:16px}}
+
+.campo input[type=file]{padding:10px;border:1.5px dashed var(--azul);background:var(--papel);font-size:14px;cursor:pointer}
+.foto-preview{display:flex;gap:12px;align-items:center;margin-top:10px;border:1px solid var(--linea);padding:8px;background:var(--papel)}
+.foto-preview img{width:160px;height:110px;object-fit:cover;border:1px solid var(--linea);display:block}
+.foto-preview span{font-family:var(--mono);font-size:10px;color:var(--suave);word-break:break-all}

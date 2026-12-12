@@ -4,6 +4,7 @@ declare(strict_types=1);
 use TallerAbierto\Core\Correo;
 use TallerAbierto\Core\Db;
 use TallerAbierto\Core\Env;
+use TallerAbierto\Core\Foto;
 use TallerAbierto\Core\Sesion;
 use TallerAbierto\Core\Texto;
 use TallerAbierto\Core\Vista;
@@ -446,6 +447,10 @@ try {
         if (soloTexto($_POST['sitio_web'] ?? '', 10) !== '') {
             $errores[] = 'No pudimos validar el formulario.';
         }
+        $fotoError = isset($_FILES['foto']) ? Foto::validar($_FILES['foto']) : null;
+        if ($fotoError !== null) {
+            $errores[] = $fotoError;
+        }
         if ($errores !== []) {
             Vista::render('publicar', [
                 'titulo' => 'Publica tu perfil · TallerAbierto',
@@ -465,6 +470,13 @@ try {
         $tallerNuevo = $repo->porSlug($creado['slug']);
         $correoEnviado = false;
         if ($tallerNuevo !== null) {
+            $foto = Foto::guardar($_FILES['foto'] ?? [], 'uploads/talleres', (string) $tallerNuevo['id']);
+            if ($foto['ok'] && $foto['ruta'] !== null) {
+                $repo->actualizarFoto((int) $tallerNuevo['id'], $foto['ruta']);
+                $tallerNuevo['foto'] = $foto['ruta'];
+            } elseif ($foto['error'] !== null) {
+                Sesion::flash('error', 'La foto no se pudo guardar: ' . $foto['error'] . ' Puedes intentarlo de nuevo desde tu panel.');
+            }
             $token = $repo->crearTokenVerificacion((int) $tallerNuevo['id']);
             $enlace = canonical_url('/verificar/' . $token);
             $correoEnviado = Correo::verificarCorreo($tallerNuevo, $enlace);
@@ -670,10 +682,23 @@ try {
             if (mb_strlen($datos['responsable']) < 3) $errores[] = 'Escribe tu nombre.';
             if (strlen((string) $datos['whatsapp']) < 10) $errores[] = 'Escribe un WhatsApp de 10 dígitos.';
             if ($datos['colonia'] === '') $errores[] = 'Escribe tu colonia.';
+            $fotoError = isset($_FILES['foto']) ? Foto::validar($_FILES['foto']) : null;
+            if ($fotoError !== null) {
+                $errores[] = $fotoError;
+            }
             if ($errores === []) {
-                $repo->actualizarPerfil((int) $taller['id'], $datos);
-                Sesion::flash('exito', 'Perfil actualizado.');
-                redirigir('/panel/perfil');
+                $foto = Foto::guardar($_FILES['foto'] ?? [], 'uploads/talleres', (string) $taller['id']);
+                if ($foto['error'] !== null) {
+                    $errores[] = 'La foto no se pudo guardar: ' . $foto['error'];
+                }
+                if ($errores === []) {
+                    if ($foto['ok'] && $foto['ruta'] !== null) {
+                        $repo->actualizarFoto((int) $taller['id'], $foto['ruta']);
+                    }
+                    $repo->actualizarPerfil((int) $taller['id'], $datos);
+                    Sesion::flash('exito', 'Perfil actualizado.');
+                    redirigir('/panel/perfil');
+                }
             }
             $taller = array_merge($taller, $datos, ['precio_desde_centavos' => $datos['precio']]);
         }

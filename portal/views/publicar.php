@@ -35,7 +35,7 @@
           <ul><?php foreach ($errores as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul>
         </div>
       <?php endif; ?>
-      <form class="form" method="post" action="/publicar">
+      <form class="form" method="post" action="/publicar" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
         <h2>Publica tu perfil</h2>
         <p class="sub">Tarda 2 minutos. Confirmas tu correo y tu perfil se activa automáticamente.</p>
@@ -48,6 +48,15 @@
           <label for="responsable">Tu nombre (la persona que responde)</label>
           <input id="responsable" name="responsable" autocomplete="name" required minlength="3" maxlength="120" value="<?= e((string) ($datos['responsable'] ?? '')) ?>" placeholder="Juan Ramírez">
           <span class="ayuda">Así aparecerá tu perfil: personas, no logos.</span>
+        </div>
+        <div class="campo">
+          <label for="foto">Foto de portada o logo</label>
+          <input id="foto" name="foto" type="file" accept="image/*" aria-describedby="foto-ayuda">
+          <span class="ayuda" id="foto-ayuda">Toma una foto de tu trabajo o sube tu logo. JPG, PNG o WebP, máximo 8 MB. Se usa como portada de tu perfil.</span>
+          <div class="foto-preview" id="foto-preview" hidden>
+            <img id="foto-preview-img" alt="Vista previa de tu foto">
+            <span id="foto-nombre"></span>
+          </div>
         </div>
         <div class="campo">
           <label for="oficio_id">Oficio</label>
@@ -106,6 +115,20 @@
         <p style="font-size:11.5px;color:var(--suave);margin-top:12px">Al enviar aceptas que te contactemos para verificar tu perfil. Puedes pedir la baja de tus datos cuando quieras.</p>
         <script>
         (function(){
+          var foto = document.getElementById('foto');
+          var prev = document.getElementById('foto-preview');
+          var img = document.getElementById('foto-preview-img');
+          var nom = document.getElementById('foto-nombre');
+          if (foto) {
+            foto.addEventListener('change', function(){
+              var f = foto.files && foto.files[0];
+              if (!f) { prev.hidden = true; return; }
+              if (!/^image\//.test(f.type)) { prev.hidden = true; return; }
+              img.src = URL.createObjectURL(f);
+              nom.textContent = f.name;
+              prev.hidden = false;
+            });
+          }
           var sel = document.getElementById('oficio_id');
           var campo = document.getElementById('campo-oficio-nuevo');
           var cat = document.getElementById('campo-categoria-nueva');

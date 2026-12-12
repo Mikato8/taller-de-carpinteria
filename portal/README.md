@@ -111,3 +111,11 @@ Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; c
 - El perfil queda con la etiqueta **“Correo verificado”**; la identidad/domicilio se revisan después por niveles (1–3).
 - `/panel/reenviar-verificacion` reenvía el enlace desde el panel.
 - Duplicados: se bloquea el mismo WhatsApp/correo en 24 h.
+
+## Foto de portada en el alta
+
+- `/publicar` incluye un campo `foto` con `accept="image/*"`: en celular abre cámara o galería.
+- Validación: JPG/PNG/WebP, máximo 8 MB, mínimo 120×120, sin SVG.
+- Se re-codifica a JPEG (máx. 1600 px, calidad 84) y se guarda en `public/uploads/talleres/{id}.jpg`; no se guarda el original ni metadatos.
+- `public/uploads` está fuera de git y **debe excluirse del rsync**; en el VPS pertenece a `www-data` con permisos 775.
+- El panel permite cambiar la foto en `/panel/perfil`.
