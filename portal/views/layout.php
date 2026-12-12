@@ -85,12 +85,11 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
         </ul>
       </div>
       <div>
-        <h4>Ciudades</h4>
+        <h4>Cobertura</h4>
         <ul>
-          <li><a href="/buscar?colonia=Guadalajara">Guadalajara</a></li>
-          <li><a href="/buscar?colonia=Zapopan">Zapopan</a></li>
-          <li><a href="/buscar?colonia=Tlaquepaque">Tlaquepaque</a></li>
-          <li><a href="/buscar?colonia=Tonalá">Tonalá</a></li>
+          <li><a href="/buscar">Todo México</a></li>
+          <li><a href="/buscar?colonia=Guadalajara">Guadalajara (beta)</a></li>
+          <li><a href="/publicar">Publica desde tu ciudad</a></li>
         </ul>
       </div>
       <div>

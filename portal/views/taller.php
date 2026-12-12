@@ -17,7 +17,7 @@ $galeria = is_array($galeria) ? array_values(array_filter(array_map('foto_url', 
 
     <?php if ($taller['es_demo']): ?>
       <div class="demo-banner">
-        <b>Perfil de ejemplo.</b> Estamos verificando a los primeros maestros de Guadalajara. Este perfil muestra cómo se verá uno real; todavía no tiene teléfono ni reseñas de clientes.
+        <b>Perfil de ejemplo.</b> Estamos verificando a los primeros maestros; cobertura inicial en Guadalajara. Este perfil muestra cómo se verá uno real; todavía no tiene teléfono ni reseñas de clientes.
       </div>
     <?php endif; ?>
 

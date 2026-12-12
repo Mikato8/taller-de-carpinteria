@@ -198,7 +198,7 @@ try {
         $resultados = $repo->buscar($q, $oficio, $colonia, $verificados);
         Vista::render('buscar', [
             'titulo' => 'Buscar talleres · TallerAbierto',
-            'descripcion' => 'Busca talleres verificados por oficio y colonia en Guadalajara.',
+            'descripcion' => 'Busca maestros verificados por oficio y colonia en todo México.',
             'oficios' => $repo->oficios(),
             'resultados' => $resultados,
             'q' => $q,
@@ -244,8 +244,8 @@ try {
             $lista[] = ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $base . '/taller/' . $t['slug'], 'name' => $t['nombre']];
         }
         Vista::render('oficio', [
-            'titulo' => $oficioActual['nombre'] . ' en Guadalajara · TallerAbierto',
-            'descripcion' => mb_substr((string) $oficioActual['descripcion'], 0, 150) . ' Talleres con precio desde y contacto directo en Guadalajara.',
+            'titulo' => $oficioActual['nombre'] . ' en México · TallerAbierto',
+            'descripcion' => mb_substr((string) $oficioActual['descripcion'], 0, 150) . ' Maestros con precio desde y contacto directo en México.',
             'oficio' => $oficioActual,
             'talleres' => $talleresOficio,
             'noindex' => $sinTalleres,
@@ -253,7 +253,7 @@ try {
             'jsonLd' => [
                 [
                     '@type' => 'CollectionPage',
-                    'name' => $oficioActual['nombre'] . ' en Guadalajara',
+                    'name' => $oficioActual['nombre'] . ' en México',
                     'description' => $oficioActual['descripcion'],
                     'url' => $base . '/oficios/' . $oficioActual['slug'],
                     'isPartOf' => ['@id' => $base . '/#website'],
@@ -382,7 +382,7 @@ try {
             'categoria_nueva' => soloTexto($_POST['categoria_nueva'] ?? 'tecnico', 30),
             'descripcion' => soloTexto($_POST['descripcion'] ?? '', 1200),
             'colonia' => soloTexto($_POST['colonia'] ?? '', 120),
-            'municipio' => soloTexto($_POST['municipio'] ?? 'Guadalajara', 120),
+            'municipio' => soloTexto($_POST['municipio'] ?? '', 120),
             'whatsapp' => preg_replace('/\D+/', '', (string) ($_POST['whatsapp'] ?? '')),
             'correo' => filter_var($_POST['correo'] ?? '', FILTER_VALIDATE_EMAIL) ?: '',
         ];
@@ -420,6 +420,9 @@ try {
         }
         if ($datos['colonia'] === '') {
             $errores[] = 'Escribe tu colonia.';
+        }
+        if ($datos['municipio'] === '') {
+            $errores[] = 'Escribe tu ciudad o municipio.';
         }
         if (strlen((string) $datos['whatsapp']) < 10) {
             $errores[] = 'Escribe un WhatsApp de 10 dígitos.';
@@ -467,7 +470,7 @@ try {
     $paginas = [
         '/como-funciona' => ['como-funciona', 'Cómo funciona · TallerAbierto', 'Busca, compara y contacta directo al maestro. Sin comisiones para quien busca.'],
         '/confianza' => ['confianza', 'Confianza y verificación · TallerAbierto', 'Qué revisamos, qué no y cómo verificamos identidad, domicilio y referencias.'],
-        '/sobre' => ['sobre', 'Sobre TallerAbierto', 'Un directorio para la gente que hace las cosas. Beta en Guadalajara.'],
+        '/sobre' => ['sobre', 'Sobre TallerAbierto', 'Un directorio para la gente que hace las cosas. Cobertura nacional desde Guadalajara.'],
         '/contacto' => ['contacto', 'Contacto · TallerAbierto', 'Escríbenos para dudas, reportes de perfiles o alianzas.'],
         '/aviso-de-privacidad' => ['aviso-de-privacidad', 'Aviso de privacidad · TallerAbierto', 'Qué datos recabamos y cómo ejercer tus derechos ARCO.'],
         '/terminos' => ['terminos', 'Términos de uso · TallerAbierto', 'Reglas del directorio, verificación y límites de responsabilidad.'],
@@ -604,7 +607,7 @@ try {
                 'descripcion' => soloTexto($_POST['descripcion'] ?? '', 1200),
                 'whatsapp' => preg_replace('/\D+/', '', (string) ($_POST['whatsapp'] ?? '')),
                 'colonia' => soloTexto($_POST['colonia'] ?? '', 120),
-                'municipio' => soloTexto($_POST['municipio'] ?? 'Guadalajara', 120),
+                'municipio' => soloTexto($_POST['municipio'] ?? '', 120),
                 'horario' => soloTexto($_POST['horario'] ?? '', 180),
                 'precio' => (int) round(((float) ($_POST['precio'] ?? 0)) * 100),
             ];

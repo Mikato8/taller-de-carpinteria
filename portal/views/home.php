@@ -7,7 +7,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="kicker">Directorio de oficios · Guadalajara</p>
+      <p class="kicker">Directorio de oficios · México</p>
       <h1>El oficio que buscas,<br><em>en la colonia donde vives.</em></h1>
       <p class="lead">Maestros herreros, carpinteros, electricistas y panaderos con identidad revisada, trabajos con foto y contacto directo. Sin comisiones para quien busca.</p>
       <form class="search" action="/buscar" method="get" role="search">
@@ -39,13 +39,13 @@
       </div>
       <div class="trustline">
         <span class="stamp-mini">Oficio<br>revisado</span>
-        <span><b><?= (int) $total ?> maestros publicados</b> · Guadalajara y zona metropolitana · contacto directo</span>
+        <span><b><?= (int) $total ?> maestros publicados</b> · cobertura nacional · base en Guadalajara</span>
       </div>
     </div>
     <aside class="mapa" aria-label="Mapa de maestros cerca de ti">
       <div id="mapa-home" class="mapa-mapa"></div>
       <div class="mapa-pie">
-        <span>Guadalajara · maestros cerca de ti</span>
+        <span>Guadalajara (beta) · cobertura nacional</span>
         <span class="mapa-pie-nota">Mapa libre · OpenStreetMap</span>
       </div>
     </aside>

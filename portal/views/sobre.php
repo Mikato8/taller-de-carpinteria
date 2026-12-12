@@ -12,7 +12,7 @@
     <p>Porque “servicios” suena a call center. Oficio suena a alguien que aprendió con las manos, que tiene taller, que responde por su trabajo. Herrería, carpintería, electricidad, panadería, plomería, albañilería, mecánica, aluminio. Eso es lo que queremos poner en el mapa.</p>
 
     <h2>Dónde estamos</h2>
-    <p>En beta en Guadalajara y zona metropolitana: Zapopan, Tlaquepaque y Tonalá. Estamos verificando a los primeros maestros uno a uno. Si tienes un oficio, <a href="/publicar">publica tu perfil</a>; si buscas a alguien, <a href="/buscar">empieza aquí</a>.</p>
+    <p>Empezamos en Guadalajara y estamos abiertos a todo México. Verificamos a los primeros maestros uno a uno y sumamos ciudades conforme llegan perfiles. Si tienes un oficio, <a href="/publicar">publica tu perfil</a> desde tu ciudad; si buscas a alguien, <a href="/buscar">empieza aquí</a>.</p>
 
     <h2>Contacto</h2>
     <p>Escríbenos a <a href="mailto:mvz.armando@gmail.com">mvz.armando@gmail.com</a>. Respondemos en 48 horas hábiles. Para reportar un perfil, incluye el enlace y el motivo.</p>

@@ -11,7 +11,7 @@
       <div>
         <p class="kicker">Para quien vive de su oficio</p>
         <h1>Si sabes hacerlo,<br><em>aquí está tu cliente.</em></h1>
-        <p class="desc">Publica tu perfil gratis. Te verificamos a mano (identidad y oficio) y te damos una ficha con precio desde, servicios y contacto. Sin comisión por aparecer.</p>
+        <p class="desc">Publica tu perfil gratis desde cualquier ciudad de México. Te verificamos a mano (identidad y oficio) y te damos una ficha con precio desde, servicios y contacto. Sin comisión por aparecer.</p>
         <div class="chips">
           <span>Gratis</span><a href="#form">Verificación a mano</a><a href="#form">Sin comisión</a>
         </div>
@@ -83,7 +83,7 @@
         </div>
         <div class="campo">
           <label for="municipio">Municipio</label>
-          <input id="municipio" name="municipio" maxlength="120" value="<?= e((string) ($datos['municipio'] ?? 'Guadalajara')) ?>">
+          <input id="municipio" name="municipio" required maxlength="120" value="<?= e((string) ($datos['municipio'] ?? '')) ?>" placeholder="Tu ciudad">
         </div>
         <div class="campo">
           <label for="whatsapp">WhatsApp (10 dígitos)</label>

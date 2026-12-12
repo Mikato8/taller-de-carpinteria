@@ -7,8 +7,8 @@
   <div class="wrap" style="display:block">
     <p class="miga"><a href="/">Inicio</a> / <?= e($oficio['nombre']) ?></p>
     <p class="kicker">Oficio</p>
-    <h1 style="font-size:clamp(38px,5vw,64px);margin:12px 0 14px"><?= e($oficio['nombre']) ?><br><em>en Guadalajara.</em></h1>
-    <p class="lead"><?= e($oficio['descripcion']) ?>. Maestros con precio desde, colonia y contacto directo. <?= (int) $oficio['talleres'] ?> perfiles publicados.</p>
+    <h1 style="font-size:clamp(38px,5vw,64px);margin:12px 0 14px"><?= e($oficio['nombre']) ?><br><em>en México.</em></h1>
+    <p class="lead"><?= e($oficio['descripcion']) ?>. Maestros con precio desde, colonia y contacto directo. Hoy con cobertura inicial en Guadalajara y sumando ciudades de todo México. <?= (int) $oficio['talleres'] ?> perfiles publicados.</p>
     <div class="chips">
       <span>Otros oficios</span>
       <?php foreach (array_slice($oficios, 0, 6) as $otro): ?>

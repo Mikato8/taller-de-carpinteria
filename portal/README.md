@@ -1,6 +1,6 @@
 # Portal TallerAbierto (MVP)
 
-Directorio de oficios de `tallerabierto.mx`. PHP 8.3 sin framework, Postgres (Neon), Caddy y PHP-FPM.
+Directorio nacional de oficios de `tallerabierto.mx` (cobertura inicial en Guadalajara). PHP 8.3 sin framework, Postgres (Neon), Caddy y PHP-FPM.
 
 ## Estructura
 
