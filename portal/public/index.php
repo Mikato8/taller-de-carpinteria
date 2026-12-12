@@ -225,6 +225,9 @@ try {
         if ($taller === null) {
             noEncontrado();
         }
+        if ($taller['es_demo']) {
+            header('X-Robots-Tag: noindex, nofollow');
+        }
         $base = 'https://tallerabierto.mx';
         $urlTaller = $base . '/taller/' . $taller['slug'];
         $tipos = [
@@ -269,6 +272,7 @@ try {
             'taller' => $taller,
             'servicios' => $repo->servicios((int) $taller['id']),
             'resenas' => $repo->resenas((int) $taller['id']),
+            'noindex' => (bool) $taller['es_demo'],
             'jsonLd' => [
                 $negocio,
                 ['@type' => 'BreadcrumbList', 'itemListElement' => [

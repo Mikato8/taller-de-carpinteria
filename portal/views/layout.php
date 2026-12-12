@@ -20,7 +20,7 @@ $error = Sesion::flash('error');
 <?php
 $esAdmin = str_starts_with((string) $ruta, '/admin');
 $esBusqueda = str_starts_with((string) $ruta, '/buscar');
-$robots = (seo_indexable() && !$esAdmin && !$esBusqueda) ? 'index, follow' : 'noindex, nofollow';
+$robots = (seo_indexable() && !$esAdmin && !$esBusqueda && empty($noindex)) ? 'index, follow' : 'noindex, nofollow';
 $canonical = canonical_url((string) $ruta);
 $baseUrl = rtrim((string) \TallerAbierto\Core\Env::get('APP_URL', 'https://tallerabierto.mx'), '/');
 $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
