@@ -3,6 +3,7 @@
 /** @var array<int,string> $errores */
 $nivel = (int) ($taller['ver_nivel'] ?? 0);
 $verif = nivel_verificacion($nivel);
+$esDemo = !empty($taller['es_demo']);
 ?>
 <div class="panel-cabecera">
   <div>
@@ -33,7 +34,7 @@ $verif = nivel_verificacion($nivel);
       <label for="whatsapp">WhatsApp</label>
       <input id="whatsapp" name="whatsapp" value="<?= e((string) ($taller['whatsapp'] ?? '')) ?>" inputmode="tel" maxlength="15" placeholder="3312345678">
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="p-dos">
       <div class="campo">
         <label for="colonia">Colonia</label>
         <input id="colonia" name="colonia" value="<?= e((string) $taller['colonia']) ?>" required maxlength="120">
@@ -57,15 +58,20 @@ $verif = nivel_verificacion($nivel);
   <aside>
     <section class="p-card">
       <div class="p-card-head"><h2>Verificación</h2></div>
-      <p class="p-verif-titulo"><?= e($verif['etiqueta']) ?></p>
-      <p class="p-verif-texto"><?= e($verif['detalle']) ?></p>
-      <ul class="p-check">
-        <li class="<?= $nivel >= 1 ? 'ok' : '' ?>">Identidad y teléfono</li>
-        <li class="<?= $nivel >= 2 ? 'ok' : '' ?>">Domicilio</li>
-        <li class="<?= $nivel >= 3 ? 'ok' : '' ?>">Dos referencias</li>
-      </ul>
-      <?php if ($nivel < 3): ?>
-        <p class="p-ayuda">Para subir de nivel, escríbenos con tu INE, comprobante de domicilio y dos referencias. No se publican.</p>
+      <?php if ($esDemo): ?>
+        <p class="p-verif-titulo">Perfil de ejemplo</p>
+        <p class="p-verif-texto">Este perfil muestra el formato, pero no está verificado ni tiene teléfono real. Cuando sea un maestro real, aquí verás su nivel y fecha de revisión.</p>
+      <?php else: ?>
+        <p class="p-verif-titulo"><?= e($verif['etiqueta']) ?></p>
+        <p class="p-verif-texto"><?= e($verif['detalle']) ?></p>
+        <ul class="p-check">
+          <li class="<?= $nivel >= 1 ? 'ok' : '' ?>">Identidad y teléfono</li>
+          <li class="<?= $nivel >= 2 ? 'ok' : '' ?>">Domicilio</li>
+          <li class="<?= $nivel >= 3 ? 'ok' : '' ?>">Dos referencias</li>
+        </ul>
+        <?php if ($nivel < 3): ?>
+          <p class="p-ayuda">Para subir de nivel, escríbenos con tu INE, comprobante de domicilio y dos referencias. No se publican.</p>
+        <?php endif; ?>
       <?php endif; ?>
       <a class="btn" href="mailto:mvz.armando@gmail.com?subject=Verificaci%C3%B3n%20de%20mi%20perfil">Enviar documentos</a>
     </section>

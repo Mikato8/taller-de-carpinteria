@@ -4,7 +4,7 @@
 .panel-top-in{max-width:1320px;margin:0 auto;padding:0 clamp(18px,3vw,32px);height:64px;display:flex;align-items:center;gap:18px}
 .panel-top .brand{font-size:21px}
 .panel-top-acciones{margin-left:auto;display:flex;align-items:center;gap:14px}
-.panel-top-acciones .btn{padding:8px 12px;font-size:13px}
+.panel-top-acciones .btn{padding:8px 12px;font-size:14px}
 .panel-salir{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);text-decoration:none}
 .panel-salir:hover{color:var(--barro-oscuro)}
 
@@ -116,3 +116,13 @@
 }
 
 .panel-verif.demo{background:var(--azul-claro);border-color:#BBD8F1;color:var(--barro-oscuro)}
+
+.p-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){
+  .panel-top-acciones .btn{min-height:44px}
+  .p-dos{grid-template-columns:1fr}
+  .p-respuesta-form textarea{font-size:16px;min-height:110px}
+  .p-respuesta-form .btn{min-height:44px;font-size:14px;padding:10px 14px}
+  .p-card .btn{min-height:44px}
+  .p-solicitud-pie .btn{min-height:44px;font-size:13px}
+}

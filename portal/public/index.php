@@ -195,12 +195,20 @@ try {
             header('Location: /oficios/' . urlencode($oficio), true, 301);
             exit;
         }
-        $resultados = $repo->buscar($q, $oficio, $colonia, $verificados);
+        $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+        $porPagina = 12;
+        $totalResultados = $repo->contarBusqueda($q, $oficio, $colonia, $verificados);
+        $paginas = max(1, (int) ceil($totalResultados / $porPagina));
+        $pagina = min($pagina, $paginas);
+        $resultados = $repo->buscar($q, $oficio, $colonia, $verificados, $porPagina, ($pagina - 1) * $porPagina);
         Vista::render('buscar', [
             'titulo' => 'Buscar talleres · TallerAbierto',
             'descripcion' => 'Busca maestros verificados por oficio y colonia en todo México.',
             'oficios' => $repo->oficios(),
             'resultados' => $resultados,
+            'total' => $totalResultados,
+            'pagina' => $pagina,
+            'paginas' => $paginas,
             'q' => $q,
             'oficio' => $oficio,
             'colonia' => $colonia,

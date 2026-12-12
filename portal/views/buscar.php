@@ -36,7 +36,7 @@
 
 <section class="resultados">
   <div class="wrap">
-    <p class="conteo"><?= count($resultados) ?> maestro<?= count($resultados) === 1 ? '' : 's' ?> encontrado<?= count($resultados) === 1 ? '' : 's' ?><?= $oficio !== '' ? ' · ' . e($oficio) : '' ?><?= $colonia !== '' ? ' · ' . e($colonia) : '' ?></p>
+    <p class="conteo"><?= (int) $total ?> maestro<?= $total === 1 ? '' : 's' ?> encontrado<?= $total === 1 ? '' : 's' ?><?= $oficio !== '' ? ' · ' . e($oficio) : '' ?><?= $colonia !== '' ? ' · ' . e($colonia) : '' ?></p>
     <?php if ($resultados === []): ?>
       <div class="vacio">
         <h3>Todavía no hay maestros con ese filtro.</h3>
@@ -49,6 +49,20 @@
           <?php require __DIR__ . '/parciales/maestro-card.php'; ?>
         <?php endforeach; ?>
       </div>
+      <?php if ($paginas > 1): ?>
+        <?php
+          $params = array_filter(['q' => $q, 'oficio' => $oficio, 'colonia' => $colonia, 'verificados' => $verificados ? '1' : ''], fn ($v) => $v !== '');
+        ?>
+        <nav class="paginacion" aria-label="Paginación de resultados">
+          <?php if ($pagina > 1): ?>
+            <a href="/buscar?<?= e(http_build_query($params + ['pagina' => $pagina - 1])) ?>">← Anterior</a>
+          <?php endif; ?>
+          <span>Página <?= (int) $pagina ?> de <?= (int) $paginas ?></span>
+          <?php if ($pagina < $paginas): ?>
+            <a href="/buscar?<?= e(http_build_query($params + ['pagina' => $pagina + 1])) ?>">Siguiente →</a>
+          <?php endif; ?>
+        </nav>
+      <?php endif; ?>
     <?php endif; ?>
   </div>
 </section>

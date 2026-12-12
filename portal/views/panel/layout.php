@@ -23,6 +23,7 @@ $nivel = (int) ($taller['ver_nivel'] ?? 0);
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%232F7FD1'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23FFFFFF' font-family='Georgia'>t</text></svg>">
 </head>
 <body class="panel-body">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="panel-top">
   <div class="panel-top-in">
     <a class="brand" href="/panel"><b>taller</b>abierto<span>panel</span></a>
@@ -59,7 +60,7 @@ $nivel = (int) ($taller['ver_nivel'] ?? 0);
     </div>
   </aside>
 
-  <main class="panel-main">
+  <main class="panel-main" id="contenido">
     <?php if ($exito): ?><div class="flash"><?= e($exito) ?></div><?php endif; ?>
     <?php if ($error): ?><div class="flash error"><?= e($error) ?></div><?php endif; ?>
     <?= $contenido ?>

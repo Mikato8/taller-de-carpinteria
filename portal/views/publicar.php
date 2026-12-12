@@ -30,7 +30,7 @@
 
     <div id="form" style="padding-top:20px">
       <?php if ($errores !== []): ?>
-        <div class="errores">
+        <div class="errores" role="alert">
           <strong>Revisa estos puntos:</strong>
           <ul><?php foreach ($errores as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul>
         </div>
@@ -46,7 +46,7 @@
         </div>
         <div class="campo">
           <label for="responsable">Tu nombre (la persona que responde)</label>
-          <input id="responsable" name="responsable" required minlength="3" maxlength="120" value="<?= e((string) ($datos['responsable'] ?? '')) ?>" placeholder="Juan Ramírez">
+          <input id="responsable" name="responsable" autocomplete="name" required minlength="3" maxlength="120" value="<?= e((string) ($datos['responsable'] ?? '')) ?>" placeholder="Juan Ramírez">
           <span class="ayuda">Así aparecerá tu perfil: personas, no logos.</span>
         </div>
         <div class="campo">
@@ -78,26 +78,27 @@
         </div>
         <div class="campo">
           <label for="colonia">Colonia</label>
-          <input id="colonia" name="colonia" required maxlength="120" value="<?= e((string) ($datos['colonia'] ?? '')) ?>" placeholder="Doctores">
+          <input id="colonia" name="colonia" autocomplete="address-level3" required maxlength="120" value="<?= e((string) ($datos['colonia'] ?? '')) ?>" placeholder="Doctores">
           <span class="ayuda">La colonia donde trabajas o donde está tu taller.</span>
         </div>
         <div class="campo">
           <label for="municipio">Municipio</label>
-          <input id="municipio" name="municipio" required maxlength="120" value="<?= e((string) ($datos['municipio'] ?? '')) ?>" placeholder="Tu ciudad">
+          <input id="municipio" name="municipio" autocomplete="address-level2" required maxlength="120" value="<?= e((string) ($datos['municipio'] ?? '')) ?>" placeholder="Tu ciudad">
         </div>
         <div class="campo">
           <label for="whatsapp">WhatsApp (10 dígitos)</label>
-          <input id="whatsapp" name="whatsapp" required inputmode="tel" pattern="[0-9]{10,15}" maxlength="15" value="<?= e((string) ($datos['whatsapp'] ?? '')) ?>" placeholder="3312345678">
+          <input id="whatsapp" name="whatsapp" autocomplete="tel" required inputmode="tel" pattern="[0-9]{10,15}" maxlength="15" value="<?= e((string) ($datos['whatsapp'] ?? '')) ?>" placeholder="3312345678">
           <span class="ayuda">Solo se muestra a quien te pide contacto; no se publica abierto.</span>
         </div>
         <div class="campo">
           <label for="correo">Correo (opcional)</label>
-          <input id="correo" name="correo" type="email" maxlength="190" value="<?= e((string) ($datos['correo'] ?? '')) ?>" placeholder="taller@ejemplo.mx">
+          <input id="correo" name="correo" type="email" autocomplete="email" maxlength="190" value="<?= e((string) ($datos['correo'] ?? '')) ?>" placeholder="taller@ejemplo.mx">
         </div>
         <div class="campo">
           <label for="descripcion">¿Qué haces y cómo trabajas?</label>
           <textarea id="descripcion" name="descripcion" maxlength="1200" placeholder="Rejas, portones y protecciones a medida. Trabajo con perfil cuadrado, soldadura y acabado anticorrosivo."><?= e((string) ($datos['descripcion'] ?? '')) ?></textarea>
         </div>
+        <noscript><p class="ayuda">Activa JavaScript para crear un oficio nuevo, o elige uno de la lista.</p></noscript>
         <div class="oculto" aria-hidden="true"><label>Sitio web<input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
 
         <button class="btn solid big" type="submit">Enviar mi perfil</button>

@@ -47,6 +47,7 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%232F7FD1'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23FFFFFF' font-family='Georgia'>t</text></svg>">
 </head>
 <body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="/"><b>taller</b>abierto<span>.mx</span></a>
@@ -61,8 +62,8 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
 </header>
 
 <main id="contenido">
-<?php if ($exito): ?><div class="wrap" style="padding-top:18px"><div class="flash"><?= e($exito) ?></div></div><?php endif; ?>
-<?php if ($error): ?><div class="wrap" style="padding-top:18px"><div class="flash error"><?= e($error) ?></div></div><?php endif; ?>
+<?php if ($exito): ?><div class="wrap" style="padding-top:18px"><div class="flash" role="status"><?= e($exito) ?></div></div><?php endif; ?>
+<?php if ($error): ?><div class="wrap" style="padding-top:18px"><div class="flash error" role="alert"><?= e($error) ?></div></div><?php endif; ?>
 <?= $contenido ?>
 </main>
 
@@ -114,19 +115,19 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
 </footer>
 
 <nav class="bottom-nav" aria-label="Navegación rápida">
-  <a href="/oficios"<?= str_starts_with((string) $ruta, '/oficios') ? ' class="activo"' : '' ?>>
+  <a href="/oficios"<?= str_starts_with((string) $ruta, '/oficios') ? ' class="activo" aria-current="page"' : '' ?>>
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
     Oficios
   </a>
-  <a href="/buscar"<?= str_starts_with((string) $ruta, '/buscar') ? ' class="activo"' : '' ?>>
+  <a href="/buscar"<?= str_starts_with((string) $ruta, '/buscar') ? ' class="activo" aria-current="page"' : '' ?>>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     Buscar
   </a>
-  <a href="/publicar"<?= str_starts_with((string) $ruta, '/publicar') ? ' class="activo"' : '' ?>>
+  <a href="/publicar"<?= str_starts_with((string) $ruta, '/publicar') ? ' class="activo" aria-current="page"' : '' ?>>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     Publicar
   </a>
-  <a href="<?= !empty($_SESSION['maestro_id']) ? '/panel' : '/panel/entrar' ?>"<?= str_starts_with((string) $ruta, '/panel') ? ' class="activo"' : '' ?>>
+  <a href="<?= !empty($_SESSION['maestro_id']) ? '/panel' : '/panel/entrar' ?>"<?= str_starts_with((string) $ruta, '/panel') ? ' class="activo" aria-current="page"' : '' ?>>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
     Mi panel
   </a>

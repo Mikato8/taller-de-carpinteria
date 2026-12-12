@@ -89,8 +89,8 @@ final class Repositorio
         );
     }
 
-    /** @return array<int,array<string,mixed>> */
-    public function buscar(string $q = '', string $oficio = '', string $colonia = '', bool $soloVerificados = false): array
+    /** @return array{0:string,1:array<string,mixed>} */
+    private function condicionesBusqueda(string $q, string $oficio, string $colonia, bool $soloVerificados): array
     {
         $condiciones = ["t.estado = 'publicado'"];
         $parametros = [];
@@ -110,13 +110,32 @@ final class Repositorio
         if ($soloVerificados) {
             $condiciones[] = 't.verificado = true';
         }
+        return [implode(' AND ', $condiciones), $parametros];
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function buscar(string $q = '', string $oficio = '', string $colonia = '', bool $soloVerificados = false, int $limite = 12, int $offset = 0): array
+    {
+        [$where, $parametros] = $this->condicionesBusqueda($q, $oficio, $colonia, $soloVerificados);
+        $parametros['limite'] = $limite;
+        $parametros['offset'] = $offset;
         $sql = "SELECT t.*, o.nombre AS oficio, o.slug AS oficio_slug
                 FROM directorio.talleres t
                 JOIN directorio.oficios o ON o.id = t.oficio_id
-                WHERE " . implode(' AND ', $condiciones) . "
+                WHERE " . $where . "
                 ORDER BY t.destacado DESC, t.verificado DESC, t.rating DESC, t.resenas_count DESC
-                LIMIT 40";
+                LIMIT :limite OFFSET :offset";
         return Db::todos($sql, $parametros);
+    }
+
+    public function contarBusqueda(string $q = '', string $oficio = '', string $colonia = '', bool $soloVerificados = false): int
+    {
+        [$where, $parametros] = $this->condicionesBusqueda($q, $oficio, $colonia, $soloVerificados);
+        $fila = Db::uno(
+            "SELECT COUNT(*) AS n FROM directorio.talleres t JOIN directorio.oficios o ON o.id = t.oficio_id WHERE " . $where,
+            $parametros
+        );
+        return (int) ($fila['n'] ?? 0);
     }
 
     /** @return array<string,mixed>|null */
