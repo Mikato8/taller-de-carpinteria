@@ -10,7 +10,10 @@
       <p>Es una revisión documental y de referencias, hecha por una persona. No es una certificación técnica del oficio, no es una póliza y no garantiza el resultado del trabajo. Sirve para saber que hay una persona identificable detrás del perfil y que su domicilio y teléfono coinciden con lo que publica.</p>
     </div>
 
-    <h2>Los tres niveles</h2>
+    <h2>El primer paso: correo verificado</h2>
+    <p>Al publicar un perfil enviamos un enlace al correo. Cuando la persona lo confirma, el perfil se activa automáticamente y aparece en el directorio con la etiqueta <b>“Correo verificado”</b>. Eso prueba que el correo existe, no que la identidad o el oficio estén revisados: para eso están los niveles siguientes.</p>
+
+    <h2>Los tres niveles de identidad</h2>
     <div class="rejilla">
       <div class="caja"><b>Nivel 1 · Identidad</b><span>INE y teléfono verificados. El nombre coincide con el perfil.</span></div>
       <div class="caja"><b>Nivel 2 · Domicilio</b><span>Comprobante de domicilio en la colonia donde dice trabajar.</span></div>

@@ -68,7 +68,7 @@ final class Correo
         if ($admin === null) {
             return;
         }
-        $cuerpo = '<p style="color:#566E84;line-height:1.6;margin:0 0 14px">Entró un taller nuevo y está pendiente de revisión.</p>'
+        $cuerpo = '<p style="color:#566E84;line-height:1.6;margin:0 0 14px">Entró un perfil nuevo. Se publicará automáticamente cuando la persona confirme su correo.</p>'
             . '<table style="width:100%;border-collapse:collapse;font-size:14px">'
             . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84;width:34%">Taller</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB"><b>' . htmlspecialchars((string) $taller['nombre'], ENT_QUOTES, 'UTF-8') . '</b></td></tr>'
             . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84">Oficio</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB">' . htmlspecialchars((string) ($taller['oficio'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td></tr>'
@@ -77,7 +77,7 @@ final class Correo
             . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84">Correo</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB">' . htmlspecialchars((string) ($taller['correo'] ?? '—'), ENT_QUOTES, 'UTF-8') . '</td></tr>'
             . '</table>'
             . '<p style="margin:20px 0 0"><a href="https://tallerabierto.mx/admin/talleres?estado=pendiente" style="display:inline-block;background:#2F7FD1;color:#FFFFFF;text-decoration:none;padding:12px 18px;font-weight:bold">Revisar en el panel</a></p>';
-        self::enviarA($admin, 'Nuevo taller por revisar: ' . (string) $taller['nombre'], self::plantilla('Nuevo taller por revisar', $cuerpo, 'Aviso automático del portal · TallerAbierto.mx'));
+        self::enviarA($admin, 'Nuevo perfil esperando activación: ' . (string) $taller['nombre'], self::plantilla('Nuevo taller por revisar', $cuerpo, 'Aviso automático del portal · TallerAbierto.mx'));
     }
 
     /** Aviso al admin cuando alguien pide contacto; copia al taller si tiene correo. */
@@ -106,5 +106,16 @@ final class Correo
             . '<p style="margin:22px 0"><a href="' . htmlspecialchars($enlace, ENT_QUOTES, 'UTF-8') . '" style="display:inline-block;background:#2F7FD1;color:#FFFFFF;text-decoration:none;padding:14px 22px;font-weight:bold;border-radius:2px">Entrar a mi panel</a></p>'
             . '<p style="color:#566E84;font-size:13px;line-height:1.6">Si no pediste este acceso, ignora el correo. Tu perfil no cambia.</p>';
         return self::enviarA($destino, 'Tu acceso al panel de TallerAbierto', self::plantilla('Tu acceso al panel', $cuerpo, 'Enlace de un solo uso · TallerAbierto.mx'));
+    }
+
+    /** Enlace para activar el perfil recién publicado. */
+    public static function verificarCorreo(array $taller, string $enlace): bool
+    {
+        $nombre = trim((string) ($taller['responsable'] ?? '')) !== '' ? $taller['responsable'] : $taller['nombre'];
+        $cuerpo = '<p style="color:#566E84;line-height:1.6;margin:0 0 14px">Hola ' . htmlspecialchars((string) $nombre, ENT_QUOTES, 'UTF-8') . ', ya recibimos tu perfil de <b>' . htmlspecialchars((string) $taller['oficio'], ENT_QUOTES, 'UTF-8') . '</b>.</p>'
+            . '<p style="color:#566E84;line-height:1.6;margin:0 0 16px">Confirma tu correo para <b>activar tu perfil</b> y empezar a recibir solicitudes de clientes. El enlace vence en 48 horas.</p>'
+            . '<p style="margin:22px 0"><a href="' . htmlspecialchars($enlace, ENT_QUOTES, 'UTF-8') . '" style="display:inline-block;background:#1E66D0;color:#FFFFFF;text-decoration:none;padding:14px 22px;font-weight:bold;border-radius:2px">Activar mi perfil</a></p>'
+            . '<p style="color:#566E84;font-size:13px;line-height:1.6">Si no creaste este perfil, ignora el correo. No publicaremos nada sin tu confirmación.</p>';
+        return self::enviarA((string) $taller['correo'], 'Activa tu perfil en TallerAbierto', self::plantilla('Activa tu perfil', $cuerpo, 'Verificación de correo · TallerAbierto.mx'));
     }
 }

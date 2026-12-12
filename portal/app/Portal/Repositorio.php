@@ -500,4 +500,65 @@ final class Repositorio
             ['id' => $tallerId]
         );
     }
+
+    public function crearTokenVerificacion(int $tallerId): string
+    {
+        $token = bin2hex(random_bytes(32));
+        Db::ejecutar(
+            "UPDATE directorio.talleres
+             SET token_verificacion_hash = :hash,
+                 token_verificacion_expira = now() + interval '48 hours'
+             WHERE id = :id",
+            ['hash' => hash('sha256', $token), 'id' => $tallerId]
+        );
+        return $token;
+    }
+
+    /** @return array<string,mixed>|null */
+    public function verificarCorreo(string $token): ?array
+    {
+        $fila = Db::uno(
+            "SELECT id, estado FROM directorio.talleres
+             WHERE token_verificacion_hash = :hash
+               AND token_verificacion_expira > now()
+               AND correo_verificado_en IS NULL
+             LIMIT 1",
+            ['hash' => hash('sha256', $token)]
+        );
+        if ($fila === null) {
+            return null;
+        }
+        $estado = $fila['estado'] === 'pendiente' ? 'publicado' : $fila['estado'];
+        Db::ejecutar(
+            "UPDATE directorio.talleres
+             SET correo_verificado_en = now(),
+                 token_verificacion_hash = NULL,
+                 token_verificacion_expira = NULL,
+                 estado = :estado
+             WHERE id = :id",
+            ['estado' => $estado, 'id' => $fila['id']]
+        );
+        return $this->porId((int) $fila['id']);
+    }
+
+    public function reenviarVerificacion(int $tallerId): ?string
+    {
+        $taller = $this->porId($tallerId);
+        if ($taller === null || empty($taller['correo'])) {
+            return null;
+        }
+        return $this->crearTokenVerificacion($tallerId);
+    }
+
+    public function perfilReciente(string $whatsapp, string $correo): bool
+    {
+        $fila = Db::uno(
+            "SELECT 1 AS existe FROM directorio.talleres
+             WHERE (whatsapp = :whatsapp OR lower(correo) = lower(:correo))
+               AND creado_en > now() - interval '24 hours'
+             LIMIT 1",
+            ['whatsapp' => $whatsapp, 'correo' => $correo]
+        );
+        return $fila !== null;
+    }
 }

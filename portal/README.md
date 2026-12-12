@@ -103,3 +103,11 @@ Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; c
 - Verificado: recepción de correo, envío por SMTP y `dkim=pass`, `spf=pass`, `dmarc=pass`.
 - Credenciales SMTP/IMAP del buzón en `.secrets/hostinger-email-api.txt` (fuera de git).
 - El portal envía avisos con Resend desde `informes@` y reply-to `informes@`; el admin recibe en ese mismo buzón.
+
+## Inscripción automática y verificación
+
+- `/publicar` exige correo. Al enviar, se crea el perfil en `pendiente` y se envía un enlace de activación (48 h).
+- `/verificar/{token}` confirma el correo, **publica el perfil automáticamente** y abre sesión en el panel.
+- El perfil queda con la etiqueta **“Correo verificado”**; la identidad/domicilio se revisan después por niveles (1–3).
+- `/panel/reenviar-verificacion` reenvía el enlace desde el panel.
+- Duplicados: se bloquea el mismo WhatsApp/correo en 24 h.

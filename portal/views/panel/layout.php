@@ -43,8 +43,8 @@ $nivel = (int) ($taller['ver_nivel'] ?? 0);
         <span><?= e($taller['oficio']) ?></span>
       </div>
     </div>
-    <div class="panel-verif <?= !empty($taller['es_demo']) ? 'demo' : ($nivel >= 3 ? 'ok' : '') ?>">
-      <?= !empty($taller['es_demo']) ? 'Perfil de ejemplo' : ($nivel >= 3 ? 'Verificación completa' : ($nivel > 0 ? 'Verificación nivel ' . $nivel : 'Sin verificar')) ?>
+    <div class="panel-verif <?= !empty($taller['es_demo']) ? 'demo' : (!empty($taller['correo_verificado_en']) ? 'ok' : '') ?>">
+      <?= !empty($taller['es_demo']) ? 'Perfil de ejemplo' : (!empty($taller['correo_verificado_en']) ? ($nivel > 0 ? 'Verificación nivel ' . $nivel : 'Correo verificado') : 'Correo pendiente') ?>
       <a href="/confianza">Cómo funciona</a>
     </div>
     <nav class="panel-nav" aria-label="Navegación del panel">

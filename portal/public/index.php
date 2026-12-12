@@ -435,6 +435,11 @@ try {
         if (strlen((string) $datos['whatsapp']) < 10) {
             $errores[] = 'Escribe un WhatsApp de 10 dígitos.';
         }
+        if ($datos['correo'] === '') {
+            $errores[] = 'Escribe un correo válido: ahí enviaremos el enlace para activar tu perfil.';
+        } elseif ($repo->perfilReciente((string) $datos['whatsapp'], $datos['correo'])) {
+            $errores[] = 'Ya recibimos un perfil con este WhatsApp o correo en las últimas 24 horas. Revisa tu correo o escríbenos.';
+        }
         if ($datos['descripcion'] !== '' && mb_strlen($datos['descripcion']) < 20) {
             $errores[] = 'Cuéntanos un poco más de lo que haces (mínimo 20 caracteres).';
         }
@@ -458,21 +463,48 @@ try {
         $datos['slug'] = Texto::slug($datos['nombre']);
         $creado = $repo->crearTaller($datos);
         $tallerNuevo = $repo->porSlug($creado['slug']);
+        $correoEnviado = false;
         if ($tallerNuevo !== null) {
+            $token = $repo->crearTokenVerificacion((int) $tallerNuevo['id']);
+            $enlace = canonical_url('/verificar/' . $token);
+            $correoEnviado = Correo::verificarCorreo($tallerNuevo, $enlace);
             Correo::avisarAlta($tallerNuevo);
         }
-        Sesion::flash('exito', 'Recibimos tu perfil' . ($esOficioNuevo ? ' y tu oficio' : '') . '. Lo revisamos a mano y te contactamos por WhatsApp para verificarlo.');
-        redirigir('/gracias');
+        if ($correoEnviado) {
+            Sesion::flash('exito', 'Revisa tu correo: te enviamos el enlace para activar tu perfil' . ($esOficioNuevo ? ' y tu oficio' : '') . '.');
+        } else {
+            Sesion::flash('error', 'Recibimos tu perfil, pero no pudimos enviar el correo de activación. Escríbenos a informes@tallerabierto.mx.');
+        }
+        redirigir('/gracias?verifica=1');
     }
 
     if ($ruta === '/gracias') {
         Vista::render('gracias', [
             'titulo' => 'Gracias · TallerAbierto',
             'descripcion' => 'Recibimos tu solicitud.',
+            'verifica' => isset($_GET['verifica']),
         ]);
         exit;
     }
 
+
+    if (preg_match('#^/verificar/([a-f0-9]{64})$#', $ruta, $m) === 1 && $metodo === 'GET') {
+        $tallerVerificado = $repo->verificarCorreo($m[1]);
+        if ($tallerVerificado === null) {
+            Vista::render('verificar', [
+                'titulo' => 'Enlace vencido · TallerAbierto',
+                'descripcion' => 'El enlace de verificación venció o ya se usó.',
+                'error' => 'Este enlace venció o ya se usó. Puedes pedir uno nuevo desde tu panel o escribirnos.',
+            ]);
+            exit;
+        }
+        session_regenerate_id(true);
+        $_SESSION['maestro_id'] = (int) $tallerVerificado['id'];
+        Sesion::flash('exito', $tallerVerificado['estado'] === 'publicado'
+            ? 'Correo confirmado. Tu perfil ya está publicado.'
+            : 'Correo confirmado. Revisaremos tu perfil para publicarlo.');
+        redirigir('/panel');
+    }
 
     // ---------- Páginas de confianza ----------
     $paginas = [
@@ -601,6 +633,22 @@ try {
             'resenas' => $repo->resenasTaller((int) $taller['id']),
         ]);
         exit;
+    }
+
+    if ($ruta === '/panel/reenviar-verificacion' && $metodo === 'POST') {
+        $taller = requerirMaestro();
+        if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
+            Sesion::flash('error', 'La sesión expiró. Intenta de nuevo.');
+            redirigir('/panel');
+        }
+        $token = $repo->reenviarVerificacion((int) $taller['id']);
+        if ($token !== null) {
+            Correo::verificarCorreo($taller, canonical_url('/verificar/' . $token));
+            Sesion::flash('exito', 'Te reenviamos el enlace de activación a ' . $taller['correo'] . '.');
+        } else {
+            Sesion::flash('error', 'No hay correo registrado. Escríbenos a informes@tallerabierto.mx.');
+        }
+        redirigir('/panel');
     }
 
     if ($ruta === '/panel/perfil') {

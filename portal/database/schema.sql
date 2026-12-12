@@ -75,6 +75,10 @@ CREATE TABLE IF NOT EXISTS directorio.talleres (
     lat                    NUMERIC(9,6),
     lng                    NUMERIC(9,6),
     vistas                 INTEGER NOT NULL DEFAULT 0,
+    correo_verificado_en   TIMESTAMPTZ,
+    token_verificacion_hash CHAR(64),
+    token_verificacion_expira TIMESTAMPTZ,
+    whatsapp_verificado_en TIMESTAMPTZ,
     estado                 VARCHAR(20) NOT NULL DEFAULT 'pendiente',
     creado_en              TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT ck_talleres_estado CHECK (estado IN ('pendiente','publicado','pausado','rechazado'))

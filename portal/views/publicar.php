@@ -11,7 +11,7 @@
       <div>
         <p class="kicker">Para quien vive de su oficio</p>
         <h1>Si sabes hacerlo,<br><em>aquí está tu cliente.</em></h1>
-        <p class="desc">Publica tu perfil gratis desde cualquier ciudad de México. Te verificamos a mano (identidad y oficio) y te damos una ficha con precio desde, servicios y contacto. Sin comisión por aparecer.</p>
+        <p class="desc">Publica tu perfil gratis desde cualquier ciudad de México. Confirmas tu correo, tu perfil se activa y después revisamos identidad y oficio para subir de nivel. Sin comisión por aparecer.</p>
         <div class="chips">
           <span>Gratis</span><a href="#form">Verificación a mano</a><a href="#form">Sin comisión</a>
         </div>
@@ -38,7 +38,7 @@
       <form class="form" method="post" action="/publicar">
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
         <h2>Publica tu perfil</h2>
-        <p class="sub">Tarda 2 minutos. Revisamos cada alta antes de publicarla.</p>
+        <p class="sub">Tarda 2 minutos. Confirmas tu correo y tu perfil se activa automáticamente.</p>
 
         <div class="campo">
           <label for="nombre">Nombre del taller o negocio</label>
@@ -91,8 +91,9 @@
           <span class="ayuda">Solo se muestra a quien te pide contacto; no se publica abierto.</span>
         </div>
         <div class="campo">
-          <label for="correo">Correo (opcional)</label>
-          <input id="correo" name="correo" type="email" autocomplete="email" maxlength="190" value="<?= e((string) ($datos['correo'] ?? '')) ?>" placeholder="taller@ejemplo.mx">
+          <label for="correo">Correo para activar tu perfil</label>
+          <input id="correo" name="correo" type="email" autocomplete="email" maxlength="190" required value="<?= e((string) ($datos['correo'] ?? '')) ?>" placeholder="taller@ejemplo.mx">
+          <span class="ayuda">Te enviamos un enlace. Al confirmarlo, tu perfil se publica automáticamente. No lo mostramos en tu ficha.</span>
         </div>
         <div class="campo">
           <label for="descripcion">¿Qué haces y cómo trabajas?</label>

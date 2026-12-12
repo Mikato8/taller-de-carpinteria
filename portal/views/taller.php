@@ -47,6 +47,7 @@ $galeria = is_array($galeria) ? array_values(array_filter(array_map('foto_url', 
             <?php if ($nivel > 0): ?><span class="badge-verif"><?= e($verif['etiqueta']) ?></span><?php endif; ?>
             <?php if (!empty($taller['verificado_en'])): ?><span class="badge-suave">Verificado desde <?= e(fecha_mes($taller['verificado_en'])) ?></span><?php endif; ?>
           <?php endif; ?>
+          <?php if (!$esDemo && !empty($taller['correo_verificado_en'])): ?><span class="badge-suave">Correo verificado</span><?php endif; ?>
           <?php if (!empty($taller['respuesta_min'])): ?><span class="badge-suave">Responde <?= e(minutos_legibles((int) $taller['respuesta_min'])) ?></span><?php endif; ?>
           <?php if (!empty($taller['miembro_desde'])): ?><span class="badge-suave">En TallerAbierto desde <?= e(fecha_mes($taller['miembro_desde'])) ?></span><?php endif; ?>
         </div>

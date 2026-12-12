@@ -9,7 +9,7 @@
     <div>
       <p class="kicker">Directorio de oficios · México</p>
       <h1>El oficio que buscas,<br><em>en la colonia donde vives.</em></h1>
-      <p class="lead">Maestros herreros, carpinteros, electricistas y panaderos con identidad revisada, trabajos con foto y contacto directo. Sin comisiones para quien busca.</p>
+      <p class="lead">Maestros herreros, carpinteros, electricistas y panaderos con verificación por niveles: correo confirmado, identidad y domicilio revisados cuando aplica. Contacto directo y sin comisiones para quien busca.</p>
       <form class="search" action="/buscar" method="get" role="search">
         <div class="search-field">
           <label for="q">¿Qué necesitas?</label>
@@ -33,7 +33,7 @@
         <?php endforeach; ?>
       </div>
       <div class="hero-badges">
-        <span>Identidad revisada 1 a 1</span>
+        <span>Verificación por niveles</span>
         <span>Reseñas con trabajo</span>
         <span>0% comisión al cliente</span>
       </div>
@@ -54,7 +54,7 @@
 
 <section class="trust-strip">
   <div class="wrap">
-    <div class="trust-item"><span class="ic">1:1</span><div><b>Verificación uno a uno</b><span>INE, domicilio y referencias. Explicamos qué revisamos y qué no.</span></div></div>
+    <div class="trust-item"><span class="ic">1:1</span><div><b>Verificación por niveles</b><span>Correo, identidad, domicilio y referencias. Cada perfil dice qué tiene.</span></div></div>
     <div class="trust-item"><span class="ic">★</span><div><b>Reseñas con trabajo</b><span>Solo después de una solicitud de contacto. Con fecha y respuesta del maestro.</span></div></div>
     <div class="trust-item"><span class="ic">$</span><div><b>Sin comisión al cliente</b><span>Buscar y contactar es gratis. El trato es directo con el maestro.</span></div></div>
   </div>
@@ -154,7 +154,7 @@
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <a class="btn solid big" href="/publicar">Publicar mi perfil</a>
-      <a class="btn big" href="https://wa.me/?text=<?= rawurlencode('Encontré TallerAbierto.mx, el directorio de oficios de México. Maestros con identidad revisada y contacto directo: https://tallerabierto.mx') ?>" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+      <a class="btn big" href="https://wa.me/?text=<?= rawurlencode('Encontré TallerAbierto.mx, el directorio de oficios de México. Maestros con verificación por niveles y contacto directo: https://tallerabierto.mx') ?>" target="_blank" rel="noopener">Compartir por WhatsApp</a>
     </div>
   </div>
 </section>

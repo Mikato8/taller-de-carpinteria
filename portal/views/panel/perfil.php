@@ -4,6 +4,7 @@
 $nivel = (int) ($taller['ver_nivel'] ?? 0);
 $verif = nivel_verificacion($nivel);
 $esDemo = !empty($taller['es_demo']);
+$correoOk = !empty($taller['correo_verificado_en']);
 ?>
 <div class="panel-cabecera">
   <div>
@@ -62,8 +63,8 @@ $esDemo = !empty($taller['es_demo']);
         <p class="p-verif-titulo">Perfil de ejemplo</p>
         <p class="p-verif-texto">Este perfil muestra el formato, pero no está verificado ni tiene teléfono real. Cuando sea un maestro real, aquí verás su nivel y fecha de revisión.</p>
       <?php else: ?>
-        <p class="p-verif-titulo"><?= e($verif['etiqueta']) ?></p>
-        <p class="p-verif-texto"><?= e($verif['detalle']) ?></p>
+        <p class="p-verif-titulo"><?= $correoOk ? 'Correo verificado' : 'Correo pendiente' ?></p>
+        <p class="p-verif-texto"><?= $correoOk ? 'Tu correo está confirmado. La verificación de identidad se revisa a mano.' : 'Confirma tu correo para activar tu perfil: ' . e((string) $taller['correo']) ?></p>
         <ul class="p-check">
           <li class="<?= $nivel >= 1 ? 'ok' : '' ?>">Identidad y teléfono</li>
           <li class="<?= $nivel >= 2 ? 'ok' : '' ?>">Domicilio</li>
