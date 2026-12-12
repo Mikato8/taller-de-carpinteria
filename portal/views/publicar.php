@@ -41,8 +41,13 @@
         <p class="sub">Tarda 2 minutos. Revisamos cada alta antes de publicarla.</p>
 
         <div class="campo">
-          <label for="nombre">Nombre del taller o de quien lo atiende</label>
+          <label for="nombre">Nombre del taller o negocio</label>
           <input id="nombre" name="nombre" required minlength="3" maxlength="160" value="<?= e((string) ($datos['nombre'] ?? '')) ?>" placeholder="Herrería Ramírez">
+        </div>
+        <div class="campo">
+          <label for="responsable">Tu nombre (la persona que responde)</label>
+          <input id="responsable" name="responsable" required minlength="3" maxlength="120" value="<?= e((string) ($datos['responsable'] ?? '')) ?>" placeholder="Juan Ramírez">
+          <span class="ayuda">Así aparecerá tu perfil: personas, no logos.</span>
         </div>
         <div class="campo">
           <label for="oficio_id">Oficio</label>

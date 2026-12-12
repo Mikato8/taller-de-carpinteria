@@ -22,7 +22,7 @@ if (!function_exists('precio')) {
 if (!function_exists('asset')) {
     function asset(string $ruta): string
     {
-        return '/assets/' . ltrim($ruta, '/') . '?v=20261211';
+        return '/assets/' . ltrim($ruta, '/') . '?v=20261212';
     }
 }
 
@@ -59,5 +59,62 @@ if (!function_exists('json_ld')) {
     {
         $payload = array_is_list($datos) ? ['@context' => 'https://schema.org', '@graph' => $datos] : $datos;
         return '<script type="application/ld+json">' . json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
+    }
+}
+
+if (!function_exists('iniciales')) {
+    function iniciales(?string $nombre): string
+    {
+        $partes = preg_split('/\s+/u', trim((string) $nombre)) ?: [];
+        $letras = '';
+        foreach ($partes as $parte) {
+            if ($parte === '') continue;
+            $letras .= mb_strtoupper(mb_substr($parte, 0, 1));
+            if (mb_strlen($letras) >= 2) break;
+        }
+        return $letras !== '' ? $letras : 'TA';
+    }
+}
+
+if (!function_exists('foto_url')) {
+    function foto_url(?string $ruta): ?string
+    {
+        $ruta = trim((string) $ruta);
+        if ($ruta === '') return null;
+        return '/assets/' . ltrim($ruta, '/');
+    }
+}
+
+if (!function_exists('minutos_legibles')) {
+    function minutos_legibles(?int $min): string
+    {
+        if ($min === null || $min <= 0) return 'sin dato';
+        if ($min < 60) return '~' . $min . ' min';
+        $h = intdiv($min, 60);
+        $m = $min % 60;
+        return '~' . $h . ' h' . ($m >= 30 ? ' ' . $m . ' min' : '');
+    }
+}
+
+if (!function_exists('fecha_mes')) {
+    function fecha_mes(?string $fecha): string
+    {
+        if (!$fecha) return '';
+        $meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+        $ts = strtotime($fecha);
+        return $ts ? date('j', $ts) . ' ' . $meses[(int) date('n', $ts) - 1] . ' ' . date('Y', $ts) : '';
+    }
+}
+
+if (!function_exists('nivel_verificacion')) {
+    /** @return array{etiqueta:string,detalle:string} */
+    function nivel_verificacion(int $nivel): array
+    {
+        return match ($nivel) {
+            3 => ['etiqueta' => 'Verificación completa', 'detalle' => 'Identidad, domicilio y dos referencias de clientes revisadas a mano.'],
+            2 => ['etiqueta' => 'Identidad y domicilio', 'detalle' => 'INE y comprobante de domicilio revisados. Falta referencias.'],
+            1 => ['etiqueta' => 'Identidad revisada', 'detalle' => 'Nombre y teléfono verificados. Domicilio pendiente.'],
+            default => ['etiqueta' => 'En verificación', 'detalle' => 'Todavía no completa el proceso. No mostramos sello.'],
+        };
     }
 }

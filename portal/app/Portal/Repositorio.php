@@ -124,11 +124,12 @@ final class Repositorio
         }
         $id = Db::insertar(
             "INSERT INTO directorio.talleres
-                (slug, nombre, oficio_id, descripcion, colonia, municipio, whatsapp, correo, estado, es_demo)
-             VALUES (:slug, :nombre, :oficio_id, :descripcion, :colonia, :municipio, :whatsapp, :correo, 'pendiente', false)",
+                (slug, nombre, responsable, oficio_id, descripcion, colonia, municipio, whatsapp, correo, estado, es_demo)
+             VALUES (:slug, :nombre, :responsable, :oficio_id, :descripcion, :colonia, :municipio, :whatsapp, :correo, 'pendiente', false)",
             [
                 'slug' => $slug,
                 'nombre' => $datos['nombre'],
+                'responsable' => $datos['responsable'] ?? $datos['nombre'],
                 'oficio_id' => $datos['oficio_id'],
                 'descripcion' => $datos['descripcion'],
                 'colonia' => $datos['colonia'],
@@ -253,5 +254,163 @@ final class Repositorio
     public function oficiosSitemap(): array
     {
         return array_column(Db::todos("SELECT slug FROM directorio.oficios WHERE activo ORDER BY orden"), 'slug');
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function mapaTalleres(): array
+    {
+        return Db::todos(
+            "SELECT t.slug, t.nombre, t.colonia, t.municipio, t.lat, t.lng, t.rating, t.resenas_count, o.nombre AS oficio
+             FROM directorio.talleres t
+             JOIN directorio.oficios o ON o.id = t.oficio_id
+             WHERE t.estado = 'publicado' AND t.lat IS NOT NULL AND t.lng IS NOT NULL
+             ORDER BY t.destacado DESC, t.rating DESC
+             LIMIT 80"
+        );
+    }
+
+    public function incrementarVista(int $id): void
+    {
+        Db::ejecutar('UPDATE directorio.talleres SET vistas = vistas + 1 WHERE id = :id', ['id' => $id]);
+    }
+
+    /** @return array<string,mixed>|null */
+    public function porCorreo(string $correo): ?array
+    {
+        return Db::uno(
+            "SELECT t.*, o.nombre AS oficio, o.slug AS oficio_slug
+             FROM directorio.talleres t
+             JOIN directorio.oficios o ON o.id = t.oficio_id
+             WHERE lower(t.correo) = lower(:correo) AND t.estado IN ('publicado','pendiente')
+             ORDER BY t.creado_en DESC LIMIT 1",
+            ['correo' => $correo]
+        );
+    }
+
+    public function crearAcceso(string $correo): string
+    {
+        $token = bin2hex(random_bytes(32));
+        Db::insertar(
+            "INSERT INTO operacion.accesos (correo, token_hash, expira_en) VALUES (:correo, :hash, now() + interval '30 minutes')",
+            ['correo' => mb_strtolower(trim($correo)), 'hash' => hash('sha256', $token)]
+        );
+        return $token;
+    }
+
+    /** @return array<string,mixed>|null */
+    public function consumirAcceso(string $token): ?array
+    {
+        $hash = hash('sha256', $token);
+        $fila = Db::uno(
+            "SELECT a.id, a.correo FROM operacion.accesos a
+             WHERE a.token_hash = :hash AND a.usado_en IS NULL AND a.expira_en > now()
+             LIMIT 1",
+            ['hash' => $hash]
+        );
+        if ($fila === null) {
+            return null;
+        }
+        Db::ejecutar('UPDATE operacion.accesos SET usado_en = now() WHERE id = :id', ['id' => $fila['id']]);
+        return $this->porCorreo((string) $fila['correo']);
+    }
+
+    /** @return array<string,mixed> */
+    public function resumenPanel(int $tallerId): array
+    {
+        $contactos = Db::uno(
+            "SELECT COUNT(*) AS total,
+                    COUNT(*) FILTER (WHERE estado = 'nueva') AS nuevas,
+                    COUNT(*) FILTER (WHERE estado = 'cerrada') AS cerradas
+             FROM directorio.contactos WHERE taller_id = :id",
+            ['id' => $tallerId]
+        ) ?? [];
+        $resenas = Db::uno(
+            'SELECT COUNT(*) AS total, COALESCE(AVG(calificacion), 0) AS promedio FROM directorio.resenas WHERE taller_id = :id',
+            ['id' => $tallerId]
+        ) ?? [];
+        $vistas = Db::uno('SELECT vistas FROM directorio.talleres WHERE id = :id', ['id' => $tallerId]);
+        return [
+            'contactos' => (int) ($contactos['total'] ?? 0),
+            'nuevas' => (int) ($contactos['nuevas'] ?? 0),
+            'cerradas' => (int) ($contactos['cerradas'] ?? 0),
+            'resenas' => (int) ($resenas['total'] ?? 0),
+            'promedio' => round((float) ($resenas['promedio'] ?? 0), 1),
+            'vistas' => (int) ($vistas['vistas'] ?? 0),
+        ];
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function contactosTaller(int $tallerId): array
+    {
+        return Db::todos(
+            'SELECT id, nombre, telefono, mensaje, estado, creado_en FROM directorio.contactos WHERE taller_id = :id ORDER BY creado_en DESC LIMIT 100',
+            ['id' => $tallerId]
+        );
+    }
+
+    public function cambiarEstadoContacto(int $contactoId, int $tallerId, string $estado): void
+    {
+        if (!in_array($estado, ['nueva', 'contactada', 'cerrada'], true)) {
+            return;
+        }
+        Db::ejecutar(
+            'UPDATE directorio.contactos SET estado = :estado WHERE id = :id AND taller_id = :taller',
+            ['estado' => $estado, 'id' => $contactoId, 'taller' => $tallerId]
+        );
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function resenasTaller(int $tallerId): array
+    {
+        return Db::todos(
+            'SELECT id, autor_nombre, calificacion, texto, trabajo, respuesta, verificada, creado_en FROM directorio.resenas WHERE taller_id = :id ORDER BY creado_en DESC LIMIT 50',
+            ['id' => $tallerId]
+        );
+    }
+
+    public function responderResena(int $resenaId, int $tallerId, string $respuesta): void
+    {
+        Db::ejecutar(
+            'UPDATE directorio.resenas SET respuesta = :respuesta WHERE id = :id AND taller_id = :taller',
+            ['respuesta' => $respuesta, 'id' => $resenaId, 'taller' => $tallerId]
+        );
+    }
+
+    /** @param array<string,mixed> $datos */
+    public function actualizarPerfil(int $tallerId, array $datos): void
+    {
+        Db::ejecutar(
+            "UPDATE directorio.talleres SET
+                responsable = :responsable,
+                descripcion = :descripcion,
+                whatsapp = :whatsapp,
+                colonia = :colonia,
+                municipio = :municipio,
+                horario = :horario,
+                precio_desde_centavos = :precio
+             WHERE id = :id",
+            [
+                'responsable' => $datos['responsable'],
+                'descripcion' => $datos['descripcion'],
+                'whatsapp' => $datos['whatsapp'],
+                'colonia' => $datos['colonia'],
+                'municipio' => $datos['municipio'],
+                'horario' => $datos['horario'],
+                'precio' => $datos['precio'],
+                'id' => $tallerId,
+            ]
+        );
+    }
+
+    /** @return array<string,mixed>|null */
+    public function porId(int $id): ?array
+    {
+        return Db::uno(
+            "SELECT t.*, o.nombre AS oficio, o.slug AS oficio_slug
+             FROM directorio.talleres t
+             JOIN directorio.oficios o ON o.id = t.oficio_id
+             WHERE t.id = :id LIMIT 1",
+            ['id' => $id]
+        );
     }
 }

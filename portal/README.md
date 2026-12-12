@@ -75,3 +75,21 @@ Avisos por Resend: alta de taller pendiente y solicitud de contacto (al admin; c
 - JSON-LD: `WebSite`, `Organization`, `LocalBusiness`/tipos por oficio, `BreadcrumbList`, `CollectionPage`, `ItemList`.
 - `GOOGLE_SITE_VERIFICATION` imprime la meta de Search Console si se define.
 - Open Graph en `public/assets/og.png`.
+
+## Panel del maestro
+
+- `/panel/entrar`: acceso por correo; envía un enlace de un solo uso (30 min) con Resend.
+- `/panel`: resumen, solicitudes, reseñas y perfil. Sesión con `maestro_id`; `noindex` y `no-store`.
+- `/admin/taller/{id}/panel`: impersonación desde administración para revisar el panel.
+- El alta (`/publicar`) ya pide el nombre de la persona (`responsable`).
+
+## Mapa
+
+- Home usa **Leaflet 1.9** con teselas de **OpenStreetMap** (sin clave ni costo).
+- La alternativa auto-alojada/OpenFreeMap + MapLibre queda documentada en
+  `propuesta-tallerabierto/SEO.md` y en el REA de mercado.
+- Coordenadas aproximadas por colonia en `database/seed-geo.sql`; se sustituirán por domicilio exacto al verificar.
+
+## Páginas de confianza
+
+`/confianza`, `/como-funciona`, `/sobre`, `/contacto`, `/aviso-de-privacidad`, `/terminos`, `/creditos`.

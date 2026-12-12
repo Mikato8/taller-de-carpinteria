@@ -40,7 +40,11 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Archivo:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= asset('portal.css') ?>">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23211C16'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23F6EFE3' font-family='Georgia'>t</text></svg>">
+<?php if (!empty($mapa)): ?>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<?php endif; ?>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%232F7FD1'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23FFFFFF' font-family='Georgia'>t</text></svg>">
 </head>
 <body>
 <header class="nav">
@@ -48,10 +52,11 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
     <a class="brand" href="/"><b>taller</b>abierto<span>.mx</span></a>
     <nav class="nav-links" aria-label="Navegación principal">
       <a href="/#oficios"<?= $ruta === '/' ? ' aria-current="page"' : '' ?>>Oficios</a>
-      <a href="/buscar"<?= str_starts_with((string) $ruta, '/buscar') ? ' aria-current="page"' : '' ?>>Buscar talleres</a>
-      <a href="/publicar"<?= str_starts_with((string) $ruta, '/publicar') ? ' aria-current="page"' : '' ?>>Publica tu taller</a>
+      <a href="/buscar"<?= str_starts_with((string) $ruta, '/buscar') ? ' aria-current="page"' : '' ?>>Buscar maestros</a>
+      <a href="/como-funciona"<?= str_starts_with((string) $ruta, '/como-funciona') ? ' aria-current="page"' : '' ?>>Cómo funciona</a>
+      <a href="/publicar"<?= str_starts_with((string) $ruta, '/publicar') ? ' aria-current="page"' : '' ?>>Publica tu oficio</a>
     </nav>
-    <a class="btn solid" href="/publicar">Publicar mi taller</a>
+    <a class="btn solid" href="/publicar">Publicar mi perfil</a>
   </div>
 </header>
 
@@ -90,15 +95,20 @@ $verificacion = \TallerAbierto\Core\Env::get('GOOGLE_SITE_VERIFICATION');
       <div>
         <h4>TallerAbierto</h4>
         <ul>
-          <li><a href="/publicar">Publica tu taller</a></li>
-          <li><a href="/buscar">Buscar talleres</a></li>
+          <li><a href="/publicar">Publica tu perfil</a></li>
+          <li><a href="/buscar">Buscar maestros</a></li>
+          <li><a href="/como-funciona">Cómo funciona</a></li>
+          <li><a href="/confianza">Confianza y verificación</a></li>
+          <li><a href="/sobre">Sobre TallerAbierto</a></li>
+          <li><a href="/contacto">Contacto</a></li>
+          <li><a href="/panel/entrar">Entrar a mi panel</a></li>
           <li><a href="/salud">Estado del servicio</a></li>
         </ul>
       </div>
     </div>
     <div class="legal">
-      <span>© 2026 TallerAbierto.mx · Versión demo con datos ilustrativos</span>
-      <span>Hecho en México</span>
+      <span>© 2026 TallerAbierto.mx · Hecho en México</span>
+      <span><a href="/aviso-de-privacidad">Aviso de privacidad</a> · <a href="/terminos">Términos</a> · <a href="/creditos">Créditos de fotos</a></span>
     </div>
   </div>
 </footer>

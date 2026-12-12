@@ -41,6 +41,7 @@ $tabs = ['' => 'Todos', 'pendiente' => 'Pendientes', 'publicado' => 'Publicados'
                   <button class="btn-chico" type="submit">Pausar</button>
                 </form>
               <?php endif; ?>
+              <a class="btn-chico" href="/admin/taller/<?= (int) $taller['id'] ?>/panel">Panel</a>
               <form method="post" action="/admin/talleres/<?= (int) $taller['id'] ?>/verificado">
                 <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
                 <button class="btn-chico" type="submit"><?= $taller['verificado'] ? 'Quitar sello' : 'Verificar' ?></button>

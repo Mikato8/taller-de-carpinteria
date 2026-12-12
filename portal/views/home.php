@@ -1,16 +1,15 @@
 <?php
 /** @var array<int,array<string,mixed>> $oficios */
 /** @var array<int,array<string,mixed>> $destacados */
-/** @var array<int,array<string,mixed>> $colonias */
+/** @var array<int,array<string,mixed>> $mapaTalleres */
 /** @var int $total */
-$oficioActual = '';
 ?>
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="kicker">Directorio y comunidad de oficios · México</p>
+      <p class="kicker">Directorio de oficios · Guadalajara</p>
       <h1>El oficio que buscas,<br><em>en la colonia donde vives.</em></h1>
-      <p class="lead">Herreros, carpinteros, electricistas y panaderos con identidad revisada, precio desde y trabajos con foto. Encuentra a quien lo sabe hacer.</p>
+      <p class="lead">Maestros herreros, carpinteros, electricistas y panaderos con identidad revisada, trabajos con foto y contacto directo. Sin comisiones para quien busca.</p>
       <form class="search" action="/buscar" method="get" role="search">
         <div class="search-field">
           <label for="q">¿Qué necesitas?</label>
@@ -33,38 +32,31 @@ $oficioActual = '';
           <a href="/oficios/<?= e($oficio['slug']) ?>"><?= e($oficio['nombre']) ?></a>
         <?php endforeach; ?>
       </div>
+      <div class="hero-badges">
+        <span>Identidad revisada 1 a 1</span>
+        <span>Reseñas con trabajo</span>
+        <span>0% comisión al cliente</span>
+      </div>
       <div class="trustline">
         <span class="stamp-mini">Oficio<br>revisado</span>
-        <span><b><?= (int) $total ?> talleres publicados</b> · Guadalajara y zona metropolitana · contacto directo</span>
+        <span><b><?= (int) $total ?> maestros publicados</b> · Guadalajara y zona metropolitana · contacto directo</span>
       </div>
     </div>
-    <aside class="mapa" aria-label="Mapa de talleres">
-      <svg viewBox="0 0 420 440" role="img" aria-label="Mapa ilustrado de Guadalajara">
-        <rect width="420" height="440" fill="#E9DCC7"/>
-        <g stroke="#D2C0A4" stroke-width="1">
-          <path d="M0 60h420M0 132h420M0 214h420M0 296h420M0 372h420"/>
-          <path d="M64 0v440M146 0v440M238 0v440M326 0v440"/>
-        </g>
-        <g fill="#E1D2BA">
-          <rect x="8" y="8" width="48" height="44"/><rect x="72" y="8" width="66" height="44"/><rect x="154" y="8" width="76" height="44"/>
-          <rect x="246" y="8" width="72" height="44"/><rect x="334" y="8" width="78" height="44"/>
-          <rect x="8" y="68" width="48" height="56"/><rect x="72" y="68" width="66" height="56"/><rect x="154" y="68" width="76" height="56"/>
-          <rect x="8" y="140" width="48" height="66"/><rect x="72" y="140" width="66" height="66"/><rect x="334" y="140" width="78" height="66"/>
-          <rect x="8" y="222" width="48" height="66"/><rect x="154" y="222" width="76" height="66"/><rect x="246" y="222" width="72" height="66"/>
-          <rect x="72" y="304" width="66" height="60"/><rect x="246" y="304" width="72" height="60"/><rect x="334" y="304" width="78" height="60"/>
-          <rect x="8" y="380" width="48" height="52"/><rect x="72" y="380" width="66" height="52"/><rect x="154" y="380" width="76" height="52"/>
-          <rect x="246" y="380" width="72" height="52"/><rect x="334" y="380" width="78" height="52"/>
-        </g>
-        <g fill="#CDBBA0"><rect x="154" y="140" width="76" height="66"/><rect x="246" y="140" width="72" height="66"/><rect x="154" y="304" width="76" height="60"/></g>
-        <path d="M0 258c62-18 96 14 150 2s86-30 140-16 88 20 130 6" fill="none" stroke="#9DB4A6" stroke-width="7" opacity=".55"/>
-        <g fill="#B2451E"><circle cx="120" cy="102" r="5"/><circle cx="292" cy="180" r="5"/><circle cx="176" cy="330" r="5"/></g>
-        <path d="M120 102C170 120 220 150 292 180M292 180C280 240 220 300 176 330" fill="none" stroke="#B2451E" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
-      </svg>
-      <div class="pin pin-1"><span>Herrería Ramírez</span><small>Doctores · 4.9 ★</small></div>
-      <div class="pin pin-2"><span>Panadería La Espiga</span><small>Roma · 4.8 ★</small></div>
-      <div class="pin pin-3"><span>Carpintería Soto</span><small>Analco · 5.0 ★</small></div>
-      <div class="label">Guadalajara · talleres cerca de ti</div>
+    <aside class="mapa" aria-label="Mapa de maestros cerca de ti">
+      <div id="mapa-home" class="mapa-mapa"></div>
+      <div class="mapa-pie">
+        <span>Guadalajara · maestros cerca de ti</span>
+        <span class="mapa-pie-nota">Mapa libre · OpenStreetMap</span>
+      </div>
     </aside>
+  </div>
+</section>
+
+<section class="trust-strip">
+  <div class="wrap">
+    <div class="trust-item"><span class="ic">1:1</span><div><b>Verificación uno a uno</b><span>INE, domicilio y referencias. Explicamos qué revisamos y qué no.</span></div></div>
+    <div class="trust-item"><span class="ic">★</span><div><b>Reseñas con trabajo</b><span>Solo después de una solicitud de contacto. Con fecha y respuesta del maestro.</span></div></div>
+    <div class="trust-item"><span class="ic">$</span><div><b>Sin comisión al cliente</b><span>Buscar y contactar es gratis. El trato es directo con el maestro.</span></div></div>
   </div>
 </section>
 
@@ -81,7 +73,7 @@ $oficioActual = '';
           <span class="n"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
           <h3><?= e($oficio['nombre']) ?></h3>
           <p><?= e($oficio['descripcion']) ?></p>
-          <span class="count"><?= (int) $oficio['talleres'] ?> talleres</span>
+          <span class="count"><?= (int) $oficio['talleres'] ?> maestros</span>
         </a>
       <?php endforeach; ?>
     </div>
@@ -91,31 +83,15 @@ $oficioActual = '';
 <section>
   <div class="wrap">
     <div class="sec-head">
-      <p class="kicker">02 · Talleres</p>
-      <h2>Fichas que se pueden comparar.</h2>
-      <p class="sec-sub">Precio desde, colonia, horario y trabajos con evidencia. El sello se revisa a mano.</p>
+      <p class="kicker">02 · Maestros</p>
+      <h2>Gente de oficio, con nombre y colonia.</h2>
+      <p class="sec-sub">Foto de su trabajo, años de oficio, tiempo de respuesta y verificación visible. Compara antes de escribir.</p>
     </div>
     <div class="cards">
-      <?php foreach ($destacados as $taller): ?>
-        <article class="ficha">
-          <div class="ficha-top">
-            <span class="oficio-tag"><?= e($taller['oficio']) ?></span>
-            <?php if ($taller['verificado']): ?><span class="sello">Taller verificado</span><?php endif; ?>
-          </div>
-          <div class="ficha-body">
-            <h3><a href="/taller/<?= e($taller['slug']) ?>" style="text-decoration:none"><?= e($taller['nombre']) ?></a></h3>
-            <p class="lugar"><?= e($taller['colonia']) ?>, <?= e($taller['municipio']) ?></p>
-            <p class="desc"><?= e($taller['descripcion']) ?></p>
-            <div class="rating"><b><?= number_format((float) $taller['rating'], 1) ?></b><span><span class="stars"><?= estrellas((float) $taller['rating']) ?></span><br><?= (int) $taller['resenas_count'] ?> reseñas</span></div>
-          </div>
-          <div class="ficha-foot">
-            <div class="precio">Desde<b><?= e(precio($taller['precio_desde_centavos'] !== null ? (int) $taller['precio_desde_centavos'] : null)) ?></b></div>
-            <a class="btn" href="/taller/<?= e($taller['slug']) ?>">Ver ficha</a>
-          </div>
-        </article>
+      <?php foreach (array_slice($destacados, 0, 6) as $taller): ?>
+        <?php require __DIR__ . '/parciales/maestro-card.php'; ?>
       <?php endforeach; ?>
     </div>
-    <p class="nota">Los perfiles con etiqueta de demostración son ilustrativos; los talleres reales se publican al verificarse.</p>
   </div>
 </section>
 
@@ -123,12 +99,44 @@ $oficioActual = '';
   <div class="wrap">
     <div class="sec-head">
       <p class="kicker">03 · Cómo funciona</p>
-      <h2>Sin intermediarios raros.</h2>
+      <h2>De buscar a contratar, sin intermediarios opacos.</h2>
     </div>
     <div class="pasos3">
-      <div class="paso"><span class="n">01</span><h3>Busca por oficio</h3><p>Filtra por oficio y colonia. Compara precio desde, reseñas y verificación.</p></div>
-      <div class="paso"><span class="n">02</span><h3>Pide contacto</h3><p>Déjanos tu teléfono y el taller te contacta. Sin registro para mirar.</p></div>
-      <div class="paso"><span class="n">03</span><h3>Confirma el trabajo</h3><p>Acuerda alcance, anticipo y garantía. Si algo falla, aquí queda la evidencia.</p></div>
+      <div class="paso"><span class="n">01</span><h3>Busca por oficio</h3><p>Filtra por oficio y colonia. Mira precio desde, reseñas y verificación.</p></div>
+      <div class="paso"><span class="n">02</span><h3>Pide contacto</h3><p>Déjanos tu nombre y WhatsApp. El maestro recibe la solicitud y te escribe.</p></div>
+      <div class="paso"><span class="n">03</span><h3>Acuerda por escrito</h3><p>Alcance, anticipo, fecha y garantía. Todo claro antes de empezar.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="confianza-banda">
+  <div class="wrap confianza-grid">
+    <div>
+      <p class="kicker" style="color:#BBD8F1">La confianza no se pide, se revisa</p>
+      <h2>Así verificamos a cada maestro.</h2>
+      <p class="sec-sub" style="color:#C9DCEB">No publicamos un sello sin haber revisado identidad, domicilio y referencias. Y te decimos exactamente qué falta cuando un perfil está a medias.</p>
+      <p style="margin-top:18px"><a class="btn" style="border-color:#EAF4FC;color:#EAF4FC" href="/confianza">Ver el proceso completo</a></p>
+    </div>
+    <div class="confianza-lista">
+      <div><b>01</b><span><b>Identidad</b>INE y teléfono verificados.</span></div>
+      <div><b>02</b><span><b>Domicilio</b>Comprobante de la colonia donde trabaja.</span></div>
+      <div><b>03</b><span><b>Oficio</b>Fotos de trabajos y dos referencias de clientes.</span></div>
+      <div><b>04</b><span><b>Reseñas</b>Solo tras una solicitud de contacto real.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">04 · Preguntas</p>
+      <h2>Lo que suele preguntarse antes de contratar.</h2>
+    </div>
+    <div class="faq">
+      <details><summary>¿Cómo sé que un maestro está verificado?</summary><p>Su perfil muestra el nivel de verificación y la fecha. El nivel 3 significa identidad, domicilio y dos referencias revisadas. Si no tiene sello, sigue en proceso: puedes contactarlo, pero te lo decimos claro.</p></details>
+      <details><summary>¿TallerAbierto cobra comisión?</summary><p>No. Buscar y contactar es gratis para el cliente. El maestro paga solo si decide usar las herramientas de cobro o visibilidad premium, más adelante.</p></details>
+      <details><summary>¿Qué pasa si el trabajo sale mal?</summary><p>Documentamos la solicitud y acompañamos la mediación. No somos árbitros ni aseguradora: antes de contratar, pide alcance y garantía por escrito. En <a href="/confianza">/confianza</a> explicamos hasta dónde llega nuestro acompañamiento.</p></details>
+      <details><summary>¿Los perfiles de ejemplo son reales?</summary><p>Los perfiles marcados como “ejemplo” son ilustrativos y no tienen teléfono real. Los talleres reales se publican después de la verificación y se marcan como verificados.</p></details>
     </div>
   </div>
 </section>
@@ -137,8 +145,27 @@ $oficioActual = '';
   <div class="wrap">
     <div>
       <h2>¿Tienes un oficio? Aquí está tu cliente.</h2>
-      <p>Publica tu taller gratis. Te verificamos a mano y te damos herramientas para cotizar y cobrar mejor.</p>
+      <p>Publica tu perfil gratis. Te verificamos a mano y te damos panel para atender solicitudes y reseñas.</p>
     </div>
-    <a class="btn solid big" href="/publicar">Publicar mi taller</a>
+    <a class="btn solid big" href="/publicar">Publicar mi perfil</a>
   </div>
 </section>
+
+<?php if (!empty($mapaTalleres)): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof L === 'undefined') { return; }
+  var puntos = <?= json_encode($mapaTalleres, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  var mapa = L.map('mapa-home', { scrollWheelZoom: false, zoomControl: true }).setView([20.675, -103.36], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(mapa);
+  var icono = L.divIcon({ className: 'pin-mapa', html: '<span></span>', iconSize: [16, 16], iconAnchor: [8, 8] });
+  puntos.forEach(function (p) {
+    var m = L.marker([parseFloat(p.lat), parseFloat(p.lng)], { icon: icono }).addTo(mapa);
+    m.bindPopup('<b>' + p.nombre + '</b><br>' + p.oficio + ' · ' + p.colonia + '<br><a href="/taller/' + p.slug + '">Ver perfil</a>');
+  });
+});
+</script>
+<?php endif; ?>

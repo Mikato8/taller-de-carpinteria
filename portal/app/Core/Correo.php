@@ -8,12 +8,12 @@ final class Correo
     private static function plantilla(string $titulo, string $cuerpo, string $pie = ''): string
     {
         $e = static fn (?string $s): string => htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        return '<div style="background:#F6EFE3;padding:32px 20px;font-family:Archivo,Arial,sans-serif;color:#211C16">'
-            . '<div style="max-width:560px;margin:0 auto;background:#FCF8EF;border:1.5px solid #211C16;padding:28px">'
-            . '<p style="font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#B2451E;margin:0 0 10px">TallerAbierto.mx</p>'
+        return '<div style="background:#EAF4FC;padding:32px 20px;font-family:Archivo,Arial,sans-serif;color:#0E2438">'
+            . '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1.5px solid #0E2438;padding:28px">'
+            . '<p style="font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#2F7FD1;margin:0 0 10px">TallerAbierto.mx</p>'
             . '<h1 style="font-family:Georgia,serif;font-weight:400;font-size:26px;line-height:1.15;margin:0 0 14px">' . $e($titulo) . '</h1>'
             . $cuerpo
-            . ($pie !== '' ? '<p style="font-family:ui-monospace,Menlo,monospace;font-size:9px;color:#5A5044;margin-top:24px;border-top:1px solid #D6C6AC;padding-top:12px">' . $e($pie) . '</p>' : '')
+            . ($pie !== '' ? '<p style="font-family:ui-monospace,Menlo,monospace;font-size:9px;color:#566E84;margin-top:24px;border-top:1px solid #C6DCEB;padding-top:12px">' . $e($pie) . '</p>' : '')
             . '</div></div>';
     }
 
@@ -63,15 +63,15 @@ final class Correo
         if ($admin === null) {
             return;
         }
-        $cuerpo = '<p style="color:#5A5044;line-height:1.6;margin:0 0 14px">Entró un taller nuevo y está pendiente de revisión.</p>'
+        $cuerpo = '<p style="color:#566E84;line-height:1.6;margin:0 0 14px">Entró un taller nuevo y está pendiente de revisión.</p>'
             . '<table style="width:100%;border-collapse:collapse;font-size:14px">'
-            . '<tr><td style="padding:8px 0;border-bottom:1px solid #D6C6AC;color:#5A5044;width:34%">Taller</td><td style="padding:8px 0;border-bottom:1px solid #D6C6AC"><b>' . htmlspecialchars((string) $taller['nombre'], ENT_QUOTES, 'UTF-8') . '</b></td></tr>'
-            . '<tr><td style="padding:8px 0;border-bottom:1px solid #D6C6AC;color:#5A5044">Oficio</td><td style="padding:8px 0;border-bottom:1px solid #D6C6AC">' . htmlspecialchars((string) ($taller['oficio'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td></tr>'
-            . '<tr><td style="padding:8px 0;border-bottom:1px solid #D6C6AC;color:#5A5044">Zona</td><td style="padding:8px 0;border-bottom:1px solid #D6C6AC">' . htmlspecialchars((string) $taller['colonia'] . ', ' . (string) $taller['municipio'], ENT_QUOTES, 'UTF-8') . '</td></tr>'
-            . '<tr><td style="padding:8px 0;border-bottom:1px solid #D6C6AC;color:#5A5044">WhatsApp</td><td style="padding:8px 0;border-bottom:1px solid #D6C6AC">' . htmlspecialchars((string) ($taller['whatsapp'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td></tr>'
-            . '<tr><td style="padding:8px 0;border-bottom:1px solid #D6C6AC;color:#5A5044">Correo</td><td style="padding:8px 0;border-bottom:1px solid #D6C6AC">' . htmlspecialchars((string) ($taller['correo'] ?? '—'), ENT_QUOTES, 'UTF-8') . '</td></tr>'
+            . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84;width:34%">Taller</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB"><b>' . htmlspecialchars((string) $taller['nombre'], ENT_QUOTES, 'UTF-8') . '</b></td></tr>'
+            . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84">Oficio</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB">' . htmlspecialchars((string) ($taller['oficio'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td></tr>'
+            . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84">Zona</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB">' . htmlspecialchars((string) $taller['colonia'] . ', ' . (string) $taller['municipio'], ENT_QUOTES, 'UTF-8') . '</td></tr>'
+            . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84">WhatsApp</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB">' . htmlspecialchars((string) ($taller['whatsapp'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td></tr>'
+            . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84">Correo</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB">' . htmlspecialchars((string) ($taller['correo'] ?? '—'), ENT_QUOTES, 'UTF-8') . '</td></tr>'
             . '</table>'
-            . '<p style="margin:20px 0 0"><a href="https://tallerabierto.mx/admin/talleres?estado=pendiente" style="display:inline-block;background:#211C16;color:#F6EFE3;text-decoration:none;padding:12px 18px;font-weight:bold">Revisar en el panel</a></p>';
+            . '<p style="margin:20px 0 0"><a href="https://tallerabierto.mx/admin/talleres?estado=pendiente" style="display:inline-block;background:#2F7FD1;color:#FFFFFF;text-decoration:none;padding:12px 18px;font-weight:bold">Revisar en el panel</a></p>';
         self::enviarA($admin, 'Nuevo taller por revisar: ' . (string) $taller['nombre'], self::plantilla('Nuevo taller por revisar', $cuerpo, 'Aviso automático del portal · TallerAbierto.mx'));
     }
 
@@ -79,11 +79,11 @@ final class Correo
     public static function avisarContacto(array $taller, array $contacto): void
     {
         $admin = self::admin();
-        $cuerpo = '<p style="color:#5A5044;line-height:1.6;margin:0 0 14px">Alguien dejó sus datos para el taller <b>' . htmlspecialchars((string) $taller['nombre'], ENT_QUOTES, 'UTF-8') . '</b>.</p>'
+        $cuerpo = '<p style="color:#566E84;line-height:1.6;margin:0 0 14px">Alguien dejó sus datos para el taller <b>' . htmlspecialchars((string) $taller['nombre'], ENT_QUOTES, 'UTF-8') . '</b>.</p>'
             . '<table style="width:100%;border-collapse:collapse;font-size:14px">'
-            . '<tr><td style="padding:8px 0;border-bottom:1px solid #D6C6AC;color:#5A5044;width:30%">Cliente</td><td style="padding:8px 0;border-bottom:1px solid #D6C6AC"><b>' . htmlspecialchars((string) $contacto['nombre'], ENT_QUOTES, 'UTF-8') . '</b></td></tr>'
-            . '<tr><td style="padding:8px 0;border-bottom:1px solid #D6C6AC;color:#5A5044">Teléfono</td><td style="padding:8px 0;border-bottom:1px solid #D6C6AC"><a href="tel:' . htmlspecialchars((string) $contacto['telefono'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars((string) $contacto['telefono'], ENT_QUOTES, 'UTF-8') . '</a></td></tr>'
-            . '<tr><td style="padding:8px 0;border-bottom:1px solid #D6C6AC;color:#5A5044">Mensaje</td><td style="padding:8px 0;border-bottom:1px solid #D6C6AC">' . nl2br(htmlspecialchars((string) ($contacto['mensaje'] ?: '—'), ENT_QUOTES, 'UTF-8')) . '</td></tr>'
+            . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84;width:30%">Cliente</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB"><b>' . htmlspecialchars((string) $contacto['nombre'], ENT_QUOTES, 'UTF-8') . '</b></td></tr>'
+            . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84">Teléfono</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB"><a href="tel:' . htmlspecialchars((string) $contacto['telefono'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars((string) $contacto['telefono'], ENT_QUOTES, 'UTF-8') . '</a></td></tr>'
+            . '<tr><td style="padding:8px 0;border-bottom:1px solid #C6DCEB;color:#566E84">Mensaje</td><td style="padding:8px 0;border-bottom:1px solid #C6DCEB">' . nl2br(htmlspecialchars((string) ($contacto['mensaje'] ?: '—'), ENT_QUOTES, 'UTF-8')) . '</td></tr>'
             . '</table>';
         if ($admin !== null) {
             self::enviarA($admin, 'Solicitud de contacto: ' . (string) $taller['nombre'], self::plantilla('Nueva solicitud de contacto', $cuerpo, 'Aviso automático del portal · TallerAbierto.mx'));
@@ -92,5 +92,14 @@ final class Correo
         if ($correoTaller !== '' && filter_var($correoTaller, FILTER_VALIDATE_EMAIL)) {
             self::enviarA($correoTaller, 'Tienes una solicitud de contacto en TallerAbierto', self::plantilla('Tienes un cliente esperando', $cuerpo, 'Respondiste a una solicitud hecha en tallerabierto.mx'));
         }
+    }
+
+    /** Enlace de acceso de un solo uso al panel del maestro. */
+    public static function enviarAcceso(string $destino, string $enlace): bool
+    {
+        $cuerpo = '<p style="color:#566E84;line-height:1.6;margin:0 0 16px">Entra a tu panel para ver solicitudes, reseñas y completar tu perfil. El enlace vence en 30 minutos y solo se puede usar una vez.</p>'
+            . '<p style="margin:22px 0"><a href="' . htmlspecialchars($enlace, ENT_QUOTES, 'UTF-8') . '" style="display:inline-block;background:#2F7FD1;color:#FFFFFF;text-decoration:none;padding:14px 22px;font-weight:bold;border-radius:2px">Entrar a mi panel</a></p>'
+            . '<p style="color:#566E84;font-size:13px;line-height:1.6">Si no pediste este acceso, ignora el correo. Tu perfil no cambia.</p>';
+        return self::enviarA($destino, 'Tu acceso al panel de TallerAbierto', self::plantilla('Tu acceso al panel', $cuerpo, 'Enlace de un solo uso · TallerAbierto.mx'));
     }
 }

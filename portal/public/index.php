@@ -29,11 +29,11 @@ if (PHP_SAPI === 'cli-server') {
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-$indexable = seo_indexable() && !str_starts_with($ruta, '/admin') && !str_starts_with($ruta, '/buscar');
+$indexable = seo_indexable() && !str_starts_with($ruta, '/admin') && !str_starts_with($ruta, '/panel') && !str_starts_with($ruta, '/buscar');
 if (!$indexable) {
     header('X-Robots-Tag: noindex, nofollow');
 }
-if (str_starts_with($ruta, '/admin')) {
+if (str_starts_with($ruta, '/admin') || str_starts_with($ruta, '/panel')) {
     header('Cache-Control: no-store, private');
 }
 
@@ -68,6 +68,25 @@ function requerirAdmin(): void
     }
 }
 
+function maestroActual(): ?array
+{
+    Sesion::iniciar();
+    if (empty($_SESSION['maestro_id'])) {
+        return null;
+    }
+    global $repo;
+    return $repo->porId((int) $_SESSION['maestro_id']);
+}
+
+function requerirMaestro(): array
+{
+    $taller = maestroActual();
+    if ($taller === null) {
+        redirigir('/panel/entrar');
+    }
+    return $taller;
+}
+
 function verificarCsrfAdmin(): void
 {
     if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
@@ -100,7 +119,7 @@ try {
     if ($ruta === '/robots.txt') {
         header('Content-Type: text/plain; charset=utf-8');
         if (seo_indexable()) {
-            echo "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /buscar\n\nSitemap: https://tallerabierto.mx/sitemap.xml\n";
+            echo "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /panel\nDisallow: /buscar\n\nSitemap: https://tallerabierto.mx/sitemap.xml\n";
         } else {
             echo "User-agent: *\nDisallow: /\n";
         }
@@ -111,6 +130,9 @@ try {
         header('Content-Type: application/xml; charset=utf-8');
         $base = 'https://tallerabierto.mx';
         $urls = [['loc' => $base . '/', 'lastmod' => date('Y-m-d')]];
+        foreach (['/publicar', '/como-funciona', '/confianza', '/sobre', '/contacto', '/terminos', '/aviso-de-privacidad', '/creditos'] as $fija) {
+            $urls[] = ['loc' => $base . $fija, 'lastmod' => date('Y-m-d')];
+        }
         foreach ($repo->oficiosSitemap() as $slug) {
             $urls[] = ['loc' => $base . '/oficios/' . $slug, 'lastmod' => date('Y-m-d')];
         }
@@ -134,6 +156,8 @@ try {
             'destacados' => $repo->destacados(6),
             'colonias' => $repo->colonias(),
             'total' => $total,
+            'mapa' => true,
+            'mapaTalleres' => $repo->mapaTalleres(),
             'jsonLd' => [
                 [
                     '@type' => 'WebSite',
@@ -228,6 +252,7 @@ try {
         if ($taller['es_demo']) {
             header('X-Robots-Tag: noindex, nofollow');
         }
+        $repo->incrementarVista((int) $taller['id']);
         $base = 'https://tallerabierto.mx';
         $urlTaller = $base . '/taller/' . $taller['slug'];
         $tipos = [
@@ -327,6 +352,7 @@ try {
         $oficios = $repo->oficios();
         $datos = [
             'nombre' => soloTexto($_POST['nombre'] ?? '', 160),
+            'responsable' => soloTexto($_POST['responsable'] ?? '', 120),
             'oficio_id' => (int) ($_POST['oficio_id'] ?? 0),
             'descripcion' => soloTexto($_POST['descripcion'] ?? '', 1200),
             'colonia' => soloTexto($_POST['colonia'] ?? '', 120),
@@ -343,6 +369,9 @@ try {
         }
         if (mb_strlen($datos['nombre']) < 3) {
             $errores[] = 'Escribe el nombre del taller.';
+        }
+        if (mb_strlen($datos['responsable']) < 3) {
+            $errores[] = 'Escribe tu nombre (la persona que responde).';
         }
         $oficioValido = false;
         foreach ($oficios as $oficio) {
@@ -395,7 +424,178 @@ try {
     }
 
 
+    // ---------- Páginas de confianza ----------
+    $paginas = [
+        '/como-funciona' => ['como-funciona', 'Cómo funciona · TallerAbierto', 'Busca, compara y contacta directo al maestro. Sin comisiones para quien busca.'],
+        '/confianza' => ['confianza', 'Confianza y verificación · TallerAbierto', 'Qué revisamos, qué no y cómo verificamos identidad, domicilio y referencias.'],
+        '/sobre' => ['sobre', 'Sobre TallerAbierto', 'Un directorio para la gente que hace las cosas. Beta en Guadalajara.'],
+        '/contacto' => ['contacto', 'Contacto · TallerAbierto', 'Escríbenos para dudas, reportes de perfiles o alianzas.'],
+        '/aviso-de-privacidad' => ['aviso-de-privacidad', 'Aviso de privacidad · TallerAbierto', 'Qué datos recabamos y cómo ejercer tus derechos ARCO.'],
+        '/terminos' => ['terminos', 'Términos de uso · TallerAbierto', 'Reglas del directorio, verificación y límites de responsabilidad.'],
+        '/creditos' => ['creditos', 'Créditos de fotos y mapas · TallerAbierto', 'Licencias de las fotos de oficios y datos de OpenStreetMap.'],
+    ];
+    if (isset($paginas[$ruta]) && $metodo === 'GET') {
+        [$plantilla, $titulo, $descripcion] = $paginas[$ruta];
+        Vista::render($plantilla, [
+            'titulo' => $titulo,
+            'descripcion' => $descripcion,
+            'oficios' => $repo->oficios(),
+        ]);
+        exit;
+    }
+
+    // ---------- Panel del maestro ----------
+    if ($ruta === '/panel/entrar' && $metodo === 'GET') {
+        $token = trim((string) ($_GET['token'] ?? ''));
+        if ($token !== '') {
+            $taller = $repo->consumirAcceso($token);
+            if ($taller === null) {
+                Sesion::flash('error', 'El enlace venció o ya se usó. Pide uno nuevo.');
+                redirigir('/panel/entrar');
+            }
+            session_regenerate_id(true);
+            $_SESSION['maestro_id'] = (int) $taller['id'];
+            Sesion::flash('exito', 'Bienvenido, ' . ($taller['responsable'] ?: $taller['nombre']) . '.');
+            redirigir('/panel');
+        }
+        if (maestroActual() !== null) {
+            redirigir('/panel');
+        }
+        Vista::render('panel/login', [
+            'titulo' => 'Entrar a mi panel · TallerAbierto',
+            'descripcion' => 'Acceso para maestros de oficio.',
+        ]);
+        exit;
+    }
+
+    if ($ruta === '/panel/entrar' && $metodo === 'POST') {
+        if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
+            Sesion::flash('error', 'La sesión expiró. Intenta de nuevo.');
+            redirigir('/panel/entrar');
+        }
+        if (!Sesion::permitirEnvio('panel-login', 4, 600)) {
+            Sesion::flash('error', 'Demasiados intentos. Espera unos minutos.');
+            redirigir('/panel/entrar');
+        }
+        $correo = mb_strtolower(trim((string) ($_POST['correo'] ?? '')));
+        if (filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            $taller = $repo->porCorreo($correo);
+            if ($taller !== null) {
+                $token = $repo->crearAcceso($correo);
+                $enlace = canonical_url('/panel/entrar') . '?token=' . urlencode($token);
+                Correo::enviarAcceso($correo, $enlace);
+            }
+        }
+        Sesion::flash('exito', 'Si el correo está registrado, te enviamos un enlace para entrar. Revisa también spam.');
+        redirigir('/panel/entrar');
+    }
+
+    if ($ruta === '/panel/salir') {
+        unset($_SESSION['maestro_id']);
+        session_regenerate_id(true);
+        Sesion::flash('exito', 'Saliste de tu panel.');
+        redirigir('/panel/entrar');
+    }
+
+    if ($ruta === '/panel') {
+        $taller = requerirMaestro();
+        Vista::render('panel/home', [
+            'titulo' => 'Mi panel · TallerAbierto',
+            'descripcion' => 'Solicitudes, reseñas y perfil.',
+            'layout' => 'panel/layout',
+            'taller' => $taller,
+            'resumen' => $repo->resumenPanel((int) $taller['id']),
+            'contactos' => array_slice($repo->contactosTaller((int) $taller['id']), 0, 8),
+            'resenas' => array_slice($repo->resenasTaller((int) $taller['id']), 0, 5),
+        ]);
+        exit;
+    }
+
+    if ($ruta === '/panel/solicitudes') {
+        $taller = requerirMaestro();
+        if ($metodo === 'POST') {
+            if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
+                Sesion::flash('error', 'La sesión expiró. Intenta de nuevo.');
+                redirigir('/panel/solicitudes');
+            }
+            $repo->cambiarEstadoContacto((int) ($_POST['contacto_id'] ?? 0), (int) $taller['id'], (string) ($_POST['estado'] ?? ''));
+            Sesion::flash('exito', 'Solicitud actualizada.');
+            redirigir('/panel/solicitudes');
+        }
+        Vista::render('panel/solicitudes', [
+            'titulo' => 'Solicitudes · TallerAbierto',
+            'descripcion' => 'Solicitudes de contacto.',
+            'layout' => 'panel/layout',
+            'taller' => $taller,
+            'contactos' => $repo->contactosTaller((int) $taller['id']),
+        ]);
+        exit;
+    }
+
+    if ($ruta === '/panel/resenas') {
+        $taller = requerirMaestro();
+        if ($metodo === 'POST') {
+            if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
+                Sesion::flash('error', 'La sesión expiró. Intenta de nuevo.');
+                redirigir('/panel/resenas');
+            }
+            $repo->responderResena((int) ($_POST['resena_id'] ?? 0), (int) $taller['id'], soloTexto($_POST['respuesta'] ?? '', 1200));
+            Sesion::flash('exito', 'Respuesta guardada.');
+            redirigir('/panel/resenas');
+        }
+        Vista::render('panel/resenas', [
+            'titulo' => 'Reseñas · TallerAbierto',
+            'descripcion' => 'Reseñas de clientes.',
+            'layout' => 'panel/layout',
+            'taller' => $taller,
+            'resenas' => $repo->resenasTaller((int) $taller['id']),
+        ]);
+        exit;
+    }
+
+    if ($ruta === '/panel/perfil') {
+        $taller = requerirMaestro();
+        $errores = [];
+        if ($metodo === 'POST') {
+            if (!Sesion::validarCsrf($_POST['csrf'] ?? null)) {
+                $errores[] = 'La sesión expiró. Intenta de nuevo.';
+            }
+            $datos = [
+                'responsable' => soloTexto($_POST['responsable'] ?? '', 120),
+                'descripcion' => soloTexto($_POST['descripcion'] ?? '', 1200),
+                'whatsapp' => preg_replace('/\D+/', '', (string) ($_POST['whatsapp'] ?? '')),
+                'colonia' => soloTexto($_POST['colonia'] ?? '', 120),
+                'municipio' => soloTexto($_POST['municipio'] ?? 'Guadalajara', 120),
+                'horario' => soloTexto($_POST['horario'] ?? '', 180),
+                'precio' => (int) round(((float) ($_POST['precio'] ?? 0)) * 100),
+            ];
+            if (mb_strlen($datos['responsable']) < 3) $errores[] = 'Escribe tu nombre.';
+            if (strlen((string) $datos['whatsapp']) < 10) $errores[] = 'Escribe un WhatsApp de 10 dígitos.';
+            if ($datos['colonia'] === '') $errores[] = 'Escribe tu colonia.';
+            if ($errores === []) {
+                $repo->actualizarPerfil((int) $taller['id'], $datos);
+                Sesion::flash('exito', 'Perfil actualizado.');
+                redirigir('/panel/perfil');
+            }
+            $taller = array_merge($taller, $datos, ['precio_desde_centavos' => $datos['precio']]);
+        }
+        Vista::render('panel/perfil', [
+            'titulo' => 'Mi perfil · TallerAbierto',
+            'descripcion' => 'Edita tu perfil público.',
+            'layout' => 'panel/layout',
+            'taller' => $taller,
+            'errores' => $errores,
+        ]);
+        exit;
+    }
+
     // ---------- Administración ----------
+    if (preg_match('#^/admin/taller/(\d+)/panel$#', $ruta, $m) === 1) {
+        requerirAdmin();
+        $_SESSION['maestro_id'] = (int) $m[1];
+        redirigir('/panel');
+    }
+
     if ($ruta === '/admin/entrar' && $metodo === 'GET') {
         if (adminAutenticado()) {
             redirigir('/admin');
