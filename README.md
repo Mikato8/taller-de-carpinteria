@@ -1,4 +1,7 @@
-# TallerAbierto
+# TallerAbierto · Diseñador de muebles
+
+> **Proyecto rescatado:** este repositorio conserva el prototipo original de diseño y fabricación de muebles de TallerAbierto. El directorio de oficios activo está en <https://tallerabierto.mx> y su código en <https://github.com/Mikato8/tallerabierto>.
+
 
 Software web para diseñar muebles de madera, calcular su costo y aprender a fabricarlos, pensado para el mercado mexicano (milímetros, MXN, NOM/NMX).
 
